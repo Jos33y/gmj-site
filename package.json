@@ -1,0 +1,25 @@
+{
+  "name": "gmj-site",
+  "version": "0.1.0",
+  "description": "Good Morning Jesus Global Prayer Ministries, Mountain in the City. Website.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "astro": "^7.4.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  },
+  "type": "module",
+  "private": true
+}

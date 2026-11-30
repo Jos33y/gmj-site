@@ -1,0 +1,24 @@
+---
+import { site } from '@/config/site';
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={`${site.place}, Abule Egba, Lagos. ${site.positioning}`} />
+    <meta name="robots" content="noindex" />
+    <title>{site.name}</title>
+    <style>
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0f0d1f; color: #f3ead6; font: 18px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; }
+      h1 { font-family: Georgia, serif; font-weight: 600; font-size: clamp(28px, 5vw, 48px); margin: 0 0 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{site.place}</h1>
+      <p>{site.positioning}</p>
+      <p>Preview build. The site is being prepared.</p>
+    </main>
+  </body>
+</html>
