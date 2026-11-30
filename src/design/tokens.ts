@@ -3,14 +3,15 @@
 //
 // Concept: first light rising over Lagos. The palette is graded like a real pre-dawn sky,
 // night indigo at the top, through dusk violet and ember, to gold at the horizon.
-// Seal red comes from the ministry's seal and is the only action colour.
+// Night tones start from the navy of the ministry's current logo (#020824).
+// Seal red is the logo's own red (#D9171C) and is the only action colour.
 
 export const sky = {
-  night950: '#0A0919',
-  night900: '#110F2A',
-  night800: '#1B1740',
-  night700: '#282058',
-  indigo600: '#3A2B6E',
+  night950: '#030820',
+  night900: '#08102C',
+  night800: '#101A40',
+  night700: '#1A2659',
+  indigo600: '#2A3274',
   dusk500: '#5B3474',
   mauve400: '#8B3F6B',
   ember600: '#B4472A',
@@ -23,19 +24,27 @@ export const sky = {
 } as const;
 
 export const seal = {
-  red: '#C8102E',
-  redDeep: '#A50D26',
-  redOnNight: '#FF5A6E', // red for text or focus on night surfaces, where #C8102E is too dark
+  red: '#D9171C',
+  redDeep: '#B01217',
+  redOnNight: '#FF6B6F', // red for text or focus on night surfaces, where #C8102E is too dark
+} as const;
+
+// Seal colours, used only inside the seal badge. Not for the interface.
+export const sealArt = {
+  cyan: '#6FC3DC',
+  royal: '#2F40BB',
+  red: '#D9171C',
+  navy: '#020824',
 } as const;
 
 export const neutral = {
   paper: '#FBF6EC',
   paper2: '#F3EBDB',
   line: '#E4D8C2',
-  stone: '#6E6680',
-  ink: '#17142E',
-  mist: '#ABA3C4', // muted text on night
-  lineNight: '#2E2752',
+  stone: '#636A82',
+  ink: '#0E1530',
+  mist: '#A7B0CF', // muted text on night
+  lineNight: '#1F2B57',
   white: '#FFFFFF',
 } as const;
 

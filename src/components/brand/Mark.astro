@@ -1,32 +1,40 @@
 ---
-// Simplified mark for small sizes: the Mountain, first light rising behind it, the cross at the summit.
-// The heritage seal (full badge) is redrawn separately; this mark is for favicons, nav and avatars.
-import { sky, seal, neutral } from '@/design/tokens';
+// Small mark, drawn from the seal so it is recognisably theirs at 16px:
+// the cyan and white rings, the globe, and the red cross. Above 28px, two gold contour
+// lines at the foot of the globe add "Mountain in the City" without words.
+// The full seal (public/brand/seal.svg) is used wherever there is room for it.
+import { sealArt, sky } from '@/design/tokens';
 
 interface Props {
   size?: number;
-  tone?: 'day' | 'night';
-  detail?: boolean; // contour lines inside the mountain; off automatically below 28px
+  detail?: boolean;
   label?: string;
   class?: string;
 }
-const { size = 48, tone = 'day', label = 'Good Morning Jesus Global Prayer Ministries', class: cls } = Astro.props;
+const { size = 48, label = 'Good Morning Jesus Global Prayer Ministries', class: cls } = Astro.props;
 const detail = (Astro.props.detail ?? true) && size >= 28;
-const c = tone === 'day'
-  ? { sun: sky.gold400, mountain: sky.night700, lines: neutral.paper, cross: seal.red }
-  : { sun: sky.gold300, mountain: sky.indigo600, lines: sky.night900, cross: seal.redOnNight };
+const gid = `mk${size}${detail ? 'd' : ''}`;
 ---
 <svg class={cls} width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label}>
-  <circle cx="32" cy="35" r="20" fill={c.sun} />
-  <path d="M1 61C17 57 25 42 32 22C39 42 47 57 63 61Z" fill={c.mountain} />
+  <defs>
+    <radialGradient id={gid} cx="0.38" cy="0.34" r="0.75">
+      <stop offset="0" stop-color="#9FD3F4" />
+      <stop offset="0.6" stop-color="#2F73C4" />
+      <stop offset="1" stop-color="#173F86" />
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill={sealArt.cyan} />
+  <circle cx="32" cy="32" r="28" fill="#FFFFFF" />
+  <circle cx="32" cy="32" r={detail ? 21 : 22} fill={sealArt.cyan} />
+  <circle cx="32" cy="32" r={detail ? 19.5 : 20.5} fill={`url(#${gid})`} />
   {detail && (
-    <g fill="none" stroke={c.lines} stroke-width="1.8" stroke-linecap="round">
-      <path d="M14 56C22 52 28 43 32 33C36 43 42 52 50 56" />
-      <path d="M23 55C27 52 30 47 32 42C34 47 37 52 41 55" opacity="0.7" />
+    <g fill="none" stroke={sky.gold300} stroke-width="1.6" stroke-linecap="round">
+      <path d="M18 45C23 40 28 39 32 39C36 39 41 40 46 45" />
+      <path d="M22 49C25 46 28.5 45 32 45C35.5 45 39 46 42 49" opacity="0.8" />
     </g>
   )}
-  <g fill={c.cross}>
-    <rect x="30.4" y="3" width="3.2" height="15" rx="0.6" />
-    <rect x="26" y="7" width="12" height="3.2" rx="0.6" />
+  <g fill={sealArt.red}>
+    <rect x="28.6" y="14" width="6.8" height={detail ? 24 : 30} rx="0.8" />
+    <rect x="18" y="21.5" width="28" height="6.8" rx="0.8" />
   </g>
 </svg>

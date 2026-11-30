@@ -30,6 +30,7 @@ const pairs = [
   ['Muted on sunk day', role.day.textMuted, role.day.surfaceSunk],
   ['Ember highlight on day', role.day.highlight, role.day.surface],
   ['Seal red text on day', seal.red, role.day.surface],
+  ['Seal red text on sunk day', seal.red, role.day.surfaceSunk],
   ['Button label', role.action.text, role.action.fill],
   ['Button label, hover', role.action.text, role.action.fillHover],
 ].map(([name, fg, bg]) => {
@@ -52,7 +53,7 @@ const sample: Record<string, string> = {
   <header class="hero night">
     <div class="hero-art"><ContourMountain label="Contour mountain rising from the street grid" /></div>
     <div class="hero-copy wrap">
-      <Mark size={56} tone="night" />
+      <Mark size={56} />
       <p class="display">First light over the city</p>
       <p class="lead muted prose">The GMJ design system, version 1. Colours are graded like the sky before dawn, the type is an editorial serif with a quiet sans, and the mountain is drawn from contour lines rising out of the street grid.</p>
     </div>
@@ -122,15 +123,22 @@ const sample: Record<string, string> = {
     </div></section>
 
     <section class="band day"><div class="wrap stack" style="--flow: var(--space-5)">
+      <h2>The seal</h2>
+      <p class="muted prose">The ministry's seal, redrawn faithfully as clean vectors with every element kept: the rings, the globe, the cross, the praying hands and the open Bible. The lettering follows the ministry's name, Good Morning in two words, and is set as outlines so it renders the same everywhere. Used in the footer, on About, and on share cards.</p>
+      <div class="seals">
+        <figure class="seal-tile night-tile"><img src="/brand/seal.svg" width="320" height="320" alt="Good Morning Jesus Global Prayer Ministries seal" /><figcaption class="caption">On night</figcaption></figure>
+        <figure class="seal-tile"><img src="/brand/seal.svg" width="320" height="320" alt="" /><figcaption class="caption muted">On paper</figcaption></figure>
+        <figure class="seal-tile"><img src="/brand/seal.svg" width="120" height="120" alt="" /><img src="/brand/seal.svg" width="64" height="64" alt="" /><figcaption class="caption muted">120px and 64px: lettering holds down to about 120px</figcaption></figure>
+      </div>
       <h2>The mark</h2>
-      <p class="muted prose">The Mountain, first light behind it, the cross at the summit. For favicons, navigation and avatars. Contour detail drops away below 28px. The heritage seal is redrawn separately as a badge for the footer and About page.</p>
+      <p class="muted prose">For favicons, navigation and avatars, where the seal is too detailed. It keeps the seal's rings, globe and red cross so it reads as theirs at 16px. From 28px up, two gold contour lines at the foot of the globe carry Mountain in the City.</p>
       <div class="marks">
         {[16, 24, 32, 48, 96].map((s) => (
           <figure><Mark size={s} /><figcaption class="caption muted">{s}px</figcaption></figure>
         ))}
         <div class="marks-night">
           {[24, 48, 96].map((s) => (
-            <figure><Mark size={s} tone="night" /><figcaption class="caption">{s}px</figcaption></figure>
+            <figure><Mark size={s} /><figcaption class="caption">{s}px</figcaption></figure>
           ))}
         </div>
       </div>
@@ -183,6 +191,11 @@ const sample: Record<string, string> = {
   .lead { max-width: var(--prose); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .day-tile { background: var(--day-surface); color: var(--day-text); padding: var(--space-5); border-radius: var(--radius-lg); }
+  .seals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-5); }
+  .seal-tile { display: grid; justify-items: center; align-content: center; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--day-surface-raised); border: 1px solid var(--day-line); }
+  .seal-tile img { width: 100%; height: auto; }
+  .seal-tile img[width='120'] { width: 120px; } .seal-tile img[width='64'] { width: 64px; }
+  .night-tile { background: var(--night-surface); color: var(--night-text-muted); border-color: var(--night-line); }
   .marks { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-6); }
   .marks figure { display: grid; justify-items: center; gap: var(--space-2); }
   .marks-night { display: flex; align-items: end; gap: var(--space-6); background: var(--night-surface); color: var(--night-text-muted); padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); }
