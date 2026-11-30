@@ -1,0 +1,195 @@
+---
+// Internal reference for the GMJ design system. Not linked from the site, not indexed.
+import Base from '@/layouts/Base.astro';
+import ContourMountain from '@/components/brand/ContourMountain.astro';
+import Mark from '@/components/brand/Mark.astro';
+import { sky, seal, neutral, role, typeScale, space, motion } from '@/design/tokens';
+import { contrast } from '@/design/css';
+import { site } from '@/config/site';
+
+const ramp = Object.entries(sky).map(([k, v]) => ({ name: k.replace(/(\d+)/, ' $1'), hex: v }));
+const other = [
+  { name: 'seal red', hex: seal.red, note: 'Actions only' },
+  { name: 'seal red deep', hex: seal.redDeep, note: 'Action hover' },
+  { name: 'red on night', hex: seal.redOnNight, note: 'Red text and alerts on night' },
+  { name: 'paper', hex: neutral.paper, note: 'Day surface' },
+  { name: 'paper 2', hex: neutral.paper2, note: 'Sunk day surface' },
+  { name: 'line', hex: neutral.line, note: 'Day rules' },
+  { name: 'stone', hex: neutral.stone, note: 'Muted text on day' },
+  { name: 'ink', hex: neutral.ink, note: 'Text on day' },
+  { name: 'mist', hex: neutral.mist, note: 'Muted text on night' },
+];
+const pairs = [
+  ['Text on night', role.night.text, role.night.surface],
+  ['Muted on night', role.night.textMuted, role.night.surface],
+  ['Heading on night', role.night.heading, role.night.surface],
+  ['Highlight on raised night', role.night.highlight, role.night.surfaceRaised],
+  ['Red text on night', seal.redOnNight, role.night.surface],
+  ['Text on day', role.day.text, role.day.surface],
+  ['Muted on day', role.day.textMuted, role.day.surface],
+  ['Muted on sunk day', role.day.textMuted, role.day.surfaceSunk],
+  ['Ember highlight on day', role.day.highlight, role.day.surface],
+  ['Seal red text on day', seal.red, role.day.surface],
+  ['Button label', role.action.text, role.action.fill],
+  ['Button label, hover', role.action.text, role.action.fillHover],
+].map(([name, fg, bg]) => {
+  const r = contrast(fg!, bg!);
+  return { name, fg, bg, r: r.toFixed(2), grade: r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'Large text only' : 'Fail' };
+});
+const sample: Record<string, string> = {
+  display: 'First light over the city',
+  h1: site.positioning,
+  h2: site.yearTheme.title,
+  h3: '3-Day Monthly Programme',
+  h4: 'Thursday Service, 6:00am',
+  lead: 'Every Thursday the mountain opens at six. Come early, stay until noon, or join the stream from wherever you are.',
+  body: 'Good Morning Jesus Global Prayer Ministries is an interdenominational prayer mountain in Abule Egba, Lagos, founded on 11 November 2011. Ẹ káàbọ̀: everyone who comes to pray is welcome.',
+  small: 'Helplines are open during programmes. Times are shown in Lagos time and in your own.',
+  caption: 'Photo: 15th Anniversary, November 2026',
+};
+---
+<Base title="Design system" noindex>
+  <header class="hero night">
+    <div class="hero-art"><ContourMountain label="Contour mountain rising from the street grid" /></div>
+    <div class="hero-copy wrap">
+      <Mark size={56} tone="night" />
+      <p class="display">First light over the city</p>
+      <p class="lead muted prose">The GMJ design system, version 1. Colours are graded like the sky before dawn, the type is an editorial serif with a quiet sans, and the mountain is drawn from contour lines rising out of the street grid.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="band day"><div class="wrap stack" style="--flow: var(--space-5)">
+      <h2>The sky ramp</h2>
+      <p class="muted prose">Night at the top, gold at the horizon. Heroes use the full gradient; everything else picks single stops. No blue to orange gradients outside this order.</p>
+      <div class="sky-bar" aria-hidden="true"></div>
+      <ul class="swatches">
+        {ramp.map((s) => (
+          <li><span class="chip" style={`background:${s.hex}`}></span><b>{s.name}</b><code>{s.hex}</code></li>
+        ))}
+      </ul>
+      <h3>Seal red and neutrals</h3>
+      <ul class="swatches">
+        {other.map((s) => (
+          <li><span class="chip" style={`background:${s.hex}`}></span><b>{s.name}</b><code>{s.hex}</code><span class="caption muted">{s.note}</span></li>
+        ))}
+      </ul>
+    </div></section>
+
+    <section class="band day sunk"><div class="wrap stack" style="--flow: var(--space-5)">
+      <h2>Every pairing, checked</h2>
+      <p class="muted prose">Contrast is computed from the tokens at build time, so this table cannot drift from the real colours. Body text needs AA (4.5) or better.</p>
+      <div class="pairs">
+        {pairs.map((p) => (
+          <div class="pair" style={`background:${p.bg};color:${p.fg}`}>
+            <span class="pair-name">{p.name}</span>
+            <span class="pair-r">{p.r}</span>
+            <span class="caption">{p.grade}</span>
+          </div>
+        ))}
+      </div>
+    </div></section>
+
+    <section class="band day"><div class="wrap stack" style="--flow: var(--space-6)">
+      <h2>Type</h2>
+      <p class="muted prose">Fraunces for display and headings, with optical sizing so it sharpens at large sizes and opens up at small ones. Instrument Sans for reading and interface. Both self-hosted, with Yoruba diacritics covered. Sizes are fluid between 360px and 1440px screens.</p>
+      <div class="specimen">
+        {typeScale.map(([name, min, max]) => (
+          <div class="spec-row">
+            <span class="caption muted spec-meta">{name}<br />{min} to {max}px</span>
+            {name === 'display' ? <p class="display">{sample[name]}</p>
+              : name === 'h1' ? <p class="h1">{sample[name]}</p>
+              : name === 'h2' ? <p class="h2">{sample[name]}</p>
+              : name === 'h3' ? <p class="h3">{sample[name]}</p>
+              : name === 'h4' ? <p class="h4">{sample[name]}</p>
+              : <p class={name}>{sample[name]}</p>}
+          </div>
+        ))}
+      </div>
+    </div></section>
+
+    <section class="band night"><div class="wrap stack" style="--flow: var(--space-5)">
+      <h2>One action colour</h2>
+      <p class="muted prose">Seal red appears only where someone can act: pray, give, watch live, register. Gold is light in the scene, never a button.</p>
+      <div class="actions">
+        <a class="btn" href="#top">Watch live</a>
+        <a class="btn-quiet" href="#top">Plan your visit</a>
+      </div>
+      <div class="actions day-tile">
+        <a class="btn" href="#top">Send a prayer request</a>
+        <a class="btn-quiet" href="#top">Read testimonies</a>
+      </div>
+    </div></section>
+
+    <section class="band day"><div class="wrap stack" style="--flow: var(--space-5)">
+      <h2>The mark</h2>
+      <p class="muted prose">The Mountain, first light behind it, the cross at the summit. For favicons, navigation and avatars. Contour detail drops away below 28px. The heritage seal is redrawn separately as a badge for the footer and About page.</p>
+      <div class="marks">
+        {[16, 24, 32, 48, 96].map((s) => (
+          <figure><Mark size={s} /><figcaption class="caption muted">{s}px</figcaption></figure>
+        ))}
+        <div class="marks-night">
+          {[24, 48, 96].map((s) => (
+            <figure><Mark size={s} tone="night" /><figcaption class="caption">{s}px</figcaption></figure>
+          ))}
+        </div>
+      </div>
+    </div></section>
+
+    <section class="band day sunk"><div class="wrap two">
+      <div class="stack" style="--flow: var(--space-4)">
+        <h2>Space</h2>
+        <p class="muted">A 4px base. Sections breathe; components stay tight.</p>
+        <ul class="space">
+          {Object.entries(space).map(([k, px]) => (
+            <li><code>space-{k}</code><span class="bar" style={`width:${px}px`}></span><span class="caption muted">{px}px</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="stack" style="--flow: var(--space-4)">
+        <h2>Motion</h2>
+        <p class="muted">Slow, reverent and light-like. Only transform and opacity animate. Everything has a still version for reduced motion.</p>
+        <ul class="motion">
+          {Object.entries(motion).map(([k, v]) => <li><code>{k}</code><span class="caption muted">{v}</span></li>)}
+        </ul>
+      </div>
+    </div></section>
+  </main>
+</Base>
+
+<style>
+  .hero { position: relative; min-height: min(92svh, 860px); display: grid; align-items: end; overflow: hidden; background: var(--sky-gradient); }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgb(10 9 25 / 0.85)); pointer-events: none; }
+  .hero-art { position: absolute; inset: 0; background: var(--night-surface); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+  .hero-copy { position: relative; z-index: 1; padding: var(--space-9) var(--gutter) var(--space-8); width: 100%; display: grid; gap: var(--space-5); }
+  .hero-copy .display { color: var(--night-heading); max-width: 12ch; }
+  .sunk { background: var(--day-surface-sunk); }
+  .sky-bar { height: 72px; border-radius: var(--radius-md); background: linear-gradient(90deg, var(--sky-night-950), var(--sky-night-700), var(--sky-dusk-500), var(--sky-mauve-400), var(--sky-ember-500), var(--sky-gold-300), var(--sky-dawn-100)); }
+  .swatches { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4); }
+  .swatches li { display: grid; gap: 2px; font-size: var(--step-small); }
+  .chip { height: 64px; border-radius: var(--radius-md); border: 1px solid rgb(0 0 0 / 0.06); margin-bottom: var(--space-2); }
+  code { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 0.85em; color: var(--muted); }
+  .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+  .pair { border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-1); border: 1px solid rgb(0 0 0 / 0.06); }
+  .pair-name { font-weight: 600; }
+  .pair-r { font: 500 var(--step-h3) / 1 var(--font-display); }
+  .specimen { display: grid; gap: var(--space-6); }
+  .spec-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-5); align-items: baseline; border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+  .h1 { font: 560 var(--step-h1) / var(--lh-h1) var(--font-display); text-wrap: balance; }
+  .h2 { font: 560 var(--step-h2) / var(--lh-h2) var(--font-display); }
+  .h3 { font: 560 var(--step-h3) / var(--lh-h3) var(--font-display); }
+  .h4 { font: 600 var(--step-h4) / var(--lh-h4) var(--font-body); }
+  .body { font-size: var(--step-body); max-width: var(--prose); }
+  .lead { max-width: var(--prose); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .day-tile { background: var(--day-surface); color: var(--day-text); padding: var(--space-5); border-radius: var(--radius-lg); }
+  .marks { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-6); }
+  .marks figure { display: grid; justify-items: center; gap: var(--space-2); }
+  .marks-night { display: flex; align-items: end; gap: var(--space-6); background: var(--night-surface); color: var(--night-text-muted); padding: var(--space-5) var(--space-6); border-radius: var(--radius-lg); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-8); }
+  .space, .motion { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  .space li { display: grid; grid-template-columns: 80px minmax(0, 1fr) 48px; align-items: center; gap: var(--space-3); }
+  .bar { height: 12px; background: var(--sky-ember-500); border-radius: 2px; max-width: 100%; }
+  .motion li { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--rule); padding-block: var(--space-2); }
+  @media (max-width: 600px) { .spec-row { grid-template-columns: 1fr; gap: var(--space-2); } }
+</style>

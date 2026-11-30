@@ -1,0 +1,33 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/instrument-sans/index.css';
+import '@/styles/global.css';
+import { rootCss } from '@/design/css';
+import { site } from '@/config/site';
+import { sky } from '@/design/tokens';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description = `${site.place}, Abule Egba, Lagos. ${site.positioning}`, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.place}` : `${site.place} | ${site.name}`;
+const tokens = rootCss();
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={sky.night900} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <style is:inline set:html={tokens}></style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

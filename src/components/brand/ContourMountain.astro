@@ -1,0 +1,82 @@
+---
+// Signature drawing: contour mountain rising from the street grid. Rendered to static SVG at build.
+// Animation draws the contours from base to summit, like light climbing the mountain.
+import { contourMountain } from '@/lib/contours';
+import { sky } from '@/design/tokens';
+
+interface Props {
+  seed?: number;
+  levels?: number;
+  animate?: boolean;
+  streets?: boolean;
+  label?: string;
+  class?: string;
+}
+const { seed, levels = 16, animate = true, streets = true, label, class: cls } = Astro.props;
+const m = contourMountain({ seed, levels });
+const id = `cm${Math.abs(seed ?? 111111) % 9973}`;
+
+const stops = [sky.indigo600, sky.dusk500, sky.mauve400, sky.ember500, sky.gold400, sky.gold300];
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+function colourAt(t: number) {
+  const x = Math.min(0.999, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.floor(x), f = x - i;
+  const a = hex(stops[i]!), b = hex(stops[i + 1]!);
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k]! - v) * f)).join(' ')})`;
+}
+const cx = (m.summit[0] / m.width).toFixed(3);
+const cy = (m.summit[1] / m.height).toFixed(3);
+---
+<svg
+  class:list={['contour-mountain', { animate }, cls]}
+  viewBox={`0 0 ${m.width} ${m.height}`}
+  preserveAspectRatio="xMidYMid slice"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  <defs>
+    <radialGradient id={`${id}-fade`} cx={cx} cy={cy} r="0.72">
+      <stop offset="0.34" stop-color="#000" />
+      <stop offset="0.72" stop-color="#fff" />
+    </radialGradient>
+    <mask id={`${id}-mask`}>
+      <rect width="100%" height="100%" fill={`url(#${id}-fade)`} />
+    </mask>
+  </defs>
+  {streets && (
+    <g class="streets" mask={`url(#${id}-mask)`} fill="none">
+      {m.streets.map((s) => <path d={s.d} class={s.major ? 'major' : undefined} />)}
+    </g>
+  )}
+  <g class="contours" fill="none">
+    {m.lines.map((l) => (
+      <path d={l.d} pathLength="1" stroke={colourAt(l.t)} style={`--i:${l.level}`} />
+    ))}
+  </g>
+  <circle class="summit" cx={m.summit[0]} cy={m.summit[1]} r="4" fill={sky.gold300} />
+</svg>
+
+<style>
+  .contour-mountain { width: 100%; height: 100%; }
+  .streets path { stroke: var(--night-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .streets path.major { stroke: var(--sky-indigo-600); stroke-width: 1.6; }
+  .contours path { stroke-width: 1.4; stroke-linecap: round; }
+  .summit { transform-box: fill-box; transform-origin: center; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .animate .contours path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw var(--dur-dawn) var(--ease-light) forwards;
+      animation-delay: calc(var(--i) * 90ms);
+    }
+    .animate .streets { opacity: 0; animation: fade 1600ms var(--ease-light) forwards; }
+    .animate .summit { opacity: 0; transform: scale(0.2); animation: summit 1200ms var(--ease-light) 2600ms forwards, glow 4800ms var(--ease-breath) 3800ms infinite; }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes summit { to { opacity: 1; transform: scale(1); } }
+  @keyframes glow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.7; } }
+</style>

@@ -1,24 +1,23 @@
 ---
+import Base from '@/layouts/Base.astro';
+import ContourMountain from '@/components/brand/ContourMountain.astro';
+import Mark from '@/components/brand/Mark.astro';
 import { site } from '@/config/site';
 ---
-<!doctype html>
-<html lang="en-GB">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={`${site.place}, Abule Egba, Lagos. ${site.positioning}`} />
-    <meta name="robots" content="noindex" />
-    <title>{site.name}</title>
-    <style>
-      body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0f0d1f; color: #f3ead6; font: 18px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; }
-      h1 { font-family: Georgia, serif; font-weight: 600; font-size: clamp(28px, 5vw, 48px); margin: 0 0 12px; }
-    </style>
-  </head>
-  <body>
-    <main>
+<Base noindex>
+  <main class="holding night">
+    <div class="art"><ContourMountain /></div>
+    <div class="copy">
+      <Mark size={56} tone="night" />
       <h1>{site.place}</h1>
-      <p>{site.positioning}</p>
-      <p>Preview build. The site is being prepared.</p>
-    </main>
-  </body>
-</html>
+      <p class="lead">{site.positioning}</p>
+      <p class="small muted">The new site is being prepared.</p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .holding { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: var(--space-6) var(--gutter); }
+  .art { position: absolute; inset: 0; opacity: 0.9; }
+  .copy { position: relative; display: grid; justify-items: center; gap: var(--space-4); text-align: center; max-width: 34rem; padding: var(--space-8) var(--space-7); background: radial-gradient(closest-side, rgb(17 15 42 / 0.96) 55%, rgb(17 15 42 / 0)); }
+</style>

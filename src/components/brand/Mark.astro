@@ -1,0 +1,32 @@
+---
+// Simplified mark for small sizes: the Mountain, first light rising behind it, the cross at the summit.
+// The heritage seal (full badge) is redrawn separately; this mark is for favicons, nav and avatars.
+import { sky, seal, neutral } from '@/design/tokens';
+
+interface Props {
+  size?: number;
+  tone?: 'day' | 'night';
+  detail?: boolean; // contour lines inside the mountain; off automatically below 28px
+  label?: string;
+  class?: string;
+}
+const { size = 48, tone = 'day', label = 'Good Morning Jesus Global Prayer Ministries', class: cls } = Astro.props;
+const detail = (Astro.props.detail ?? true) && size >= 28;
+const c = tone === 'day'
+  ? { sun: sky.gold400, mountain: sky.night700, lines: neutral.paper, cross: seal.red }
+  : { sun: sky.gold300, mountain: sky.indigo600, lines: sky.night900, cross: seal.redOnNight };
+---
+<svg class={cls} width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label}>
+  <circle cx="32" cy="35" r="20" fill={c.sun} />
+  <path d="M1 61C17 57 25 42 32 22C39 42 47 57 63 61Z" fill={c.mountain} />
+  {detail && (
+    <g fill="none" stroke={c.lines} stroke-width="1.8" stroke-linecap="round">
+      <path d="M14 56C22 52 28 43 32 33C36 43 42 52 50 56" />
+      <path d="M23 55C27 52 30 47 32 42C34 47 37 52 41 55" opacity="0.7" />
+    </g>
+  )}
+  <g fill={c.cross}>
+    <rect x="30.4" y="3" width="3.2" height="15" rx="0.6" />
+    <rect x="26" y="7" width="12" height="3.2" rx="0.6" />
+  </g>
+</svg>
