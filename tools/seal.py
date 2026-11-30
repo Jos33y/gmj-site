@@ -102,7 +102,8 @@ svg.append(f'''<defs>
 <radialGradient id="rim" cx="0.5" cy="0.5" r="0.5"><stop offset="0.82" stop-color="#0B2350" stop-opacity="0"/><stop offset="1" stop-color="#0B2350" stop-opacity="0.55"/></radialGradient>
 <linearGradient id="cross" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE3338"/><stop offset="1" stop-color="#B70F14"/></linearGradient>
 <linearGradient id="crossH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0444A"/><stop offset="0.5" stop-color="#D9171C"/><stop offset="1" stop-color="#A80D12"/></linearGradient>
-<linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9A774"/><stop offset="0.45" stop-color="#C98552"/><stop offset="1" stop-color="#8A4A24"/></linearGradient>
+<linearGradient id="skinL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9A774"/><stop offset="1" stop-color="#C47E4C"/></linearGradient>
+<linearGradient id="skinR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B06A3C"/><stop offset="1" stop-color="#7E4220"/></linearGradient>
 <linearGradient id="thumb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B88A"/><stop offset="1" stop-color="#C47C48"/></linearGradient>
 <linearGradient id="cuff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF9FF"/><stop offset="1" stop-color="#C9C1E3"/></linearGradient>
 <linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF6"/><stop offset="1" stop-color="#EFE5CC"/></linearGradient>
@@ -189,27 +190,23 @@ def capsule(b, t, w, taper=0.78):
             f'A{wt:.1f} {wt:.1f} 0 0 0 {p3[0]:.1f} {p3[1]:.1f}L{p4[0]:.1f} {p4[1]:.1f}Z')
 hands = []
 hand = []
-# Palm block, both hands
-hand.append('<path d="M-20 10C-25 -14 -24 -40 -16 -64L22 -60C27 -36 27 -12 21 10Z" fill="url(#skin)"/>')
-# Far hand fingers peeking on the left
-hand.append(f'<path d="{capsule((-12, -60), (-9, -118), 12)}" fill="#E2A273" stroke="#9A5A2E" stroke-width="0.7"/>')
-# Near hand fingers, pinky (right, back) to index (left, front)
-fingers = [((17, -54), (9, -104), 11, '#97512C'), ((10, -58), (4, -116), 12, '#AE683B'),
-           ((3, -60), (-1, -126), 12.5, '#C17A49'), ((-4, -60), (-5, -122), 12, '#CF8B58')]
-for b_, t_, w_, col in fingers:
-    hand.append(f'<path d="{capsule(b_, t_, w_)}" fill="{col}" stroke="#6E3417" stroke-width="0.9" stroke-opacity="0.55"/>')
-# Knuckle creases
-hand.append('<path d="M-8 -86C-5 -87 -2 -87 1 -86M1 -84C4 -85 7 -85 10 -83" fill="none" stroke="#6E3417" stroke-width="0.8" opacity="0.35" stroke-linecap="round"/>')
-# Highlight on the index finger
-hand.append('<path d="M-7 -66L-8 -112" stroke="#F6C9A2" stroke-width="2" stroke-linecap="round" opacity="0.7"/>')
-# Thumbs in front
-hand.append(f'<path d="{capsule((-10, 0), (-13, -58), 12.5, 0.85)}" fill="url(#thumb)" stroke="#9A5A2E" stroke-width="0.8"/>')
-hand.append('<path d="M-16 -50C-13 -54 -10 -54 -8 -50" fill="none" stroke="#9A5A2E" stroke-width="0.9" opacity="0.7"/>')
-hand.append('<path d="M-15 -52C-15 -46 -14 -40 -13 -34" fill="none" stroke="#9A5A2E" stroke-width="1" opacity="0.6"/>')
-# Shadow down the right edge of the palm
-hand.append('<path d="M22 -60C27 -36 27 -12 21 10" fill="none" stroke="#4E2410" stroke-width="1.8" opacity="0.5"/>')
-hands.append(f'<g transform="scale(1.14 1.06)">{"".join(hand)}</g>')
-# One bunched cuff around both wrists
+# Two hands pressed palm to palm, seen from the front: left hand lit, right hand in shade,
+# a seam down the middle, fingertips meeting at the top, both thumbs side by side in front.
+hand.append('<path d="M0 10L-21 10C-27 -14 -27 -44 -20 -72C-15 -94 -8 -112 -2 -124C-1 -126 0 -126 0 -124Z" fill="url(#skinL)"/>')
+hand.append('<path d="M0 10L21 10C27 -14 27 -44 20 -72C15 -94 8 -112 2 -124C1 -126 0 -126 0 -124Z" fill="url(#skinR)"/>')
+# Finger lines on each hand, following the outer edges
+hand.append('<path d="M-6 -118C-11 -104 -15 -86 -17 -66M-11 -108C-15 -94 -19 -78 -21 -60" fill="none" stroke="#7A3E1C" stroke-width="1" opacity="0.45" stroke-linecap="round"/>')
+hand.append('<path d="M6 -118C11 -104 15 -86 17 -66M11 -108C15 -94 19 -78 21 -60" fill="none" stroke="#4E2410" stroke-width="1" opacity="0.45" stroke-linecap="round"/>')
+# Seam between the palms
+hand.append('<path d="M0 -124L0 -40" stroke="#4E2410" stroke-width="1.4" opacity="0.7"/>')
+# Thumbs: right thumb behind, left thumb in front
+hand.append(f'<path d="{capsule((10, 6), (4, -42), 12.5, 0.88)}" fill="#B87443" stroke="#6E3417" stroke-width="0.8"/>')
+hand.append(f'<path d="{capsule((-10, 6), (-3, -44), 12.5, 0.88)}" fill="url(#thumb)" stroke="#8A4A24" stroke-width="0.8"/>')
+hand.append('<path d="M-8 -36C-6 -39 -3 -39 -1 -36M4 -34C6 -37 8 -37 9 -34" fill="none" stroke="#6E3417" stroke-width="0.9" opacity="0.6"/>')
+# Light along the left edge, shade along the right
+hand.append('<path d="M-18 -72C-14 -92 -8 -110 -3 -121" fill="none" stroke="#F6C9A2" stroke-width="2" stroke-linecap="round" opacity="0.7"/>')
+hand.append('<path d="M21 10C27 -14 27 -44 20 -72" fill="none" stroke="#3E1C0A" stroke-width="1.6" opacity="0.5"/>')
+hands.append(f'<g transform="scale(1.12 1.04)">{"".join(hand)}</g>')
 hands.append('<g transform="translate(0 6) scale(0.82)"><path d="M-6 6C10 2 30 6 40 18C48 30 44 46 30 52C14 56 0 52 -6 44Z" fill="url(#cuff)" stroke="#A79CCB" stroke-width="1"/>'
  + '<path d="M6 6C-10 2 -30 6 -40 18C-48 30 -44 46 -30 52C-14 56 0 52 6 44Z" fill="url(#cuff)" stroke="#A79CCB" stroke-width="1"/>'
  + '<path d="M-32 22C-24 16 -14 14 -4 16M-36 36C-26 30 -14 28 -2 30M32 24C24 18 14 16 6 18M34 38C26 32 14 30 4 32" fill="none" stroke="#A79CCB" stroke-width="1.2" stroke-linecap="round"/></g>')
