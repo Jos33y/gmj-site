@@ -1,0 +1,82 @@
+---
+import Mark from '@/components/brand/Mark.astro';
+import { site } from '@/config/site';
+
+interface Props { tone?: 'night' | 'day'; overlay?: boolean }
+const { tone = 'night', overlay = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<header class:list={['site-header', tone, { overlay }]} data-header>
+  <div class="bar">
+    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+      <Mark size={40} label="" />
+      <span class="brand-text">
+        <span class="brand-name">{site.place}</span>
+        <span class="brand-sub">Good Morning Jesus</span>
+      </span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>
+        {site.nav.map((n) => (
+          <li><a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+      <a class="btn give" href={site.navAction.href}>{site.navAction.label}</a>
+    </nav>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
+      <span class="visually-hidden">Menu</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const btn = header?.querySelector<HTMLButtonElement>('[data-menu]');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    header?.classList.toggle('open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { btn.click(); btn.focus(); }
+  });
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; padding-inline: var(--gutter); isolation: isolate; }
+  /* The blur sits on a layer behind the bar: a filter on the header itself would trap the fixed mobile menu. */
+  .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .site-header.night { color: var(--night-text); border-bottom: 1px solid var(--night-line); }
+  .site-header.night::before { background: color-mix(in srgb, var(--night-surface) 88%, transparent); }
+  .site-header.day { color: var(--day-text); border-bottom: 1px solid var(--day-line); }
+  .site-header.day::before { background: color-mix(in srgb, var(--day-surface) 90%, transparent); }
+  .site-header.overlay { position: absolute; inset: 0 0 auto 0; border-bottom-color: transparent; }
+  .site-header.overlay::before { display: none; }
+  .bar { max-width: var(--content); margin-inline: auto; display: flex; align-items: center; gap: var(--space-5); min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; margin-inline-end: auto; }
+  .brand-text { display: grid; line-height: 1.1; }
+  .brand-name { font: 560 1.125rem/1.1 var(--font-display); letter-spacing: -0.01em; }
+  .brand-sub { font-size: var(--step-caption); opacity: 0.75; }
+  .nav { display: flex; align-items: center; gap: var(--space-5); }
+  .nav ul { display: flex; gap: var(--space-1); list-style: none; padding: 0; }
+  .nav ul a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-3); text-decoration: none; font-weight: 500; border-radius: var(--radius-pill); }
+  .nav ul a:hover { text-decoration: underline; }
+  .nav ul a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+  .night .nav ul a[aria-current='page'] { text-decoration-color: var(--sky-gold-300); }
+  .give { min-height: 44px; }
+  .menu { display: none; width: 48px; height: 48px; place-items: center; border: 0; background: transparent; color: inherit; border-radius: var(--radius-pill); cursor: pointer; }
+
+  @media (max-width: 860px) {
+    .menu { display: grid; }
+    .nav { display: none; position: fixed; inset: 72px 0 0 0; flex-direction: column; align-items: stretch; gap: var(--space-5); padding: var(--space-6) var(--gutter); background: var(--night-surface); color: var(--night-text); overflow-y: auto; }
+    .day .nav { background: var(--day-surface); color: var(--day-text); }
+    .open .nav { display: flex; }
+    .nav ul { flex-direction: column; gap: 0; }
+    .nav ul a { min-height: 56px; font: 560 var(--step-h3) / 1.1 var(--font-display); padding: 0; border-bottom: 1px solid var(--rule, var(--night-line)); border-radius: 0; width: 100%; }
+    .give { align-self: start; min-height: 52px; }
+  }
+  @media (max-width: 400px) { .brand-sub { display: none; } }
+  :global(html.menu-open) { overflow: hidden; }
+</style>

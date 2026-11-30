@@ -37,11 +37,13 @@ export const sealArt = {
   navy: '#020824',
 } as const;
 
+// Day surfaces take the seal's white band, not cream: warm cream with a serif and a clay
+// accent is the most common generated look, and it is not theirs.
 export const neutral = {
-  paper: '#FBF6EC',
-  paper2: '#F3EBDB',
-  line: '#E4D8C2',
-  stone: '#636A82',
+  paper: '#FFFFFF',
+  paper2: '#F1F3F8',
+  line: '#DDE2EC',
+  stone: '#59617A',
   ink: '#0E1530',
   mist: '#A7B0CF', // muted text on night
   lineNight: '#1F2B57',
@@ -67,7 +69,7 @@ export const role = {
     text: neutral.ink,
     textMuted: neutral.stone,
     heading: neutral.ink,
-    highlight: sky.ember600,
+    highlight: sky.indigo600,
     line: neutral.line,
     focus: seal.red,
   },

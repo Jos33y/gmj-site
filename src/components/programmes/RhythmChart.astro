@@ -1,0 +1,116 @@
+---
+// "The rhythm of the mountain": the real weekly and monthly pattern, each day drawn as a strip
+// of hours from 5am to 5am, so vigils that run past midnight are shown honestly.
+// Built from the same rules as the schedule engine, so it can never disagree with the timetable.
+import { rules } from '@/content/schedule';
+
+const START = 5; // 5am
+const span = 24;
+const toH = (t: string) => { const [h, m] = t.split(':').map(Number) as [number, number]; return h + m / 60; };
+const pos = (t: string) => { let h = toH(t); if (h < START) h += 24; return ((h - START) / span) * 100; };
+const bar = (start: string, end: string) => {
+  const l = pos(start); let r = pos(end); if (r <= l) r += 100; if (r > 100) r = 100;
+  return { left: l, width: r - l };
+};
+const fmt = (t: string) => { const [h, m] = t.split(':').map(Number) as [number, number]; const ap = h >= 12 ? 'pm' : 'am'; const hh = h % 12 || 12; return `${hh}:${String(m).padStart(2, '0')}${ap}`; };
+
+type Item = { title: string; start: string; end: string; kind: string; note?: string };
+type Row = { day: string; items: Item[] };
+const ph = rules.propheticHour, th = rules.thursday, td = rules.threeDay, co = rules.crossOver;
+const weekly: Row[] = [
+  { day: 'Monday', items: [{ title: ph.title, start: ph.start, end: ph.end, kind: 'prophetic-hour', note: 'Online' }] },
+  { day: 'Tuesday', items: [] },
+  { day: 'Wednesday', items: [] },
+  { day: 'Thursday', items: [{ title: th.title, start: th.start, end: th.end, kind: 'thursday', note: 'On the mountain and online' }] },
+  { day: 'Friday', items: [] },
+  { day: 'Saturday', items: [] },
+  { day: 'Sunday', items: [] },
+];
+const dayNames = ['Wednesday', 'Thursday', 'Friday'];
+const monthly: Row[] = td.days.map((d, i) => ({
+  day: dayNames[i]!,
+  items: d.sessions.map((s) => ({ title: i === 2 ? 'Vigil' : td.title.replace('Monthly ', ''), start: s.start, end: s.end, kind: 'three-day' })),
+}));
+const lastDay: Row[] = [{ day: 'Last day', items: [{ title: co.title, start: co.start, end: co.end, kind: 'cross-over', note: 'Vigil into the new month' }] }];
+
+// Approximate Lagos daylight across the year: sunrise about 6:45am, sunset about 6:45pm.
+const day = bar('06:45', '18:45');
+const ticks = [{ t: '06:00', l: '6am' }, { t: '12:00', l: 'Noon' }, { t: '18:00', l: '6pm' }, { t: '00:00', l: 'Midnight' }, { t: '03:00', l: '3am' }];
+const groups = [
+  { name: 'Every week', rows: weekly },
+  { name: 'Third week of every month', rows: monthly, note: 'The Thursday of this week is part of the programme.' },
+  { name: 'Every month', rows: lastDay },
+];
+---
+<figure class="rhythm" aria-labelledby="rhythm-cap">
+  <div class="axis" aria-hidden="true">
+    <span class="axis-pad"></span>
+    <div class="axis-track">
+      {ticks.map((k) => <span style={`left:${pos(k.t)}%`}>{k.l}</span>)}
+    </div>
+  </div>
+  {groups.map((g) => (
+    <div class="group">
+      <p class="g-name">{g.name}</p>
+      {g.rows.map((r) => (
+        <div class:list={['row', { empty: r.items.length === 0 }]}>
+          <span class="dname">{r.day}</span>
+          <div class="track">
+            <span class="daylight" style={`left:${day.left}%;width:${day.width}%`} aria-hidden="true"></span>
+            {r.items.map((it) => {
+              const b = bar(it.start, it.end);
+              return (
+                <span class:list={['bar', { outside: b.width < 40, flip: b.width < 40 && b.left > 55, late: b.left > 55 }]} data-kind={it.kind} style={`left:${b.left}%;width:${b.width}%`}>
+                  <span class="bar-label"><b>{it.title}</b> {fmt(it.start)} to {fmt(it.end)}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {g.note && <p class="g-note">{g.note}</p>}
+    </div>
+  ))}
+  <figcaption id="rhythm-cap" class="cap">
+    Lagos time. The lighter band is daylight in Lagos, so you can see which services begin before sunrise and which keep watch through the night.
+  </figcaption>
+</figure>
+
+<style>
+  .rhythm { --pad: 7.5rem; display: grid; gap: var(--space-5); margin: 0; }
+  .axis, .row { display: grid; grid-template-columns: var(--pad) minmax(0, 1fr); align-items: center; }
+  .axis-track { position: relative; height: 1.25rem; }
+  .axis-track span { position: absolute; transform: translateX(-50%); font-size: var(--step-caption); color: var(--night-text-muted); white-space: nowrap; }
+  .group { display: grid; gap: 6px; }
+  .g-name { font: 560 var(--step-h4) / 1.2 var(--font-display); color: var(--night-heading); margin-bottom: var(--space-2); }
+  .g-note, .cap { font-size: var(--step-small); color: var(--night-text-muted); }
+  .g-note { margin-top: var(--space-2); padding-left: var(--pad); }
+  .cap { max-width: 60ch; }
+  .dname { font-size: var(--step-small); color: var(--night-text); }
+  .row.empty .dname { color: color-mix(in srgb, var(--night-text-muted) 70%, transparent); }
+  .track { position: relative; height: 2.25rem; border-radius: 3px; background: var(--sky-night-950); overflow: hidden; }
+  .daylight { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--sky-gold-300) 9%, transparent); border-inline: 1px solid color-mix(in srgb, var(--sky-gold-300) 22%, transparent); }
+  .bar { position: absolute; top: 4px; bottom: 4px; border-radius: 2px; display: flex; align-items: center; padding-inline: 8px; overflow: hidden; color: var(--sky-night-950); }
+  .bar[data-kind='prophetic-hour'] { background: var(--sky-gold-300); }
+  .bar[data-kind='thursday'] { background: var(--sky-gold-200); }
+  .bar[data-kind='three-day'] { background: var(--sky-ember-400); }
+  .bar[data-kind='cross-over'] { background: var(--sky-mauve-400); color: var(--sky-dawn-100); }
+  .bar-label { font-size: var(--step-caption); white-space: nowrap; }
+  .bar-label b { font-weight: 600; }
+  .track { overflow: visible; }
+  .bar.outside { overflow: visible; }
+  .bar.outside .bar-label { position: absolute; left: calc(100% + 8px); color: var(--night-text); }
+  .bar.outside.flip .bar-label { left: auto; right: calc(100% + 8px); }
+  /* Narrow screens: the label sits beside a short bar instead of inside it */
+  @media (max-width: 720px) {
+    .rhythm { --pad: 5.25rem; }
+    .track { height: auto; min-height: 2.25rem; overflow: visible; background: none; display: grid; }
+    .track::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 0.875rem; background: var(--sky-night-950); border-radius: 3px; }
+    .daylight { bottom: auto; height: 0.875rem; }
+    .bar { top: 2px; bottom: auto; height: 0.625rem; padding: 0; overflow: visible; }
+    .bar-label, .bar.outside .bar-label { position: absolute; top: 0.9rem; left: 0; right: auto; color: var(--night-text); white-space: normal; width: max-content; max-width: 60vw; }
+    .bar.flip .bar-label, .bar.late .bar-label { left: auto; right: 0; text-align: right; }
+    .row:not(.empty) .track { min-height: 3.25rem; }
+    .axis-track span:nth-child(2n) { display: none; }
+  }
+</style>

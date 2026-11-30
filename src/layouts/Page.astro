@@ -1,0 +1,26 @@
+---
+// Standard page: Base document plus the site header and footer.
+import Base from '@/layouts/Base.astro';
+import SiteHeader from '@/components/shell/SiteHeader.astro';
+import SiteFooter from '@/components/shell/SiteFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  header?: 'night' | 'day';
+  overlayHeader?: boolean;
+}
+const { title, description, noindex, header = 'night', overlayHeader = false } = Astro.props;
+---
+<Base title={title} description={description} noindex={noindex}>
+  <a class="skip" href="#main">Skip to content</a>
+  <SiteHeader tone={header} overlay={overlayHeader} />
+  <main id="main"><slot /></main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .skip { position: absolute; left: var(--space-3); top: -100px; z-index: 100; padding: var(--space-3) var(--space-4); background: var(--day-surface-raised); color: var(--day-text); border-radius: var(--radius-md); }
+  .skip:focus { top: var(--space-3); }
+</style>

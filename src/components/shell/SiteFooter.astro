@@ -1,0 +1,67 @@
+---
+import { site } from '@/config/site';
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer night">
+  <div class="wrap grid">
+    <div class="seal-col">
+      <img src="/brand/seal.svg" width="148" height="148" alt={`${site.name} seal`} loading="lazy" decoding="async" />
+      <p class="positioning">{site.positioning}</p>
+      <p class="small muted">Called on 11 November 2011.</p>
+    </div>
+
+    <div>
+      <h2 class="h">Visit the mountain</h2>
+      <address class="small">
+        {site.address.street}<br />
+        {site.address.road}<br />
+        {site.address.area}, {site.address.city}
+      </address>
+      <p class="small"><a href="/visit">Directions and chalet stay</a></p>
+    </div>
+
+    <div>
+      <h2 class="h">Call or write</h2>
+      <ul class="plain small">
+        {site.helplines.map((n) => <li><a href={tel(n)}>{n}</a></li>)}
+        <li><a href={`mailto:${site.email}`} class="email">{site.email.split('@')[0]}<wbr />@{site.email.split('@')[1]}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="h">Watch and follow</h2>
+      <ul class="plain small">
+        <li><a href={site.channels.youtube} rel="noopener">YouTube</a></li>
+        <li><a href={site.channels.facebook} rel="noopener">Facebook</a></li>
+      </ul>
+      <h2 class="h">The site</h2>
+      <ul class="plain small">
+        {site.nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href={site.navAction.href}>{site.navAction.label}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap base caption muted">
+    <span>© {year} {site.name}</span>
+    <span>{site.place}, {site.address.area}, {site.address.city}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding: var(--space-9) var(--gutter) var(--space-6); border-top: 1px solid var(--night-line); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: var(--space-7) var(--space-6); }
+  .seal-col { display: grid; gap: var(--space-4); align-content: start; }
+  .seal-col img { width: 148px; height: 148px; }
+  .positioning { font: 500 var(--step-h3) / var(--lh-h3) var(--font-display); color: var(--night-heading); max-width: 18ch; text-wrap: balance; }
+  .h { font: 600 var(--step-small) / 1.4 var(--font-body); color: var(--night-heading); margin-bottom: var(--space-3); }
+  .h:not(:first-child) { margin-top: var(--space-5); }
+  address { font-style: normal; margin-bottom: var(--space-3); }
+  .plain { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  .plain a { text-decoration: none; }
+  .plain a:hover, address + p a:hover { text-decoration: underline; }
+  .email { overflow-wrap: normal; }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--night-line); }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seal-col { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+</style>

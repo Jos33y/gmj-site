@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "tsx --test src/**/*.test.ts"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -19,7 +20,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "22.20.7",
     "sharp": "^0.35.6",
+    "tsx": "4.23.15",
     "typescript": "^6.0.3"
   },
   "type": "module",

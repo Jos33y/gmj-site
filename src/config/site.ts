@@ -32,6 +32,14 @@ export const site = {
     youtube: 'https://www.youtube.com/@goodmorningjesusministry',
     facebook: 'https://www.facebook.com/goodmorningjesusministry',
   },
+  nav: [
+    { label: 'Programmes', href: '/programmes' },
+    { label: 'Watch', href: '/watch' },
+    { label: 'Pray', href: '/pray' },
+    { label: 'Visit', href: '/visit' },
+    { label: 'About', href: '/about' },
+  ],
+  navAction: { label: 'Give', href: '/give' },
 } as const;
 
 export type Site = typeof site;

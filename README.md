@@ -20,3 +20,8 @@ Coolify builds the Dockerfile (static build served by nginx). Set `SITE_URL` as 
 - `public/brand/seal.svg` and `seal-navy.svg`: faithful vector redraw of the ministry seal, lettering as outlines.
 - `tools/seal.py` regenerates them: `python3 tools/seal.py <anton-latin-400-normal.woff2> public/brand/seal.svg [--backdrop]` (needs `pip install fonttools brotli`; the Anton font is in `@fontsource/anton`).
 - `src/components/brand/Mark.astro`: small mark drawn from the seal, for favicon, navigation and avatars.
+
+## Schedule
+- Rules and seasons: `src/content/schedule.ts` (times are Lagos time). Open questions are marked CONFIRM.
+- Themes: export the Drive sheet "GMJ 2026 Programme Data" as CSV to `data/programmes-2026.csv`, then `python3 tools/programmes_to_json.py data/programmes-2026.csv src/content/programmes.json`.
+- Engine: `src/lib/schedule/engine.ts` (occurrences and Next Up). Tests: `npm test`.

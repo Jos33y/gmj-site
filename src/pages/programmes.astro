@@ -1,0 +1,139 @@
+---
+import Page from '@/layouts/Page.astro';
+import RhythmChart from '@/components/programmes/RhythmChart.astro';
+import { upcoming, lagosDate, addDays } from '@/lib/schedule/engine';
+import { fmtTime } from '@/lib/schedule/format';
+
+const now = new Date();
+const items = upcoming(now, 35);
+
+// Group by week (Monday start), labelled by what a reader would say
+const monday = (d: string) => { const wd = new Date(`${d}T00:00:00Z`).getUTCDay(); return addDays(d, -((wd + 6) % 7)); };
+const thisMon = monday(lagosDate(now));
+const weekLabel = (m: string) => m === thisMon ? 'This week' : m === addDays(thisMon, 7) ? 'Next week'
+  : `Week of ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${m}T00:00:00Z`))}`;
+const weeks = new Map<string, typeof items>();
+for (const o of items) { const k = monday(lagosDate(o.start)); weeks.set(k, [...(weeks.get(k) ?? []), o]); }
+
+const dayNum = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'Africa/Lagos' }).format(d);
+const dayName = (d: Date) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Africa/Lagos' }).format(d);
+const monthName = (d: Date) => new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'Africa/Lagos' }).format(d);
+const where = (o: (typeof items)[number]) => o.inPerson && o.online ? 'On the mountain and online' : o.online ? 'Online' : 'On the mountain';
+const iso = (d: Date) => d.toISOString();
+---
+<Page title="Programmes" description="When to pray on the mountain: Prophetic Hour every Monday, Thursday Service every Thursday, the 3-Day Monthly Programme and Cross Over on the last day of each month.">
+  <section class="intro night">
+    <div class="wrap intro-grid">
+      <div class="intro-copy">
+        <h1>The rhythm of the mountain</h1>
+        <p class="lead">Every Monday begins with the Prophetic Hour online. Every Thursday the mountain opens at six. Once a month we stay three days, and on the last night of every month we cross over together in prayer.</p>
+      </div>
+      <RhythmChart />
+    </div>
+  </section>
+
+  <section class="band day" aria-labelledby="next-h">
+    <div class="wrap">
+      <div class="next-head">
+        <h2 id="next-h">The next five weeks</h2>
+        <p class="small muted" data-local-note>Times are Lagos time (WAT).</p>
+      </div>
+
+      {[...weeks].map(([mon, list]) => (
+        <section class="week" aria-label={weekLabel(mon)}>
+          <h3 class="week-name">{weekLabel(mon)}</h3>
+          <ol class="timetable">
+            {list.map((o) => {
+              const timed = o.sessions.filter((s) => !s.allDay);
+              const first = timed[0];
+              return (
+                <li class="entry" data-kind={o.kind} data-ends={iso(o.end)}>
+                  <p class="date" aria-hidden="true">
+                    <span class="num">{dayNum(o.start)}</span>
+                    <span class="dm">{dayName(o.start)} {monthName(o.start)}</span>
+                  </p>
+                  <div class="when">
+                    {first ? <>
+                      <p class="t">{fmtTime(first.start)}</p>
+                      <p class="t-end small muted">to {fmtTime(first.end)}</p>
+                      <p class="local caption muted" data-local-start={iso(first.start)} data-local-end={iso(first.end)} hidden></p>
+                    </> : <p class="t-end small muted">All day</p>}
+                  </div>
+                  <div class="what">
+                    <p class="title">{o.title}</p>
+                    {o.theme && <p class="theme">{o.theme}</p>}
+                    {o.kind === 'three-day' && (
+                      <ol class="pillars">
+                        {o.sessions.map((s) => (
+                          <li>
+                            <p class="p-day">{s.label}</p>
+                            <p class="small">{dayName(s.start)} {dayNum(s.start)}, {fmtTime(s.start)}</p>
+                            {s.theme && <p class="small muted">{s.theme}</p>}
+                            <p class="caption muted" data-local-start={iso(s.start)} hidden></p>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                    {o.kind === 'thursday' && o.streamStart && <p class="small muted">The live stream usually begins around {fmtTime(o.streamStart)}.</p>}
+                    <p class="where small">{where(o)}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { initLocalTimes } from '@/scripts/localtime';
+  initLocalTimes();
+</script>
+
+<style>
+  .intro { padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter) clamp(var(--space-8), 7vw, var(--space-10)); }
+  .intro-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
+  .intro-copy { display: grid; gap: var(--space-5); position: sticky; top: 104px; }
+  .intro h1 { font-size: var(--step-h1); max-width: 11ch; }
+  .intro .lead { color: var(--night-text); max-width: 34ch; }
+
+  .next-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-7); }
+  .week { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-5); padding-block: var(--space-6); }
+  .week + .week { border-top: 1px solid var(--day-line); }
+  .week-name { font: 600 var(--step-small) / 1.4 var(--font-body); color: var(--day-text-muted); padding-top: 0.6rem; }
+  .timetable { list-style: none; padding: 0; display: grid; gap: var(--space-7); }
+  .entry { display: grid; grid-template-columns: 4.5rem 8.5rem minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+  .entry[hidden] { display: none; }
+  .date { display: grid; justify-items: start; line-height: 1; }
+  .num { font: 500 clamp(2.25rem, 1.8rem + 1.5vw, 3rem) / 0.9 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+  .dm { font-size: var(--step-caption); color: var(--day-text-muted); margin-top: var(--space-2); }
+  .when { padding-top: 0.25rem; }
+  .t { font: 560 var(--step-h3) / 1.1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+  .local { margin-top: var(--space-1); }
+  .what { display: grid; gap: var(--space-2); padding-top: 0.3rem; max-width: 62ch; }
+  .title { font-weight: 600; font-size: var(--step-h4); }
+  .theme { font: 400 var(--step-lead) / 1.4 var(--font-display); color: var(--day-highlight); }
+  .where { color: var(--day-text-muted); }
+  .entry[data-kind='three-day'] .num, .entry[data-kind='cross-over'] .num { color: var(--day-highlight); }
+  .pillars { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-3); }
+  .pillars li { padding-top: var(--space-3); border-top: 3px solid var(--sky-gold-400); display: grid; gap: 2px; align-content: start; }
+  .pillars li:last-child { border-top-color: var(--sky-indigo-600); }
+  .p-day { font-weight: 600; }
+
+  @media (max-width: 960px) {
+    .intro-grid { grid-template-columns: 1fr; }
+    .intro-copy { position: static; }
+    .week { grid-template-columns: 1fr; gap: var(--space-4); }
+    .week-name { padding-top: 0; }
+  }
+  @media (max-width: 640px) {
+    .entry { grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
+    .when { grid-column: 2; padding-top: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+    .what { grid-column: 2; padding-top: 0; }
+    .date { grid-row: 1 / span 2; }
+    .local { flex-basis: 100%; }
+    .pillars { grid-template-columns: 1fr; }
+  }
+</style>
