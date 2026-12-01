@@ -4,8 +4,12 @@
 // The client script (src/scripts/nextup.ts) sets data-scene and the per-scene values.
 import { contourMountain } from '@/lib/contours';
 import { sky } from '@/design/tokens';
+import { streets, project, STREETS_W, STREETS_H } from '@/lib/abuleEgba';
+import { site } from '@/config/site';
 
-const m = contourMountain({ levels: 16 });
+// The summit sits on the ministry's real position among the streets of Abule Egba
+const [px, py] = project(site.location.lat, site.location.lon);
+const m = contourMountain({ levels: 16, width: STREETS_W, height: STREETS_H, peak: [px / STREETS_W, py / STREETS_H] });
 const [sx, sy] = m.summit;
 const W = m.width, H = m.height;
 
@@ -55,8 +59,11 @@ const shiloh = Array.from({ length: 21 }, (_, i) => {
       </linearGradient>
     </defs>
 
-    <g class="streets" mask="url(#hs-mask)" fill="none">
-      {m.streets.map((s) => <path d={s.d} class={s.major ? 'major' : undefined} />)}
+    <g class="streets" mask="url(#hs-mask)">
+      <image href="/map/abule-egba-buildings.svg" width={W} height={H} class="buildings" />
+      <g fill="none">
+        {streets.map((s) => <path d={s.d} class={s.cls} />)}
+      </g>
     </g>
 
     <!-- Covenant of His Mercy: light falling like rain, behind the mountain lines -->
@@ -116,8 +123,12 @@ const shiloh = Array.from({ length: 21 }, (_, i) => {
 <style>
   .stage { position: absolute; inset: 0; overflow: hidden; }
   .stage svg { width: 100%; height: 100%; display: block; }
-  .streets path { stroke: var(--night-line); stroke-width: 1; vector-effect: non-scaling-stroke; transition: opacity 1.2s var(--ease-light); }
-  .streets path.major { stroke: var(--sky-indigo-600); stroke-width: 1.6; }
+  .streets { transition: opacity 1.2s var(--ease-light); }
+  .streets path { stroke: var(--sky-indigo-600); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .streets path.lane { stroke: var(--night-line); stroke-width: 0.8; }
+  .streets path.main { stroke-width: 1.6; }
+  .streets path.major { stroke: var(--sky-dusk-500); stroke-width: 3; }
+  .buildings { opacity: 0.9; }
   .contours path { stroke: var(--sky-indigo-600); stroke-width: 1.4; stroke-linecap: round; transition: stroke 1.4s var(--ease-light), opacity 1.2s var(--ease-light); }
   .summit { fill: var(--sky-gold-300); }
   .scene { display: none; }
@@ -137,7 +148,7 @@ const shiloh = Array.from({ length: 21 }, (_, i) => {
   .contours path.lit[data-level='9'], .contours path.lit[data-level='10'], .contours path.lit[data-level='11'] { --lit: var(--sky-gold-400); }
 
   /* Night watch (Friday vigil, Cross Over): the city goes quiet, the summit keeps watch */
-  .stage[data-night] .streets path { opacity: 0.45; }
+  .stage[data-night] .streets { opacity: 0.5; }
   .stage[data-night] .contours path:not(.lit) { opacity: 0.55; }
   .stage[data-night] .summit { filter: drop-shadow(0 0 6px var(--sky-gold-300)); }
 

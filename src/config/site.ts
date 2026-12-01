@@ -28,6 +28,9 @@ export const site = {
   helplines: ['+234 803 495 3966', '+234 815 075 3626', '+234 814 336 7568'],
   email: 'goodmorningjesusministrymic@gmail.com', // CONFIRM which inbox is live
   timezone: 'Africa/Lagos',
+  // Where the summit of the hero mountain sits. Provisional: just off Adepegba Street.
+  // CONFIRM: replace with the pin for the ministry's gate.
+  location: { lat: 6.65468, lon: 3.30438, confirmed: false },
   channels: {
     youtube: 'https://www.youtube.com/@goodmorningjesusministry',
     facebook: 'https://www.facebook.com/goodmorningjesusministry',

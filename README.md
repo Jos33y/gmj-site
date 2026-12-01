@@ -29,3 +29,17 @@ Coolify builds the Dockerfile (static build served by nginx). Set `SITE_URL` as 
 ## Homepage hero (Next Up)
 - `src/components/home/NextUpHero.astro` and `HeroStage.astro`; live logic in `src/scripts/nextup.ts`.
 - Preview any moment with `?at=YYYY-MM-DDTHH:MM` (Lagos time), for example `/?at=2026-12-18T21:30` for the Friday vigil.
+
+## Scripture
+- `tools/passages.ts` pulls the KJV text (public domain, `kjv` package) for every reference in the programme data into `src/content/passages.json`. Run `npx tsx tools/passages.ts` after updating the data.
+
+## Photos
+- Graded copies in `src/assets/photos`, made by `python3 tools/grade_photos.py <originals> <catalogue.json>`. Captions and alt text: `src/content/photos.ts`.
+
+## Morning map
+- Land is prerendered to `/map/land-110m.svg` (`src/pages/map/land-110m.svg.ts`); the browser draws night, the morning band and the cities.
+
+## Streets of Abule Egba (hero)
+- Source: `data/osm/abule-egba.osm`, an OpenStreetMap export about 1.3 km by 0.8 km around Adepegba Street.
+- `python3 tools/osm_to_streets.py data/osm/abule-egba.osm src/content/streets.json` projects streets and buildings into the hero. Buildings are prerendered to `/map/abule-egba-buildings.svg`.
+- The summit position is `site.location` in `src/config/site.ts`. Credit "© OpenStreetMap contributors" wherever the streets appear (ODbL).

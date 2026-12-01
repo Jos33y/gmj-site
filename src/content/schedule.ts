@@ -31,7 +31,7 @@ export const rules = {
     weekday: 4,
     start: '06:00',
     end: '12:00',
-    streamStart: '08:00', // CONFIRM: stream usually starts around 8am
+    streamStart: '08:00', // official stream start (confirmed 1 Dec 2026)
     online: true,
     inPerson: true,
     skipInProgrammeWeek: true, // the 3-Day Programme's Thursday replaces it

@@ -1,0 +1,42 @@
+---
+import { Picture } from 'astro:assets';
+import { photos } from '@/content/photos';
+import { site } from '@/config/site';
+const a = site.address;
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.street}, ${a.area}, ${a.city}, Nigeria`)}`;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const p = photos.hallRear;
+---
+<section class="visit day" aria-labelledby="visit-h">
+  <div class="wrap grid">
+    <figure class="photo">
+      <Picture src={p.src} alt={p.alt} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 50vw" formats={['avif', 'webp']} loading="lazy" />
+    </figure>
+    <div class="copy">
+      <h2 id="visit-h">Come up the mountain</h2>
+      <address class="addr">
+        {a.street}<br />
+        {a.road}<br />
+        {a.area}, {a.city}
+      </address>
+      <p class="muted">Shode Street is off Adepegba Street, on the Lagos-Abeokuta Expressway at Abule Egba. Thursday Service opens at 6:00am, and you are welcome to stay until noon.</p>
+      <p class="muted">Coming for the 3-Day Programme? Chalets on the mountain are available for the three days. There is nothing to book: come and stay.</p>
+      <div class="actions">
+        <a class="btn" href={mapUrl} rel="noopener">Open in Google Maps</a>
+        <a class="btn-quiet" href={tel(site.helplines[0])}>Call {site.helplines[0]}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
+  .photo { margin: 0; }
+  .photo :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+  .copy { display: grid; gap: var(--space-4); }
+  .addr { font: 500 var(--step-h3) / 1.3 var(--font-display); font-style: normal; }
+  .copy p { max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>

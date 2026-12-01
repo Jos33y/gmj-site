@@ -75,7 +75,7 @@ const iso = (d: Date) => d.toISOString();
                         ))}
                       </ol>
                     )}
-                    {o.kind === 'thursday' && o.streamStart && <p class="small muted">The live stream usually begins around {fmtTime(o.streamStart)}.</p>}
+                    {o.kind === 'thursday' && o.streamStart && <p class="small muted">The live stream begins at {fmtTime(o.streamStart)}.</p>}
                     <p class="where small">{where(o)}</p>
                   </div>
                 </li>

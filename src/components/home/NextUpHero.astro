@@ -14,6 +14,7 @@ const status = n?.state === 'live' ? 'Live now' : n?.state === 'just-ended' ? 'J
 <section class="hero night" data-nextup data-state={n?.state} data-kind={o?.kind} aria-labelledby="nextup-title">
   <HeroStage />
   <div class="veil" aria-hidden="true"></div>
+  <p class="osm caption">Streets of Abule Egba © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors</p>
   <div class="inner">
     <p class="positioning">{site.positioning}</p>
     <div class="card" aria-live="polite">
@@ -46,6 +47,8 @@ const status = n?.state === 'live' ? 'Live now' : n?.state === 'just-ended' ? 'J
   .veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(90deg, rgb(8 16 44 / 1) 0%, rgb(8 16 44 / 0.92) 30%, rgb(8 16 44 / 0) 52%); }
   .inner { position: relative; z-index: 2; width: 100%; max-width: var(--content); margin-inline: auto; padding: var(--space-8) var(--gutter); display: grid; align-content: space-between; gap: var(--space-8); }
+  .osm { position: absolute; right: var(--space-4); bottom: var(--space-3); z-index: 2; color: var(--night-text-muted); opacity: 0.8; }
+  .osm a { color: inherit; }
   .positioning { font: 500 var(--step-small) / 1.4 var(--font-body); color: var(--night-text-muted); max-width: 30ch; }
   .card { display: grid; gap: var(--space-3); max-width: 34rem; align-self: end; }
   .status { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; color: var(--night-text); }
@@ -71,7 +74,10 @@ const status = n?.state === 'live' ? 'Live now' : n?.state === 'just-ended' ? 'J
     .hero :global(.stage) { position: relative; left: 0; grid-row: 1; height: 46svh; }
     .veil { background: linear-gradient(180deg, rgb(8 16 44 / 0) 30%, rgb(8 16 44 / 1) 46svh); }
     .inner { grid-row: 2; padding-top: 0; margin-top: -3rem; gap: var(--space-6); }
-    .positioning { order: 2; }
+    .osm { position: absolute; right: var(--space-4); bottom: var(--space-3); z-index: 2; color: var(--night-text-muted); opacity: 0.8; }
+  .osm a { color: inherit; }
+  .positioning { order: 2; }
     .card { align-self: start; }
+    .osm { position: static; grid-row: 3; padding: 0 var(--gutter) var(--space-4); }
   }
 </style>

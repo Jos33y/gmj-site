@@ -1,0 +1,125 @@
+---
+import Page from '@/layouts/Page.astro';
+import StreetMap from '@/components/visit/StreetMap.astro';
+import { Picture } from 'astro:assets';
+import { photos } from '@/content/photos';
+import { site } from '@/config/site';
+import { rules } from '@/content/schedule';
+
+const a = site.address;
+const mapUrl = site.location.confirmed
+  ? `https://www.google.com/maps/search/?api=1&query=${site.location.lat},${site.location.lon}`
+  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.street}, ${a.area}, ${a.city}, Nigeria`)}`;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return `${h % 12 || 12}:${String(m).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
+
+const when = [
+  { title: rules.thursday.title, when: `Every Thursday, ${t(rules.thursday.start)} to ${t(rules.thursday.end)}`, note: 'Come at six or join when you can. Many stay until noon.' },
+  { title: rules.threeDay.title, when: 'Third week of the month, Wednesday to Friday', note: `Wednesday ${t('07:00')}, Thursday ${t('06:00')}, and a vigil from ${t(rules.threeDay.days[2]!.sessions[0]!.start)} on Friday that runs until dawn.` },
+  { title: rules.crossOver.title, when: `The last night of every month, from ${t(rules.crossOver.start)}`, note: 'We pray into the new month together.' },
+  { title: rules.propheticHour.title, when: `Every Monday, ${t(rules.propheticHour.start)}`, note: 'Online only, so you can join from anywhere.' },
+];
+// CONFIRM with the ministry: practical list for first-time visitors
+const bring = ['Your Bible', 'A notebook and pen for the prayer points', 'Water', 'A light wrap or blanket for the Friday vigil', 'Your prayer requests, written down'];
+---
+<Page title="Visit and stay" description={`How to find ${site.place} at ${a.street}, ${a.area}, ${a.city}, when to come, and staying on the mountain for the 3-Day Programme.`}>
+  <section class="intro day">
+    <div class="wrap grid">
+      <div class="copy">
+        <h1>Come up the mountain</h1>
+        <address class="addr">{a.street}<br />{a.road}<br />{a.area}, {a.city}</address>
+        <p class="lead muted">Shode Street is off Adepegba Street, on the Lagos-Abeokuta Expressway side of Abule Egba. If you are not sure of the way, call a helpline and someone will direct you.</p>
+        <div class="actions">
+          <a class="btn" href={mapUrl} rel="noopener">Open in Google Maps</a>
+          <a class="btn-quiet" href={tel(site.helplines[0])}>Call {site.helplines[0]}</a>
+        </div>
+      </div>
+      <StreetMap />
+    </div>
+  </section>
+
+  <section class="band day sunk" aria-labelledby="when-h">
+    <div class="wrap">
+      <h2 id="when-h">When to come</h2>
+      <ol class="when">
+        {when.map((w) => (
+          <li>
+            <p class="w-title">{w.title}</p>
+            <p class="w-when">{w.when}</p>
+            <p class="muted small">{w.note}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="more"><a href="/programmes">See the dates and themes for the next five weeks</a></p>
+    </div>
+  </section>
+
+  <section class="band day" aria-labelledby="stay-h">
+    <div class="wrap stay">
+      <figure class="photo">
+        <Picture src={photos.hallRear.src} alt={photos.hallRear.alt} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 48vw" formats={['avif', 'webp']} loading="lazy" />
+        <figcaption class="caption muted">{photos.hallRear.caption}</figcaption>
+      </figure>
+      <div class="copy">
+        <h2 id="stay-h">Stay on the mountain</h2>
+        <p>Coming for the 3-Day Programme? There are chalets on the mountain for the three days, so you can stay through the Friday vigil without travelling home in the night. There is nothing to book: come, and the team will show you where to rest.</p>
+        <h3 class="h-bring">What to bring</h3>
+        <ul class="bring">
+          {bring.map((b) => <li>{b}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band night" aria-labelledby="online-h">
+    <div class="wrap online">
+      <div>
+        <h2 id="online-h">Too far to come?</h2>
+        <p class="lead">Every service is streamed. The family prays with us from Nigeria, Ghana, the UK, the USA and Canada.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href={site.channels.youtube} rel="noopener">Watch on YouTube</a>
+        <a class="btn-quiet" href={site.channels.facebook} rel="noopener">Follow on Facebook</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band day" aria-labelledby="call-h">
+    <div class="wrap call">
+      <h2 id="call-h">Call or write</h2>
+      <ul class="lines">
+        {site.helplines.map((n) => <li><a href={tel(n)}>{n}</a></li>)}
+        <li><a href={`mailto:${site.email}`}>{site.email.split('@')[0]}<wbr />@{site.email.split('@')[1]}</a></li>
+      </ul>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .intro { padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
+  .copy { display: grid; gap: var(--space-4); align-content: start; }
+  .addr { font: 500 var(--step-h3) / 1.3 var(--font-display); font-style: normal; }
+  .lead { max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .sunk { background: var(--day-surface-sunk); }
+  .when { list-style: none; padding: 0; margin-top: var(--space-6); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+  .when li { display: grid; gap: var(--space-1); align-content: start; padding-top: var(--space-4); border-top: 3px solid var(--day-text); }
+  .w-title { font-weight: 600; font-size: var(--step-h4); }
+  .w-when { font: 500 var(--step-lead) / 1.35 var(--font-display); }
+  .more { margin-top: var(--space-6); font-weight: 600; }
+  .more a { text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
+  .stay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
+  .photo { margin: 0; display: grid; gap: var(--space-2); }
+  .photo :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+  .stay p { max-width: 50ch; }
+  .h-bring { font: 600 var(--step-h4) / 1.3 var(--font-body); margin-top: var(--space-3); }
+  .bring { padding-left: 1.1em; display: grid; gap: var(--space-1); }
+  .online { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-6); }
+  .online .lead { max-width: 40ch; margin-top: var(--space-3); color: var(--night-text); }
+  .call h2 { margin-bottom: var(--space-5); }
+  .lines { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); font: 500 var(--step-h4) / 1.3 var(--font-body); }
+  .lines a { text-decoration-thickness: 1px; }
+  @media (max-width: 960px) { .grid, .stay { grid-template-columns: 1fr; } .when { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .when { grid-template-columns: 1fr; } }
+</style>

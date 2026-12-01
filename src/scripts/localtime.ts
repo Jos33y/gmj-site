@@ -4,8 +4,11 @@
 
 const LAGOS = 'Africa/Lagos';
 
+// A generic zone (UTC, Etc/...) says nothing about where someone is, so it is treated as unknown.
 function zone(): string {
-  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || LAGOS; } catch { return LAGOS; }
+  let tz = LAGOS;
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || LAGOS; } catch { /* keep Lagos */ }
+  return tz === 'UTC' || tz.startsWith('Etc/') || !tz.includes('/') ? LAGOS : tz;
 }
 function place(tz: string): string {
   return tz.split('/').pop()!.replace(/_/g, ' ');

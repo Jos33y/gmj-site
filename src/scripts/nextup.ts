@@ -15,7 +15,12 @@ function clock(): () => Date {
   return () => new Date(fixed + (Date.now() - began)); // frozen start, real seconds tick
 }
 
-function zone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || LAGOS; } catch { return LAGOS; } }
+// A generic zone (UTC, Etc/...) says nothing about where someone is, so it is treated as unknown.
+function zone(): string {
+  let tz = LAGOS;
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || LAGOS; } catch { /* keep Lagos */ }
+  return tz === 'UTC' || tz.startsWith('Etc/') || !tz.includes('/') ? LAGOS : tz;
+}
 function sameOffset(d: Date, a: string, b: string) {
   const f = (tz: string) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
   return f(a) === f(b);
@@ -68,7 +73,7 @@ function copy(n: NextUp, now: Date) {
     }
   }
   if (o.kind === 'thursday' && o.streamStart && now < o.streamStart && (n.state === 'live' || o.start.getTime() - now.getTime() < 86400e3)) {
-    count += `. The live stream usually begins around ${fmtTime(o.streamStart)}.`;
+    count += `. The live stream begins at ${fmtTime(o.streamStart)}.`;
   }
 
   let local = '';

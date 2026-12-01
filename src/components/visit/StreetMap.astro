@@ -1,0 +1,64 @@
+---
+// The real streets around the mountain, with the mountain marked. Street names run along the streets.
+// Data (c) OpenStreetMap contributors.
+import { streets, project, STREETS_W as W, STREETS_H as H } from '@/lib/abuleEgba';
+import { site } from '@/config/site';
+
+const LABELS = ['Adepegba Street', 'Santos Avenue', 'Lagos-Abeokuta Expressway', 'Social Club Road', 'Agbe Road', 'Abiodun Onitiri Street', 'Karonwi Street'];
+// One label per street name, on its longest piece, always reading left to right
+const pts = (d: string) => d.slice(1).split('L').map((p) => p.split(' ').map(Number) as [number, number]);
+const len = (p: [number, number][]) => p.reduce((a, q, i) => (i ? a + Math.hypot(q[0] - p[i - 1]![0], q[1] - p[i - 1]![1]) : 0), 0);
+const labels = LABELS.flatMap((name) => {
+  const pieces = streets.filter((s) => s.name === name).map((s) => pts(s.d));
+  if (!pieces.length) return [];
+  const best = pieces.sort((a, b) => len(b) - len(a))[0]!;
+  const ltr = best[best.length - 1]![0] >= best[0]![0] ? best : [...best].reverse();
+  return [{ name, d: 'M' + ltr.map(([x, y]) => `${x} ${y}`).join('L'), id: `st-${name.toLowerCase().replace(/[^a-z]+/g, '-')}` }];
+});
+const [mx, my] = project(site.location.lat, site.location.lon);
+---
+<figure class="smap">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="smap-cap">
+    <defs>
+      {labels.map((l) => <path id={l.id} d={l.d} />)}
+    </defs>
+    <image href="/map/abule-egba-buildings.svg" width={W} height={H} class="b" />
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      {streets.map((s) => <path d={s.d} class={s.cls} />)}
+    </g>
+    <g class="labels">
+      {labels.map((l) => (
+        <text dy="-6"><textPath href={`#${l.id}`} startOffset="50%" text-anchor="middle">{l.name}</textPath></text>
+      ))}
+    </g>
+    <g class="here" transform={`translate(${mx.toFixed(1)} ${my.toFixed(1)})`}>
+      <circle r="38" class="ring" />
+      <circle r="22" class="ring" />
+      <circle r="9" class="dot" />
+      <text x="0" y="-52" text-anchor="middle" class="here-label">{site.place}</text>
+    </g>
+  </svg>
+  <figcaption id="smap-cap" class="caption">
+    The mountain among the streets of Abule Egba. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.
+  </figcaption>
+</figure>
+
+<style>
+  .smap { margin: 0; display: grid; gap: var(--space-2); }
+  .smap svg { width: 100%; height: auto; display: block; background: var(--sky-night-950); border-radius: var(--radius-sm); }
+  .b { opacity: 1; }
+  path.street, path.main { stroke: var(--sky-indigo-600); stroke-width: 2; }
+  path.main { stroke-width: 3.5; }
+  path.lane { stroke: var(--night-line); stroke-width: 1.4; }
+  path.major { stroke: var(--sky-dusk-500); stroke-width: 7; }
+  .labels text { fill: var(--night-text); font: 500 15px var(--font-body); paint-order: stroke; stroke: var(--sky-night-950); stroke-width: 4px; letter-spacing: 0.02em; }
+  .ring { fill: none; stroke: var(--sky-gold-300); stroke-width: 1.5; opacity: 0.6; }
+  .dot { fill: var(--seal-red-on-night); stroke: var(--sky-gold-200); stroke-width: 3; }
+  .here-label { fill: var(--sky-gold-200); font: 600 22px var(--font-display); paint-order: stroke; stroke: var(--sky-night-950); stroke-width: 6px; }
+  .caption { color: var(--day-text-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ring { transform-box: fill-box; transform-origin: center; animation: ping 3.6s var(--ease-breath) infinite; }
+    .ring + .ring { animation-delay: 1.2s; }
+  }
+  @keyframes ping { 0% { opacity: 0.7; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.4); } }
+</style>

@@ -1,0 +1,71 @@
+---
+// The word for the month, set like an open Bible: the theme on the left page, the passage and the
+// Prophet's word on the right. Falls back to the year theme when a month has no word on file.
+import { monthThemes, yearTheme } from '@/content/schedule';
+import { lagosDate } from '@/lib/schedule/engine';
+import { normaliseRefs } from '@/lib/scripture';
+import { passage, verseHtml } from '@/lib/passage';
+import { site } from '@/config/site';
+
+const month = lagosDate(new Date()).slice(0, 7);
+const m = monthThemes.find((x) => x.month === month);
+const label = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
+const theme = m?.theme ?? yearTheme?.theme ?? '';
+const refs = normaliseRefs(m?.scripture ?? yearTheme?.scripture);
+const passages = refs.map((r) => ({ ref: r, verses: passage(r) }));
+const prophecy = m?.prophecy;
+const yearRefs = normaliseRefs(yearTheme?.scripture).join(' and ');
+---
+<section class="word" aria-labelledby="word-h">
+  <div class="wrap book">
+    <div class="page left">
+      <p class="month">{m ? `The word for ${label}` : `The word for ${yearTheme?.year}`}</p>
+      <h2 id="word-h" class="theme">{theme}</h2>
+      {yearTheme && m && (
+        <p class="year small">{yearTheme.year} is {yearTheme.theme} ({yearRefs}).</p>
+      )}
+    </div>
+    <div class="gutter" aria-hidden="true"></div>
+    <div class="page right">
+      {passages.map((p) => (
+        <blockquote class="passage" cite="https://www.kingjamesbibleonline.org/">
+          <p>
+            {p.verses.map((v) => <><sup class="vn">{v.ref.split(':')[1]}</sup><Fragment set:html={verseHtml(v.text)} />{' '}</>)}
+          </p>
+          <footer class="ref">{p.ref} <span class="kjv">KJV</span></footer>
+        </blockquote>
+      ))}
+      {prophecy && (
+        <figure class="prophecy">
+          <blockquote><p>{prophecy}</p></blockquote>
+          <figcaption>{site.founder.styled}</figcaption>
+        </figure>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .word { background: var(--day-surface-sunk); padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
+  .book { display: grid; grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr); background: var(--day-surface-raised); border-radius: 2px; box-shadow: 0 1px 0 var(--day-line), 0 24px 48px -32px rgb(14 21 48 / 0.35); }
+  .page { padding: clamp(var(--space-6), 5vw, var(--space-9)); display: grid; gap: var(--space-5); align-content: start; }
+  .gutter { background: linear-gradient(90deg, transparent, rgb(14 21 48 / 0.08), transparent); }
+  .month { font-size: var(--step-small); color: var(--day-text-muted); font-weight: 600; }
+  .theme { font: 500 var(--step-h2) / 1.12 var(--font-display); max-width: 18ch; }
+  .year { color: var(--day-text-muted); margin-top: auto; padding-top: var(--space-6); max-width: 40ch; }
+  .passage { margin: 0; display: grid; gap: var(--space-3); }
+  .passage p { font: 400 var(--step-lead) / 1.65 var(--font-display); hanging-punctuation: first; }
+  .passage :global(em) { font-style: italic; }
+  .vn { font: 600 0.62em / 0 var(--font-body); color: var(--seal-red); margin-inline: 0.15em 0.2em; vertical-align: super; }
+  .ref { font-weight: 600; font-size: var(--step-small); }
+  .kjv { color: var(--day-text-muted); font-weight: 400; margin-inline-start: var(--space-1); }
+  .prophecy { margin: var(--space-3) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--day-line); display: grid; gap: var(--space-2); }
+  .prophecy blockquote { margin: 0; }
+  .prophecy p { font-weight: 500; font-size: var(--step-lead); max-width: 44ch; }
+  .prophecy figcaption { font-size: var(--step-small); color: var(--day-text-muted); }
+  @media (max-width: 820px) {
+    .book { grid-template-columns: 1fr; }
+    .gutter { height: 2px; background: linear-gradient(90deg, transparent, rgb(14 21 48 / 0.1), transparent); }
+    .year { padding-top: 0; }
+  }
+</style>

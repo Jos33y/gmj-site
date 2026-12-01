@@ -1,0 +1,127 @@
+---
+// "It is always morning somewhere." Land is drawn once at build time; the browser shades the night,
+// moves the band of morning (5am to 8am local solar time) and lights each city as its morning arrives.
+// No map library is shipped to the visitor.
+import { MAP_W as W, MAP_H as H, NORTH, SOUTH, project } from '@/lib/worldmap';
+
+// Cities named on their flyers' world-time strip (Nigeria, Ghana, UK, USA, Canada)
+const cities = [
+  { name: 'Lagos', tz: 'Africa/Lagos', lat: 6.52, lon: 3.38, home: true },
+  { name: 'Accra', tz: 'Africa/Accra', lat: 5.6, lon: -0.19 },
+  { name: 'London', tz: 'Europe/London', lat: 51.51, lon: -0.13 },
+  { name: 'New York', tz: 'America/New_York', lat: 40.71, lon: -74.0 },
+  { name: 'Houston', tz: 'America/Chicago', lat: 29.76, lon: -95.37 },
+  { name: 'Toronto', tz: 'America/Toronto', lat: 43.65, lon: -79.38 },
+].map((c) => { const [x, y] = project(c.lon, c.lat); return { ...c, x, y }; });
+---
+<figure class="mmap" data-mmap data-w={W} data-h={H} data-north={NORTH} data-south={SOUTH}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="mmap-cap">
+    <defs>
+      <linearGradient id="mm-morning" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="var(--sky-gold-300)" stop-opacity="0" />
+        <stop offset="0.7" stop-color="var(--sky-gold-300)" stop-opacity="0.1" />
+        <stop offset="1" stop-color="var(--sky-gold-300)" stop-opacity="0" />
+      </linearGradient>
+      <clipPath id="mm-frame"><rect width={W} height={H} /></clipPath>
+    </defs>
+    <g clip-path="url(#mm-frame)">
+      <g class="band" data-morning></g>
+      <image href="/map/land-110m.svg" width={W} height={H} />
+      <path class="night" data-night d="" />
+      <path class="dawn" data-dawn d="" />
+    </g>
+    {cities.map((c) => (
+      <g class:list={['city', { home: c.home }]} data-tz={c.tz} data-name={c.name} transform={`translate(${c.x} ${c.y})`}>
+        <circle r={c.home ? 5 : 3.5} />
+        <text x={c.lon < -60 || c.name === 'Accra' ? -9 : 9} y={c.name === 'Toronto' ? -4 : c.name === 'New York' ? 12 : c.name === 'Accra' ? 12 : 4} text-anchor={c.lon < -60 || c.name === 'Accra' ? 'end' : 'start'}>{c.name}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption id="mmap-cap" class="cap" data-mmap-cap>
+    Where morning is reaching now. The gold band is the early morning, and each city lights up as its morning arrives.
+  </figcaption>
+</figure>
+
+<script>
+  function sun(t: Date) {
+    // Low-precision solar position (NOAA style), good to a fraction of a degree
+    const d = (t.getTime() / 86400000) + 2440587.5 - 2451545.0;
+    const g = ((357.529 + 0.98560028 * d) % 360) * Math.PI / 180;
+    const q = (280.459 + 0.98564736 * d) % 360;
+    const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * Math.PI / 180;
+    const e = (23.439 - 0.00000036 * d) * Math.PI / 180;
+    const dec = Math.asin(Math.sin(e) * Math.sin(L));
+    const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+    const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    let lon = (ra * 180 / Math.PI) - gmst * 15;
+    lon = ((lon + 540) % 360) - 180;
+    return { dec, lon };
+  }
+  function draw(fig: HTMLElement, now: Date) {
+    const W = +fig.dataset.w!, H = +fig.dataset.h!, N = +fig.dataset.north!, S = +fig.dataset.south!;
+    const X = (lon: number) => ((lon + 180) / 360) * W;
+    const Y = (lat: number) => ((N - lat) / (N - S)) * H;
+    const { dec, lon: sl } = sun(now);
+    // Night: the side of the terminator facing away from the sun
+    const pts: string[] = [];
+    for (let lon = -180; lon <= 180; lon += 3) {
+      const lat = Math.atan(-Math.cos((lon - sl) * Math.PI / 180) / Math.tan(dec)) * 180 / Math.PI;
+      pts.push(`${X(lon).toFixed(1)} ${Y(Math.max(S, Math.min(N, lat))).toFixed(1)}`);
+    }
+    const edge = dec < 0 ? 0 : H; // December: the northern night is longer
+    fig.querySelector('[data-night]')!.setAttribute('d', `M0 ${edge}L${pts.join('L')}L${W} ${edge}Z`);
+    // Dawn line: the part of the terminator where the sun is rising (east of the night, west of the day)
+    const dawn: string[] = [];
+    for (let lon = -180; lon <= 180; lon += 3) {
+      const dl = ((lon - sl + 540) % 360) - 180; // degrees from the subsolar meridian
+      if (dl <= -60 && dl >= -120) {
+        const lat = Math.atan(-Math.cos(dl * Math.PI / 180) / Math.tan(dec)) * 180 / Math.PI;
+        dawn.push(`${X(lon).toFixed(1)} ${Y(Math.max(S, Math.min(N, lat))).toFixed(1)}`);
+      }
+    }
+    fig.querySelector('[data-dawn]')!.setAttribute('d', dawn.length > 1 ? `M${dawn.join('L')}` : '');
+    // Morning band: local solar time between 5am and 9am, by longitude
+    const utcH = now.getUTCHours() + now.getUTCMinutes() / 60;
+    const at = (h: number) => ((((h - utcH) * 15) + 540) % 360) - 180;
+    const a = at(5), b = at(8);
+    const g = fig.querySelector('[data-morning]')!;
+    const rect = (x0: number, x1: number) => `<rect x="${X(x0).toFixed(1)}" y="0" width="${(X(x1) - X(x0)).toFixed(1)}" height="${H}" fill="url(#mm-morning)" />`;
+    g.innerHTML = a < b ? rect(a, b) : rect(a, 180) + rect(-180, b);
+    // Cities
+    const lit: string[] = [];
+    fig.querySelectorAll<SVGGElement>('.city').forEach((c) => {
+      const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: c.dataset.tz }).format(now));
+      const morning = hour >= 5 && hour < 12;
+      c.classList.toggle('morning', morning);
+      if (morning) lit.push(c.dataset.name!);
+    });
+    const lagos = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).format(now).replace(/\s/g, '').toLowerCase();
+    const cap = fig.querySelector('[data-mmap-cap]')!;
+    cap.textContent = lit.length
+      ? `It is ${lagos} on the mountain. Good morning to ${lit.length > 1 ? `${lit.slice(0, -1).join(', ')} and ${lit[lit.length - 1]}` : lit[0]}.`
+      : `It is ${lagos} on the mountain. Morning is on its way: the gold band shows where it is breaking now.`;
+  }
+  const fig = document.querySelector<HTMLElement>('[data-mmap]');
+  if (fig) {
+    const at = new URLSearchParams(location.search).get('at');
+    const base = at ? new Date(`${at.length === 10 ? at + 'T12:00' : at}:00+01:00`) : new Date();
+    const start = Date.now();
+    const now = () => new Date(base.getTime() + (Date.now() - start));
+    draw(fig, now());
+    setInterval(() => draw(fig, now()), 60000);
+  }
+</script>
+
+<style>
+  .mmap { margin: 0; display: grid; gap: var(--space-4); }
+  .mmap svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .night { fill: var(--sky-night-950); fill-opacity: 0.6; }
+  .dawn { fill: none; stroke: var(--sky-gold-300); stroke-width: 1.5; stroke-linecap: round; }
+  .city circle { fill: var(--night-text-muted); }
+  .city text { fill: var(--night-text-muted); font: 500 13px var(--font-body); }
+  .city.morning circle { fill: var(--sky-gold-300); }
+  .city.morning text { fill: var(--sky-gold-200); }
+  .city.home circle { stroke: var(--sky-gold-300); stroke-width: 1.5; }
+  .cap { font-size: var(--step-small); color: var(--night-text-muted); max-width: 60ch; }
+  @media (max-width: 600px) { .city text { font-size: 22px; } .city:not(.home):not(.morning) text { display: none; } }
+</style>

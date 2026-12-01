@@ -1,0 +1,67 @@
+---
+// The regular rhythm in four lines, with the next date of each and the visitor's own time.
+import { upcoming } from '@/lib/schedule/engine';
+import { fmtDay } from '@/lib/schedule/format';
+import { rules } from '@/content/schedule';
+
+const next = upcoming(new Date(), 70);
+const now = new Date();
+const first = (k: string) => next.find((o) => o.kind === k && o.start > now);
+const rows = [
+  { when: 'Every Monday', time: rules.propheticHour.start, title: rules.propheticHour.title, where: 'Online', o: first('prophetic-hour') },
+  { when: 'Every Thursday', time: rules.thursday.start, title: rules.thursday.title, where: 'On the mountain, streamed from 8:00am', o: first('thursday') },
+  { when: 'Third week of the month', time: '07:00', title: rules.threeDay.title, where: 'Wednesday to Friday, with a Friday vigil', o: first('three-day') },
+  { when: 'Last night of the month', time: rules.crossOver.start, title: rules.crossOver.title, where: 'On the mountain and online', o: first('cross-over') },
+];
+const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return `${h % 12 || 12}:${String(m).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
+---
+<section class="week night" aria-labelledby="week-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="week-h">Every week on the mountain</h2>
+      <a class="btn-quiet" href="/programmes">See the next five weeks</a>
+    </div>
+    <ol class="rows">
+      {rows.map((r) => (
+        <li>
+          <p class="time">{t(r.time)}</p>
+          <div class="what">
+            <p class="when small">{r.when}</p>
+            <p class="title">{r.title}</p>
+            <p class="where small">{r.where}</p>
+          </div>
+          {r.o && (
+            <p class="next small">
+              Next: {fmtDay(r.o.start)}
+              <span class="local caption" data-local-start={r.o.start.toISOString()} hidden></span>
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initLocalTimes } from '@/scripts/localtime';
+  initLocalTimes();
+</script>
+
+<style>
+  .week { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-4); margin-bottom: var(--space-7); }
+  .head h2 { max-width: 14ch; }
+  .rows { list-style: none; padding: 0; display: grid; }
+  .rows li { display: grid; grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr) minmax(9rem, 14rem); gap: var(--space-5); align-items: baseline; padding-block: var(--space-5); border-top: 1px solid var(--night-line); }
+  .time { font: 500 clamp(2rem, 1.5rem + 2vw, 3.25rem) / 1 var(--font-display); color: var(--sky-gold-200); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; }
+  .what { display: grid; gap: 2px; }
+  .when { color: var(--night-text-muted); }
+  .title { font-weight: 600; font-size: var(--step-h4); }
+  .where { color: var(--night-text-muted); }
+  .next { color: var(--night-text); display: grid; gap: 2px; text-align: end; }
+  .local { color: var(--sky-gold-300); }
+  @media (max-width: 720px) {
+    .rows li { grid-template-columns: 1fr; gap: var(--space-2); }
+    .next { text-align: start; }
+  }
+</style>

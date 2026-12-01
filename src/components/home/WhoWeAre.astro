@@ -1,0 +1,44 @@
+---
+import { Picture } from 'astro:assets';
+import { photos } from '@/content/photos';
+import { site } from '@/config/site';
+const p = photos.hallHands;
+---
+<section class="who day" aria-labelledby="who-h">
+  <div class="wrap grid">
+    <div class="copy">
+      <h2 id="who-h" class="statement">{site.positioning}</h2>
+      <p class="lead">Since 11 November 2011, {site.name} has kept a place of prayer in Abule Egba, Lagos. People from every church come up the mountain to pray: early in the morning, through the night, and online from wherever they are in the world.</p>
+      <dl class="facts">
+        <div><dt>Called</dt><dd>11 November 2011</dd></div>
+        <div><dt>Where</dt><dd>{site.address.area}, {site.address.city}</dd></div>
+        <div><dt>Praying with us from</dt><dd>Nigeria, Ghana, the UK, the USA and Canada</dd></div>
+      </dl>
+      <p><a class="more" href="/about">Read about the ministry and the Prophet</a></p>
+    </div>
+    <figure class="photo">
+      <Picture src={p.src} alt={p.alt} widths={[480, 800, 1200, 1316]} sizes="(max-width: 900px) 100vw, 56vw" formats={['avif', 'webp']} loading="lazy" />
+      <figcaption class="caption muted">{p.caption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .who { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
+  .copy { display: grid; gap: var(--space-5); }
+  .statement { font: 500 clamp(2rem, 1.4rem + 2vw, 3.1rem) / 1.08 var(--font-display); letter-spacing: -0.015em; max-width: 19ch; hyphens: manual; }
+  .lead { max-width: 46ch; }
+  .facts { display: grid; gap: var(--space-3); margin: 0; padding-top: var(--space-4); border-top: 1px solid var(--day-line); }
+  .facts div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-3); }
+  .facts dt { color: var(--day-text-muted); font-size: var(--step-small); padding-top: 2px; }
+  .facts dd { margin: 0; font-weight: 500; }
+  .more { font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--seal-red); }
+  .photo { margin: 0; display: grid; gap: var(--space-2); }
+  .photo :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-sm); }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .photo { order: -1; }
+    .facts div { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
