@@ -76,7 +76,7 @@ function copy(n: NextUp, now: Date) {
   if (tz !== LAGOS && !sameOffset(now, tz, LAGOS) && !s.allDay) {
     local = `That is ${fmtTime(s.start, tz)} where you are in ${tz.split('/').pop()!.replace(/_/g, ' ')}.`;
   }
-  return { status, title: o.title, theme: o.theme ?? o.tagline ?? '', when, count, local, s };
+  return { status, title: o.title, theme: o.theme ?? o.tagline ?? '', scripture: o.scripture.join(', '), when, count, local, s };
 }
 
 function scene(stage: HTMLElement, n: NextUp, now: Date) {
@@ -139,6 +139,7 @@ function render(root: HTMLElement, now: Date) {
   set('status', c.status);
   set('title', c.title);
   set('theme', c.theme);
+  set('scripture', c.scripture);
   set('when', c.when);
   set('count', c.count);
   set('local', c.local);

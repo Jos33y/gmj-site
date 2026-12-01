@@ -2,6 +2,7 @@
 // and decides what the homepage "Next Up" hero should show at any moment.
 // Pure functions of (config, now). No I/O, so it runs at build time and in the browser.
 import { rules, seasons as seasonData, themes as themeData, type Kind, type Session, type SeasonEvent } from '@/content/schedule';
+import { normaliseRefs } from '@/lib/scripture';
 
 export const LAGOS_OFFSET_HOURS = 1; // WAT, no daylight saving
 
@@ -11,6 +12,7 @@ export interface Occurrence {
   title: string;
   theme?: string;
   tagline?: string;
+  scripture: string[]; // full references, for example "Proverbs 23:18"
   start: Date; // first session start
   end: Date; // last session end
   leadIn: Date; // from when it can own Next Up
@@ -82,7 +84,7 @@ export function occurrences(from: Date, to: Date): Occurrence[] {
       const t = themeFor('three-day', wed);
       const sessions = rules.threeDay.days.flatMap((d, i) => d.sessions.map((s) => ({ ...session(wed, s, d.offsetDays), theme: t?.days?.[i] })));
       out.push({
-        id: `three-day-${wed}`, kind: 'three-day', title: rules.threeDay.title, theme: t?.theme, tagline: t?.tagline,
+        id: `three-day-${wed}`, kind: 'three-day', title: rules.threeDay.title, theme: t?.theme, tagline: t?.tagline, scripture: normaliseRefs(t?.scripture),
         start: sessions[0]!.start, end: sessions[sessions.length - 1]!.end,
         leadIn: lagos(addDays(wed, -rules.threeDay.leadInDays)), sessions, online: true, inPerson: true,
       });
@@ -94,14 +96,14 @@ export function occurrences(from: Date, to: Date): Occurrence[] {
     if (wd === rules.propheticHour.weekday) {
       const s = session(d, { label: rules.propheticHour.title, start: rules.propheticHour.start, end: rules.propheticHour.end });
       const t = themeFor('prophetic-hour', d);
-      out.push({ id: `prophetic-hour-${d}`, kind: 'prophetic-hour', title: rules.propheticHour.title, theme: t?.theme,
+      out.push({ id: `prophetic-hour-${d}`, kind: 'prophetic-hour', title: rules.propheticHour.title, theme: t?.theme, scripture: normaliseRefs(t?.scripture),
         tagline: rules.propheticHour.tagline, start: s.start, end: s.end, leadIn: lagos(addDays(d, -1), '12:00'),
         sessions: [s], online: true, inPerson: false });
     }
     if (wd === rules.thursday.weekday && !(rules.thursday.skipInProgrammeWeek && programmeThursdays.has(d))) {
       const s = session(d, { label: rules.thursday.title, start: rules.thursday.start, end: rules.thursday.end });
       const t = themeFor('thursday', d);
-      out.push({ id: `thursday-${d}`, kind: 'thursday', title: rules.thursday.title, theme: t?.theme, tagline: t?.tagline,
+      out.push({ id: `thursday-${d}`, kind: 'thursday', title: rules.thursday.title, theme: t?.theme, tagline: t?.tagline, scripture: normaliseRefs(t?.scripture),
         start: s.start, end: s.end, leadIn: lagos(addDays(d, -1), '12:00'), sessions: [s], online: true, inPerson: true,
         streamStart: lagos(d, rules.thursday.streamStart) });
     }
@@ -110,7 +112,7 @@ export function occurrences(from: Date, to: Date): Occurrence[] {
       const s = session(d, { label: rules.crossOver.title, start: rules.crossOver.start, end: rules.crossOver.end });
       const t = themeFor('cross-over', d);
       const title = m === 12 ? 'Cross Over Night' : rules.crossOver.title;
-      out.push({ id: `cross-over-${d}`, kind: 'cross-over', title, theme: t?.theme, tagline: t?.tagline,
+      out.push({ id: `cross-over-${d}`, kind: 'cross-over', title, theme: t?.theme, tagline: t?.tagline, scripture: normaliseRefs(t?.scripture),
         start: s.start, end: s.end, leadIn: new Date(s.start.getTime() - rules.crossOver.leadInHours * 3600e3),
         sessions: [s], online: true, inPerson: true });
     }
@@ -130,7 +132,7 @@ function seasonOccurrence(ev: SeasonEvent): Occurrence {
     ? days.flatMap((d) => ev.dailySessions!.map((s) => session(d, s)))
     : days.map((d) => ({ label: d, start: lagos(d, '06:00'), end: lagos(d, '23:59'), allDay: true }));
   return {
-    id: ev.id, kind: ev.kind, title: ev.title, theme: ev.theme, tagline: ev.tagline,
+    id: ev.id, kind: ev.kind, title: ev.title, theme: ev.theme, tagline: ev.tagline, scripture: normaliseRefs(ev.scripture),
     start: lagos(ev.start), end: lagos(addDays(ev.end, 1)),
     leadIn: lagos(ev.leadInFrom ?? ev.start), sessions, online: true, inPerson: true,
   };

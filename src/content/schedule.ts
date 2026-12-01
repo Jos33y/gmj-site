@@ -67,6 +67,7 @@ export interface SeasonEvent {
   start: string; // YYYY-MM-DD, first day
   end: string; // YYYY-MM-DD, last day
   leadInFrom?: string; // YYYY-MM-DD, when it starts owning Next Up (rally day)
+  scripture?: string;
   dailySessions?: Session[];
   notes?: string;
 }
@@ -110,7 +111,7 @@ export const seasons: SeasonEvent[] = [
 
 // Themes for specific dates, from the programme sheet (tools/programmes_to_json.py) and,
 // later, YouTube scheduled streams. Keyed by kind and Lagos date of the first day.
-export interface Theme { kind: Kind; date: string; theme: string; tagline?: string; days?: string[]; guests?: string }
+export interface Theme { kind: Kind; date: string; theme: string; tagline?: string; days?: string[]; guests?: string; scripture?: string }
 export const themes: Theme[] = programmes.themes as Theme[];
-export const monthThemes: { month: string; theme: string; scripture: string }[] = programmes.months;
+export const monthThemes: { month: string; theme: string; scripture: string; prophecy: string }[] = programmes.months;
 export const yearTheme = programmes.year;

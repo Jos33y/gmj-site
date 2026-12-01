@@ -18,7 +18,9 @@ for row in csv.DictReader(open(src, encoding='utf-8')):
         year = {'year': int(row['start'][:4]), 'theme': row['title_theme'].strip(), 'tagline': row['tagline_or_series'].strip(), 'scripture': row['scripture'].strip()}
         continue
     if t == 'New month':
-        months.append({'month': row['start'][:7], 'theme': row['title_theme'].strip(), 'scripture': row['scripture'].strip()})
+        prophecy = row['notes'].strip()
+        prophecy = prophecy[len('Prophecy:'):].strip() if prophecy.lower().startswith('prophecy:') else ''
+        months.append({'month': row['start'][:7], 'theme': row['title_theme'].strip(), 'scripture': row['scripture'].strip(), 'prophecy': prophecy})
         continue
     kind = KIND.get(t)
     if not kind:
@@ -31,6 +33,8 @@ for row in csv.DictReader(open(src, encoding='utf-8')):
         entry['days'] = parts
     if row['guests'].strip():
         entry['guests'] = row['guests'].strip()
+    if row['scripture'].strip():
+        entry['scripture'] = row['scripture'].strip()
     themes.append(entry)
 json.dump({'year': year, 'months': months, 'themes': themes}, open(out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 print(len(themes), 'themes,', len(months), 'months')
