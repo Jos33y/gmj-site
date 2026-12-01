@@ -1,0 +1,192 @@
+---
+// The Next Up stage: the contour mountain on the street grid, with one scene layer per programme.
+// Everything shares one SVG coordinate space so scenes sit exactly on the summit.
+// The client script (src/scripts/nextup.ts) sets data-scene and the per-scene values.
+import { contourMountain } from '@/lib/contours';
+import { sky } from '@/design/tokens';
+
+const m = contourMountain({ levels: 16 });
+const [sx, sy] = m.summit;
+const W = m.width, H = m.height;
+
+// Thursday ring: six hours, 6am at the top, clockwise
+const ringR = 168;
+const hours = [6, 7, 8, 9, 10, 11];
+const hourPos = hours.map((h, i) => {
+  const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+  return { h, x: sx + Math.cos(a) * (ringR + 26), y: sy + Math.sin(a) * (ringR + 26) + 5 };
+});
+const ringPath = `M${sx} ${sy - ringR}A${ringR} ${ringR} 0 1 1 ${sx - 0.01} ${sy - ringR}`;
+
+// Three pillars of the monthly programme
+const pillars = [-96, 0, 96].map((dx, i) => ({ x: sx + dx, label: ['Wed', 'Thu', 'Fri'][i]! }));
+
+// Anniversary: one ring per year since 2011
+const years = 15;
+const annRings = Array.from({ length: years }, (_, i) => 22 + i * 15);
+
+// Covenant of His Mercy: falling light, deterministic positions
+let seed = 1105;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const drops = Array.from({ length: 70 }, () => ({
+  x: sx - 330 + rnd() * 660, y: -40 + rnd() * 200, len: 30 + rnd() * 60,
+  delay: (rnd() * 6).toFixed(2), dur: (4 + rnd() * 3).toFixed(2), gold: rnd() > 0.45,
+}));
+
+// Shiloh: 21 days in an arc over the summit
+const shilohR = 210;
+const shiloh = Array.from({ length: 21 }, (_, i) => {
+  const a = Math.PI + (i / 20) * Math.PI;
+  return { x: sx + Math.cos(a) * shilohR, y: sy + Math.sin(a) * shilohR * 0.85 };
+});
+---
+<div class="stage" data-stage data-scene="none">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="hs-fade" cx={(sx / W).toFixed(3)} cy={(sy / H).toFixed(3)} r="0.72">
+        <stop offset="0.34" stop-color="#000" />
+        <stop offset="0.72" stop-color="#fff" />
+      </radialGradient>
+      <mask id="hs-mask"><rect width="100%" height="100%" fill="url(#hs-fade)" /></mask>
+      <clipPath id="hs-door-clip"><path d={`M${sx - 42} ${sy - 2}V${sy - 150}A42 42 0 0 1 ${sx + 42} ${sy - 150}V${sy - 2}Z`} /></clipPath>
+      <linearGradient id="hs-door" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color={sky.gold200} />
+        <stop offset="1" stop-color={sky.ember400} />
+      </linearGradient>
+    </defs>
+
+    <g class="streets" mask="url(#hs-mask)" fill="none">
+      {m.streets.map((s) => <path d={s.d} class={s.major ? 'major' : undefined} />)}
+    </g>
+
+    <!-- Covenant of His Mercy: light falling like rain, behind the mountain lines -->
+    <g class="scene" data-for="covenant">
+      {drops.map((d) => (
+        <line x1={d.x} y1={d.y} x2={d.x} y2={d.y + d.len} class={d.gold ? 'drop gold' : 'drop'} style={`animation-delay:${d.delay}s;animation-duration:${d.dur}s`} />
+      ))}
+    </g>
+
+    <g class="contours" fill="none">
+      {m.lines.map((l) => <path d={l.d} pathLength="1" data-level={l.level} style={`--i:${l.level}`} />)}
+    </g>
+
+    <!-- Thursday: a six-hour ring that fills while the service is live -->
+    <g class="scene" data-for="thursday">
+      <circle cx={sx} cy={sy} r={ringR} class="ring-track" />
+      <path d={ringPath} pathLength="1" class="ring-fill" data-ring />
+      {hourPos.map((p) => <text x={p.x} y={p.y} class="ring-hour" text-anchor="middle">{p.h === 6 ? '6am' : p.h}</text>)}
+    </g>
+
+    <!-- 3-Day Programme: three pillars, one lit per day -->
+    <g class="scene" data-for="three-day">
+      {pillars.map((p, i) => (
+        <g class="pillar" data-pillar={i}>
+          <rect x={p.x - 5} y={sy - 230} width="10" height="200" rx="2" />
+          <text x={p.x} y={sy - 246} text-anchor="middle">{p.label}</text>
+        </g>
+      ))}
+    </g>
+
+    <!-- Cross Over: a threshold of light that opens towards midnight -->
+    <g class="scene" data-for="cross-over">
+      <path class="door-frame" d={`M${sx - 46} ${sy}V${sy - 150}A46 46 0 0 1 ${sx + 46} ${sy - 150}V${sy}`} />
+      <path class="door-light" d={`M${sx - 42} ${sy - 2}V${sy - 150}A42 42 0 0 1 ${sx + 42} ${sy - 150}V${sy - 2}Z`} fill="url(#hs-door)" />
+      <g clip-path="url(#hs-door-clip)">
+        <rect class="leaf left" x={sx - 42} y={sy - 196} width="42" height="194" />
+        <rect class="leaf right" x={sx} y={sy - 196} width="42" height="194" />
+      </g>
+      <text class="month from" x={sx - 72} y={sy - 80} text-anchor="end" data-month-from>December</text>
+      <text class="month to" x={sx + 72} y={sy - 80} data-month-to>January</text>
+    </g>
+
+    <!-- Anniversary: one ring for each year since 11 November 2011 -->
+    <g class="scene" data-for="anniversary">
+      {annRings.map((r, i) => <circle cx={sx} cy={sy} r={r} pathLength="1" class="ann" style={`--k:${i}`} />)}
+    </g>
+
+    <!-- Shiloh: twenty-one days over the summit -->
+    <g class="scene" data-for="shiloh">
+      {shiloh.map((p, i) => <circle cx={p.x} cy={p.y} r="7" class="sday" data-sday={i} />)}
+    </g>
+
+    <circle class="summit" cx={sx} cy={sy} r="5" />
+  </svg>
+</div>
+
+<style>
+  .stage { position: absolute; inset: 0; overflow: hidden; }
+  .stage svg { width: 100%; height: 100%; display: block; }
+  .streets path { stroke: var(--night-line); stroke-width: 1; vector-effect: non-scaling-stroke; transition: opacity 1.2s var(--ease-light); }
+  .streets path.major { stroke: var(--sky-indigo-600); stroke-width: 1.6; }
+  .contours path { stroke: var(--sky-indigo-600); stroke-width: 1.4; stroke-linecap: round; transition: stroke 1.4s var(--ease-light), opacity 1.2s var(--ease-light); }
+  .summit { fill: var(--sky-gold-300); }
+  .scene { display: none; }
+  .stage[data-scene='prophetic-hour'] .scene[data-for='prophetic-hour'],
+  .stage[data-scene='thursday'] .scene[data-for='thursday'],
+  .stage[data-scene='three-day'] .scene[data-for='three-day'],
+  .stage[data-scene='cross-over'] .scene[data-for='cross-over'],
+  .stage[data-scene='anniversary'] .scene[data-for='anniversary'],
+  .stage[data-scene='covenant'] .scene[data-for='covenant'],
+  .stage[data-scene='shiloh'] .scene[data-for='shiloh'] { display: inline; }
+
+  /* Contour colours: lit lines take the warm end of the ramp, by level */
+  .contours path.lit { stroke: var(--lit, var(--sky-gold-300)); }
+  .contours path.lit[data-level='0'], .contours path.lit[data-level='1'], .contours path.lit[data-level='2'] { --lit: var(--sky-mauve-400); }
+  .contours path.lit[data-level='3'], .contours path.lit[data-level='4'], .contours path.lit[data-level='5'] { --lit: var(--sky-ember-600); }
+  .contours path.lit[data-level='6'], .contours path.lit[data-level='7'], .contours path.lit[data-level='8'] { --lit: var(--sky-ember-500); }
+  .contours path.lit[data-level='9'], .contours path.lit[data-level='10'], .contours path.lit[data-level='11'] { --lit: var(--sky-gold-400); }
+
+  /* Night watch (Friday vigil, Cross Over): the city goes quiet, the summit keeps watch */
+  .stage[data-night] .streets path { opacity: 0.45; }
+  .stage[data-night] .contours path:not(.lit) { opacity: 0.55; }
+  .stage[data-night] .summit { filter: drop-shadow(0 0 6px var(--sky-gold-300)); }
+
+  /* Thursday ring */
+  .ring-track { fill: none; stroke: var(--night-line); stroke-width: 10; }
+  .ring-fill { fill: none; stroke: var(--sky-gold-300); stroke-width: 10; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--progress, 0)); transition: stroke-dashoffset 1s var(--ease-light); }
+  .ring-hour { fill: var(--night-text-muted); font: 500 15px var(--font-body); }
+
+  /* Pillars */
+  .pillar rect { fill: none; stroke: var(--sky-indigo-600); stroke-width: 1.5; transition: fill 1s var(--ease-light), stroke 1s var(--ease-light); }
+  .pillar text { fill: var(--night-text-muted); font: 500 15px var(--font-body); }
+  .pillar.on rect { fill: var(--sky-gold-300); stroke: var(--sky-gold-300); }
+  .pillar.on text { fill: var(--night-text); }
+  .pillar.now rect { fill: var(--sky-ember-400); stroke: var(--sky-ember-400); }
+
+  /* Threshold */
+  .door-frame { fill: none; stroke: var(--sky-gold-300); stroke-width: 2; }
+  .door-light { opacity: calc(0.25 + var(--open, 0) * 0.75); }
+  .leaf { fill: var(--sky-night-900); stroke: var(--sky-gold-300); stroke-opacity: 0.35; transition: transform 1.2s var(--ease-light); }
+  .leaf.left { transform: translateX(calc(var(--open, 0) * -40px)); }
+  .leaf.right { transform: translateX(calc(var(--open, 0) * 40px)); }
+  .month { fill: var(--night-text-muted); font: 500 24px var(--font-display); }
+  .month.to { fill: var(--sky-gold-200); }
+
+  /* Anniversary rings */
+  .stage[data-scene='anniversary'] .contours path { opacity: 0.32; }
+  .ann { fill: none; stroke: var(--sky-gold-300); stroke-width: 1.2; opacity: calc(0.35 + var(--k) * 0.04); }
+
+  /* Covenant of His Mercy */
+  .drop { stroke: var(--seal-red-on-night); stroke-width: 1.4; stroke-linecap: round; opacity: 0; }
+  .drop.gold { stroke: var(--sky-gold-300); }
+
+  /* Shiloh days */
+  .sday { fill: none; stroke: var(--sky-gold-300); stroke-width: 1.5; opacity: 0.5; }
+  .sday.done { fill: var(--sky-gold-300); opacity: 1; }
+  .sday.today { fill: var(--sky-ember-400); stroke: var(--sky-ember-400); opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contours path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hs-draw var(--dur-dawn) var(--ease-light) forwards; animation-delay: calc(var(--i) * 80ms); }
+    .streets { opacity: 0; animation: hs-fade 1600ms var(--ease-light) forwards; }
+    .stage[data-scene='anniversary'] .ann { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hs-draw 1400ms var(--ease-light) forwards; animation-delay: calc(1200ms + var(--k) * 110ms); }
+    .stage[data-scene='covenant'] .drop { animation-name: hs-rain; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .stage[data-scene='thursday'][data-live] .ring-fill { animation: hs-breathe 4.8s var(--ease-breath) infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drop { opacity: 0.5; }
+  }
+  @keyframes hs-draw { to { stroke-dashoffset: 0; } }
+  @keyframes hs-fade { to { opacity: 1; } }
+  @keyframes hs-rain { 0% { opacity: 0; transform: translateY(-20px); } 20% { opacity: 0.8; } 80% { opacity: 0.5; } 100% { opacity: 0; transform: translateY(260px); } }
+  @keyframes hs-breathe { 50% { opacity: 0.7; } }
+</style>

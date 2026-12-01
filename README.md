@@ -25,3 +25,7 @@ Coolify builds the Dockerfile (static build served by nginx). Set `SITE_URL` as 
 - Rules and seasons: `src/content/schedule.ts` (times are Lagos time). Open questions are marked CONFIRM.
 - Themes: export the Drive sheet "GMJ 2026 Programme Data" as CSV to `data/programmes-2026.csv`, then `python3 tools/programmes_to_json.py data/programmes-2026.csv src/content/programmes.json`.
 - Engine: `src/lib/schedule/engine.ts` (occurrences and Next Up). Tests: `npm test`.
+
+## Homepage hero (Next Up)
+- `src/components/home/NextUpHero.astro` and `HeroStage.astro`; live logic in `src/scripts/nextup.ts`.
+- Preview any moment with `?at=YYYY-MM-DDTHH:MM` (Lagos time), for example `/?at=2026-12-18T21:30` for the Friday vigil.

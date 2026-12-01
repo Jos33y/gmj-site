@@ -1,23 +1,7 @@
 ---
-import Base from '@/layouts/Base.astro';
-import ContourMountain from '@/components/brand/ContourMountain.astro';
-import Mark from '@/components/brand/Mark.astro';
-import { site } from '@/config/site';
+import Page from '@/layouts/Page.astro';
+import NextUpHero from '@/components/home/NextUpHero.astro';
 ---
-<Base noindex>
-  <main class="holding night">
-    <div class="art"><ContourMountain /></div>
-    <div class="copy">
-      <Mark size={56} />
-      <h1>{site.place}</h1>
-      <p class="lead">{site.positioning}</p>
-      <p class="small muted">The new site is being prepared.</p>
-    </div>
-  </main>
-</Base>
-
-<style>
-  .holding { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: var(--space-6) var(--gutter); }
-  .art { position: absolute; inset: 0; opacity: 0.9; }
-  .copy { position: relative; display: grid; justify-items: center; gap: var(--space-4); text-align: center; max-width: 34rem; padding: var(--space-8) var(--space-7); background: radial-gradient(closest-side, rgb(17 15 42 / 0.96) 55%, rgb(17 15 42 / 0)); }
-</style>
+<Page noindex>
+  <NextUpHero />
+</Page>
