@@ -60,3 +60,22 @@ export function problem(code: string): string {
     default: return 'Something went wrong sending your request. Please try again, or call a helpline.';
   }
 }
+
+// ---------- daily check-in ----------
+
+/** The visitor's own date and time zone. The morning is theirs, wherever they are. */
+export function localDay(d = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+export function localZone(): string {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Lagos'; } catch { return 'Africa/Lagos'; }
+}
+
+export interface Altar { tz: string; n: number }
+export const goodMorning = () =>
+  rpc<{ mornings: number; altar: number }[]>('good_morning', { p_client: clientId(), p_day: localDay(), p_tz: localZone() }).then((r) => r[0]!);
+export const myMornings = () =>
+  rpc<{ mornings: number; today: boolean }[]>('my_mornings', { p_client: clientId(), p_day: localDay() }).then((r) => r[0] ?? { mornings: 0, today: false });
+export const morningAltar = () => rpc<Altar[]>('morning_altar', {});
+export const prayerPoint = () =>
+  rpc<{ point: string; scripture: string | null }[]>('prayer_point', { p_day: localDay() }).then((r) => r[0] ?? null);

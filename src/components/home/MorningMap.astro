@@ -29,6 +29,7 @@ const cities = [
       <image href="/map/land-110m.svg" width={W} height={H} />
       <path class="night" data-night d="" />
       <path class="dawn" data-dawn d="" />
+      <g class="altar" data-altar aria-hidden="true"></g>
     </g>
     {cities.map((c) => (
       <g class:list={['city', { home: c.home }]} data-tz={c.tz} data-name={c.name} transform={`translate(${c.x} ${c.y})`}>
@@ -101,6 +102,31 @@ const cities = [
       ? `It is ${lagos} on the mountain. Good morning to ${lit.length > 1 ? `${lit.slice(0, -1).join(', ')} and ${lit[lit.length - 1]}` : lit[0]}.`
       : `It is ${lagos} on the mountain. Morning is on its way: the gold band shows where it is breaking now.`;
   }
+  // The family on the altar: one soft point per time zone, sized by how many said good morning.
+  function altar(fig: HTMLElement, rows: { tz: string; n: number }[], zones: Record<string, [number, number, string]>) {
+    const W = +fig.dataset.w!, H = +fig.dataset.h!, N = +fig.dataset.north!, S = +fig.dataset.south!;
+    const g = fig.querySelector('[data-altar]')!;
+    g.innerHTML = rows
+      .map((r) => ({ z: zones[r.tz], n: r.n }))
+      .filter((r) => r.z)
+      .sort((a, b) => b.n - a.n)
+      .map(({ z, n }) => {
+        const x = ((z![1] + 180) / 360) * W, y = ((N - z![0]) / (N - S)) * H;
+        const rad = Math.min(14, 3 + Math.sqrt(n) * 1.6);
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" />`;
+      }).join('');
+    if (rows.length) {
+      const cap = fig.querySelector('[data-mmap-cap]')!;
+      if (!cap.textContent!.includes('Each gold point')) cap.textContent += ' Each gold point is the family saying good morning to Jesus in the last day.';
+    }
+  }
+  document.addEventListener('gmj:altar', async (e) => {
+    const f = document.querySelector<HTMLElement>('[data-mmap]');
+    if (!f) return;
+    const zones = await fetch('/map/zones.json').then((r) => r.json()).catch(() => ({}));
+    altar(f, (e as CustomEvent).detail, zones);
+  });
+
   const fig = document.querySelector<HTMLElement>('[data-mmap]');
   if (fig) {
     const at = new URLSearchParams(location.search).get('at');
@@ -117,6 +143,7 @@ const cities = [
   .mmap svg { width: 100%; height: auto; display: block; overflow: visible; }
   .night { fill: var(--sky-night-950); fill-opacity: 0.6; }
   .dawn { fill: none; stroke: var(--sky-gold-300); stroke-width: 1.5; stroke-linecap: round; }
+  .altar :global(circle) { fill: var(--sky-gold-300); fill-opacity: 0.35; stroke: var(--sky-gold-300); stroke-opacity: 0.8; stroke-width: 1; }
   .city circle { fill: var(--night-text-muted); }
   .city text { fill: var(--night-text-muted); font: 500 13px var(--font-body); }
   .city.morning circle { fill: var(--sky-gold-300); }

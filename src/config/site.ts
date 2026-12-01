@@ -43,6 +43,13 @@ export const site = {
     { label: 'About', href: '/about' },
   ],
   navAction: { label: 'Give', href: '/give' },
+  checkin: {
+    // Show "This is your 12th morning with us" after checking in. CONFIRM with the Prophet; set false to drop it.
+    personalCount: true,
+    // Local hours when the check-in is open (3am up to noon)
+    morningFrom: 3,
+    morningUntil: 12,
+  },
 } as const;
 
 export type Site = typeof site;

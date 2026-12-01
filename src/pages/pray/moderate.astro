@@ -32,9 +32,11 @@ import Page from '@/layouts/Page.astro';
           <button role="tab" type="button" data-tab="read" aria-selected="false">Prayed over <span data-n="read"></span></button>
           <button role="tab" type="button" data-tab="approved" aria-selected="false">On the wall <span data-n="approved"></span></button>
           <button role="tab" type="button" data-tab="hidden" aria-selected="false">Hidden <span data-n="hidden"></span></button>
+          <button role="tab" type="button" data-tab="points" aria-selected="false">Prayer points</button>
         </div>
         <p class="small muted guide" data-guide></p>
         <ol class="queue" data-queue role="tabpanel"></ol>
+        <ol class="points" data-points hidden></ol>
         <p class="muted" data-empty hidden></p>
       </div>
 
@@ -48,11 +50,13 @@ import Page from '@/layouts/Page.astro';
   import { SUPABASE_URL, SUPABASE_KEY, prayConfigured } from '@/lib/pray/api';
 
   type Status = 'new' | 'read' | 'approved' | 'hidden';
+  type Tab = Status | 'points';
   interface Req { id: string; created_at: string; name: string | null; place: string | null; body: string; wants_public: boolean; status: Status; public_text: string | null; prayed: number }
 
   const views = document.querySelectorAll<HTMLElement>('[data-view]');
   const show = (v: string) => views.forEach((el) => { el.hidden = el.dataset.view !== v; });
-  const guides: Record<Status, string> = {
+  const guides: Record<Tab, string> = {
+    points: 'The prayer point people receive when they say good morning to Jesus. Write a week or two ahead. Leave a day empty and they get the month\'s word instead.',
     new: 'Read each request and pray over it. Then mark it as prayed over. If the person asked the family to pray, you can put a short version on the wall instead. Write it so nobody can be identified from it.',
     read: 'Requests the team has prayed over. They stay private.',
     approved: 'On the prayer wall now. Hide one to take it down.',
@@ -62,7 +66,8 @@ import Page from '@/layouts/Page.astro';
   if (!prayConfigured) show('off');
   else {
     const sb = createClient(SUPABASE_URL!, SUPABASE_KEY!, { auth: { persistSession: true, detectSessionInUrl: true } });
-    let tab: Status = 'new';
+    let tab: Tab = 'new';
+    const pointsList = document.querySelector<HTMLOListElement>('[data-points]')!;
     const queue = document.querySelector<HTMLOListElement>('[data-queue]')!;
     const empty = document.querySelector<HTMLElement>('[data-empty]')!;
     const guide = document.querySelector<HTMLElement>('[data-guide]')!;
@@ -122,8 +127,39 @@ import Page from '@/layouts/Page.astro';
       return li;
     }
 
+    const lagosDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    async function loadPoints() {
+      const { data, error } = await sb.rpc('team_points', { p_from: lagosDay(), p_days: 14 });
+      pointsList.replaceChildren();
+      if (error) { empty.textContent = 'Prayer points could not load. Refresh the page.'; empty.hidden = false; return; }
+      for (const d of (data ?? []) as { day: string; point: string | null; scripture: string | null }[]) {
+        const li = el('li', 'pt');
+        const label = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d.day}T12:00:00Z`));
+        li.append(el('p', 'pt-day', d.day === lagosDay() ? `${label}, today` : label));
+        const ta = document.createElement('textarea'); ta.rows = 2; ta.maxLength = 500; ta.value = d.point ?? ''; ta.placeholder = 'Empty: the month\'s word is used';
+        ta.setAttribute('aria-label', `Prayer point for ${label}`);
+        const ref = document.createElement('input'); ref.maxLength = 80; ref.value = d.scripture ?? ''; ref.placeholder = 'Scripture, for example Joel 2:25';
+        ref.setAttribute('aria-label', `Scripture for ${label}`);
+        const save = el('button', 'btn-quiet', 'Save') as HTMLButtonElement; save.type = 'button';
+        const note = el('span', 'pt-note small muted'); note.setAttribute('role', 'status');
+        save.addEventListener('click', async () => {
+          save.disabled = true;
+          const { error: e } = await sb.rpc('team_set_point', { p_day: d.day, p_point: ta.value, p_scripture: ref.value || null });
+          save.disabled = false;
+          note.textContent = e ? 'Not saved. Try again.' : ta.value.trim() ? 'Saved' : 'Cleared';
+        });
+        const row = el('div', 'pt-row'); row.append(save, note);
+        li.append(ta, ref, row);
+        pointsList.append(li);
+      }
+      empty.hidden = true;
+    }
+
     async function load() {
       guide.textContent = guides[tab];
+      const pts = tab === 'points';
+      pointsList.hidden = !pts; queue.hidden = pts;
+      if (pts) { queue.replaceChildren(); await loadPoints(); return; }
       const { data, error } = await sb.rpc('team_queue', { p_status: tab });
       queue.replaceChildren();
       if (error) { empty.textContent = 'Requests could not load. Refresh the page.'; empty.hidden = false; return; }
@@ -134,7 +170,7 @@ import Page from '@/layouts/Page.astro';
     }
 
     document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
-      tab = b.dataset.tab as Status;
+      tab = b.dataset.tab as Tab;
       document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
       load();
     }));
@@ -189,4 +225,8 @@ import Page from '@/layouts/Page.astro';
   .queue :global(.q-actions) { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .queue :global(.q-error) { color: var(--seal-red-deep); font-weight: 600; }
   [data-empty] { margin-top: var(--space-6); }
+  .points { list-style: none; padding: 0; margin-top: var(--space-5); display: grid; gap: var(--space-5); max-width: 52rem; }
+  .points :global(.pt) { display: grid; gap: var(--space-2); padding-bottom: var(--space-5); border-bottom: 1px solid var(--day-line); }
+  .points :global(.pt-day) { font-weight: 600; }
+  .points :global(.pt-row) { display: flex; align-items: center; gap: var(--space-4); }
 </style>

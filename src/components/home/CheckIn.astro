@@ -1,0 +1,153 @@
+---
+// "Good morning, Jesus": one tap each morning, then the day's prayer point and the family praying with you.
+// Works on the visitor's own clock. Without the database it falls back to the original invitation.
+import { site } from '@/config/site';
+import { monthThemes } from '@/content/schedule';
+import { prayConfigured } from '@/lib/pray/api';
+
+const months = monthThemes.map((m) => ({ month: m.month, theme: m.theme, scripture: m.scripture }));
+const cfg = site.checkin;
+---
+<div class="checkin" data-checkin data-months={JSON.stringify(months)} data-count={String(cfg.personalCount)} data-from={cfg.morningFrom} data-until={cfg.morningUntil}>
+  {prayConfigured ? (
+    <>
+      <div class="ask" data-ask hidden>
+        <button class="gm" type="button" data-gm>Good morning, Jesus</button>
+        <p class="small muted">Say it with the family, wherever your morning begins.</p>
+      </div>
+      <div class="said" data-said hidden tabindex="-1">
+        <p class="hello" data-hello>Good morning.</p>
+        <p class="mine small" data-mine hidden></p>
+      </div>
+      <p class="later" data-later hidden></p>
+      <div class="point" data-point hidden>
+        <p class="p-label small">Today's prayer point</p>
+        <p class="p-text" data-point-text></p>
+        <p class="p-ref small" data-point-ref></p>
+      </div>
+      <p class="altar small" data-altar-line aria-live="polite"></p>
+      <p class="error small" role="alert" data-gm-error hidden></p>
+    </>
+  ) : (
+    <p class="muted">Soon you will be able to say good morning to Jesus here each day, receive the day's prayer point, and see who else is praying with you.</p>
+  )}
+</div>
+
+<script>
+  import { prayConfigured, goodMorning, myMornings, morningAltar, prayerPoint, localDay, type Altar } from '@/lib/pray/api';
+
+  const root = document.querySelector<HTMLElement>('[data-checkin]');
+  if (root && prayConfigured) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const ask = $('[data-ask]'), said = $('[data-said]'), later = $('[data-later]');
+    const gm = $<HTMLButtonElement>('[data-gm]');
+    const mine = $('[data-mine]'), hello = $('[data-hello]');
+    const point = $('[data-point]'), pointText = $('[data-point-text]'), pointRef = $('[data-point-ref]');
+    const altarLine = $('[data-altar-line]'), error = $('[data-gm-error]');
+    const months: { month: string; theme: string; scripture: string }[] = JSON.parse(root.dataset.months!);
+    const showCount = root.dataset.count === 'true';
+    const from = Number(root.dataset.from), until = Number(root.dataset.until);
+
+    const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+    const hour = new Date().getHours();
+    const isMorning = hour >= from && hour < until;
+    const part = hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
+
+    let zones: Record<string, [number, number, string]> | null = null;
+    const loadZones = async () => (zones ??= await fetch('/map/zones.json').then((r) => r.json()).catch(() => ({})));
+
+    async function showAltar() {
+      try {
+        const rows: Altar[] = await morningAltar();
+        document.dispatchEvent(new CustomEvent('gmj:altar', { detail: rows }));
+        const total = rows.reduce((a, r) => a + r.n, 0);
+        if (!total) { altarLine.textContent = 'Be the first in the family to say good morning to Jesus today.'; return; }
+        const z = await loadZones();
+        const countries = new Set(rows.map((r) => z[r.tz]?.[2]).filter(Boolean)).size;
+        altarLine.textContent = `${total.toLocaleString('en-GB')} ${total === 1 ? 'person has' : 'people have'} said good morning to Jesus in the last day${countries > 1 ? `, in ${countries} countries` : ''}.`;
+      } catch { altarLine.textContent = ''; }
+    }
+
+    async function showPoint() {
+      let text = '', ref = '';
+      try {
+        const p = await prayerPoint();
+        if (p) { text = p.point; ref = p.scripture ?? ''; }
+      } catch { /* fall back below */ }
+      if (!text) {
+        const m = months.find((x) => x.month === localDay().slice(0, 7));
+        if (!m) return;
+        text = `Pray into this month's word: ${m.theme}.`;
+        ref = m.scripture;
+      }
+      pointText.textContent = text;
+      pointRef.textContent = ref;
+      pointRef.hidden = !ref;
+      point.hidden = false;
+    }
+
+    function done(mornings: number, justNow: boolean) {
+      ask.hidden = true;
+      said.hidden = false;
+      hello.textContent = justNow ? 'Good morning. You are on the altar with the family.' : 'You said good morning to Jesus today.';
+      if (showCount && mornings > 0) {
+        mine.textContent = mornings === 1 ? 'This is your first morning with us. Welcome.' : `This is your ${ordinal(mornings)} morning with us.`;
+        mine.hidden = false;
+      }
+      if (justNow) said.focus();
+    }
+
+    gm.addEventListener('click', async () => {
+      gm.disabled = true;
+      error.hidden = true;
+      try {
+        const r = await goodMorning();
+        done(r.mornings, true);
+        showPoint();
+        showAltar();
+      } catch {
+        gm.disabled = false;
+        error.textContent = 'That did not go through. Check your connection and try again.';
+        error.hidden = false;
+      }
+    });
+
+    (async () => {
+      let today = false, mornings = 0;
+      try { ({ today, mornings } = await myMornings()); } catch { /* treat as not yet */ }
+      if (today) { done(mornings, false); showPoint(); }
+      else if (isMorning) ask.hidden = false;
+      else {
+        later.textContent = `It is ${part} where you are. Come back in the morning to say good morning to Jesus with the family. Here is today's prayer point.`;
+        later.hidden = false;
+        showPoint();
+      }
+      showAltar();
+    })();
+  }
+</script>
+
+<style>
+  .checkin { display: grid; gap: var(--space-4); justify-items: start; }
+  .ask { display: grid; gap: var(--space-3); justify-items: start; }
+  .gm {
+    min-height: 56px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill); cursor: pointer;
+    background: var(--sky-gold-300); color: var(--sky-night-900);
+    font: 560 var(--step-h4) / 1 var(--font-display); letter-spacing: -0.005em;
+    transition: background-color var(--dur-fast) var(--ease-light), transform var(--dur-fast) var(--ease-light);
+  }
+  .gm:hover { background: var(--sky-gold-200); }
+  .gm:active { transform: translateY(1px); }
+  .gm:disabled { opacity: 0.7; cursor: progress; }
+  .said { display: grid; gap: var(--space-1); }
+  .said:focus { outline: none; }
+  .hello { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--night-heading); max-width: 22ch; }
+  .mine { color: var(--sky-gold-200); font-weight: 600; }
+  .later { max-width: 40ch; color: var(--night-text); }
+  .point { display: grid; gap: var(--space-2); padding: var(--space-4) 0 0; border-top: 1px solid var(--night-line); width: 100%; max-width: 40ch; }
+  .p-label { color: var(--night-text-muted); font-weight: 600; }
+  .p-text { font: 400 var(--step-lead) / 1.45 var(--font-display); color: var(--night-text); }
+  .p-ref { color: var(--sky-gold-200); }
+  .altar { color: var(--night-text-muted); max-width: 40ch; }
+  .error { color: var(--seal-red-on-night); font-weight: 600; }
+</style>

@@ -8,7 +8,10 @@ About 15 minutes, once. Nothing secret is ever pasted into chat or committed to 
 
 ## 2. Run the database setup
 1. Open **SQL Editor**, then **New query**.
-2. Paste the whole of `supabase/migrations/20261201_prayer_wall.sql` and click **Run**. It is safe to run again later.
+2. Paste the whole of each file in `supabase/migrations/`, oldest first, and click **Run** after each:
+   - `20261201_prayer_wall.sql`: prayer requests and the wall
+   - `20261202_morning_checkin.sql`: the daily "Good morning, Jesus" check-in and prayer points
+   Each is safe to run again later.
 
 ## 3. Lock down sign-in
 1. **Authentication > Sign In / Providers**: turn **off** "Allow new users to sign up". Only people you invite can sign in.
@@ -57,6 +60,9 @@ update pray.settings set value = 'Prayer wall <prayer@yourdomain>' where key = '
 1. Send a test request on `/pray` and choose "The prayer team, and the family too".
 2. The alert email arrives within a minute.
 3. Open `/pray/moderate`, sign in with the emailed link, put the request on the wall, and check it appears on `/pray`.
+
+## Daily prayer points
+On `/pray/moderate`, the **Prayer points** tab shows the next 14 days. Type the point and, if you like, a scripture, then **Save**. A day left empty gives people the month's word instead. Dates are Lagos dates, and each visitor gets the point for their own date.
 
 ## How requests are protected
 - Requests live in a private schema the public API cannot see. The site can only call a few checked functions.

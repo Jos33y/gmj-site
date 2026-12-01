@@ -27,6 +27,10 @@ const tokens = rootCss();
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <style is:inline set:html={tokens}></style>
     <slot name="head" />
+    <script is:inline>
+      // A sign-in or invite link that lands on any other page goes to the prayer team page, which completes it.
+      if (/(access_token|error_code)=/.test(location.hash) && location.pathname !== '/pray/moderate') location.replace('/pray/moderate' + location.hash);
+    </script>
   </head>
   <body>
     <slot />

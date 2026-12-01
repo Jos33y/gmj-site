@@ -1,13 +1,14 @@
 ---
 import MorningMap from '@/components/home/MorningMap.astro';
+import CheckIn from '@/components/home/CheckIn.astro';
 ---
 <section class="morning-sec night" aria-labelledby="morning-h">
   <div class="wrap grid">
     <div class="copy">
       <h2 id="morning-h">It is always morning somewhere</h2>
       <p class="lead">The ministry is called Good Morning Jesus, and its family wakes up across the world: in Lagos and Accra, in London, New York, Houston and Toronto. Wherever your morning begins, begin it with Him.</p>
-      <p class="muted">Soon you will be able to say good morning to Jesus here each day, receive the day's prayer point from the Prophet, and see who else is praying with you.</p>
-      <a class="btn-quiet" href="/pray">Pray with the mountain</a>
+      <CheckIn />
+      <p class="small"><a href="/pray">Send a prayer request to the prayer team</a></p>
     </div>
     <MorningMap />
   </div>
@@ -19,6 +20,5 @@ import MorningMap from '@/components/home/MorningMap.astro';
   .copy { display: grid; gap: var(--space-4); justify-items: start; }
   .copy h2 { max-width: 12ch; }
   .lead { max-width: 40ch; color: var(--night-text); }
-  .muted { max-width: 40ch; }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 </style>
