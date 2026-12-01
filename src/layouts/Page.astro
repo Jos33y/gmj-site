@@ -14,6 +14,7 @@ interface Props {
 const { title, description, noindex, header = 'night', overlayHeader = false } = Astro.props;
 ---
 <Base title={title} description={description} noindex={noindex}>
+  <slot name="head" slot="head" />
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader tone={header} overlay={overlayHeader} />
   <main id="main"><slot /></main>

@@ -43,3 +43,6 @@ Coolify builds the Dockerfile (static build served by nginx). Set `SITE_URL` as 
 - Source: `data/osm/abule-egba.osm`, an OpenStreetMap export about 1.3 km by 0.8 km around Adepegba Street.
 - `python3 tools/osm_to_streets.py data/osm/abule-egba.osm src/content/streets.json` projects streets and buildings into the hero. Buildings are prerendered to `/map/abule-egba-buildings.svg`.
 - The summit position is `site.location` in `src/config/site.ts`. Credit "© OpenStreetMap contributors" wherever the streets appear (ODbL).
+
+## YouTube
+- `npm run sync:youtube` downloads the channel's video list to `data/youtube/videos.json`. Needs `YOUTUBE_API_KEY` in `.env` (see `.env.example`); on Coolify, set it as an environment variable.

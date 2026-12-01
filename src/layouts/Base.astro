@@ -26,6 +26,7 @@ const tokens = rootCss();
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <style is:inline set:html={tokens}></style>
+    <slot name="head" />
   </head>
   <body>
     <slot />

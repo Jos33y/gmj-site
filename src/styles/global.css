@@ -71,6 +71,7 @@ p { text-wrap: pretty; }
   font-weight: 600; text-decoration: none; cursor: pointer;
 }
 
+[hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

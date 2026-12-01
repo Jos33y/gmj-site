@@ -1,0 +1,164 @@
+---
+// Every service, newest first, grouped by month. Programmes are plain links to their own pages;
+// search, year and "show more" work in the browser from /watch/index.json.
+import { ofKind, programmeList, services } from '@/content/watch';
+import { listHtml, type Row } from '@/lib/watch/rows';
+import type { WatchKind } from '@/lib/watch/parse';
+
+interface Props { kind: WatchKind | null }
+const { kind } = Astro.props;
+const PAGE = 60;
+const list = ofKind(kind);
+const rows: Row[] = list.slice(0, PAGE).map((s) => [s.slug, s.kind, s.programme, s.title, s.date, s.seconds, s.day ?? 0]);
+const years = [...new Set(list.map((s) => s.date.slice(0, 4)))];
+const allCount = services.filter((s) => s.kind !== 'declaration').length;
+---
+<section class="archive band day" aria-labelledby="archive-h" data-archive data-kind={kind ?? ''} data-page={PAGE} data-total={list.length}>
+  <div class="wrap">
+    <div class="head">
+      <h2 id="archive-h">{kind ? 'Every service' : 'The archive'}</h2>
+      <nav class="filters" aria-label="Programmes">
+        <ul>
+          <li><a href="/watch#archive-h" aria-current={kind ? undefined : 'page'}>All<span class="n">{allCount}</span></a></li>
+          {programmeList.map((p) => (
+            <li><a href={`/watch/${p.slug}#archive-h`} aria-current={p.kind === kind ? 'page' : undefined}>{p.label}<span class="n">{p.count}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <form class="tools" data-tools hidden role="search" onsubmit="return false">
+      <label class="search">
+        <span class="visually-hidden">Search by theme, month or programme</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+        <input type="search" name="q" placeholder="Search by theme, month or programme" autocomplete="off" data-q />
+      </label>
+      <label class="year">
+        <span class="visually-hidden">Year</span>
+        <select name="y" data-y>
+          <option value="">All years</option>
+          {years.map((y) => <option value={y}>{y}</option>)}
+        </select>
+      </label>
+    </form>
+
+    <p class="count muted small" aria-live="polite" data-count>
+      {list.length > PAGE ? `The latest ${PAGE} of ${list.length} services` : `${list.length} services`}
+    </p>
+    <div class="list" data-list set:html={listHtml(rows)} />
+    <p class="empty" data-empty hidden>Nothing matches that search. Try a single word from the theme, or a month such as "March 2025".</p>
+    {list.length > PAGE && <button class="btn-quiet more" type="button" data-more hidden>Show more</button>}
+    <noscript><p class="muted small">Older services are all on the <a href="https://www.youtube.com/@goodmorningjesusministry/streams">YouTube channel</a>.</p></noscript>
+  </div>
+</section>
+
+<script>
+  import { listHtml, matches, type Row } from '@/lib/watch/rows';
+
+  const root = document.querySelector<HTMLElement>('[data-archive]');
+  if (root) {
+    const kind = root.dataset.kind ?? '';
+    const page = Number(root.dataset.page);
+    const tools = root.querySelector<HTMLFormElement>('[data-tools]')!;
+    const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+    const y = root.querySelector<HTMLSelectElement>('[data-y]')!;
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const more = root.querySelector<HTMLButtonElement>('[data-more]');
+    tools.hidden = false;
+    if (more) more.hidden = false;
+
+    let all: Row[] | null = null;
+    let loading: Promise<Row[]> | null = null;
+    let limit = page;
+    const load = () => (loading ??= fetch('/watch/index.json').then((r) => r.json() as Promise<Row[]>).then((rows) => {
+      all = rows.filter((r) => (kind ? r[1] === kind : r[1] !== 'declaration'));
+      return all;
+    }));
+
+    const params = new URLSearchParams(location.search);
+    q.value = params.get('q') ?? '';
+    y.value = params.get('y') ?? '';
+
+    async function render() {
+      const rows = await load();
+      const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const found = rows.filter((r) => matches(r, words, y.value));
+      const shown = found.slice(0, limit);
+      list.innerHTML = listHtml(shown);
+      empty.hidden = found.length > 0;
+      if (more) more.hidden = found.length <= limit;
+      const filtered = words.length || y.value;
+      count.textContent = !found.length ? '' : filtered
+        ? `${found.length} ${found.length === 1 ? 'service' : 'services'} found`
+        : found.length > limit ? `The latest ${shown.length} of ${found.length} services` : `${found.length} services`;
+      const u = new URL(location.href);
+      q.value ? u.searchParams.set('q', q.value) : u.searchParams.delete('q');
+      y.value ? u.searchParams.set('y', y.value) : u.searchParams.delete('y');
+      history.replaceState(null, '', u);
+    }
+
+    let timer = 0;
+    q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => { limit = page; render(); }, 160); });
+    q.addEventListener('focus', () => { load(); }, { once: true });
+    y.addEventListener('change', () => { limit = page; render(); });
+    more?.addEventListener('click', () => { limit += page * 2; render(); });
+    if (q.value || y.value) render();
+  }
+</script>
+
+<style>
+  .head { display: grid; gap: var(--space-5); }
+  .filters ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .filters a {
+    display: inline-flex; align-items: baseline; gap: var(--space-2); padding-block: var(--space-2);
+    font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  .filters a:hover { border-bottom-color: var(--day-line); }
+  .filters a[aria-current='page'] { border-bottom-color: var(--seal-red); }
+  .n { font-weight: 400; font-size: var(--step-small); color: var(--day-text-muted); font-variant-numeric: tabular-nums; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .search { flex: 1 1 22rem; position: relative; display: flex; align-items: center; }
+  .search svg { position: absolute; left: var(--space-4); width: 20px; fill: none; stroke: var(--day-text-muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  .search input, .year select {
+    width: 100%; min-height: 48px; border: 1px solid var(--day-line); border-radius: var(--radius-pill);
+    background: var(--day-surface); padding: 0 var(--space-5);
+  }
+  .search input { padding-left: calc(var(--space-4) + 28px); }
+  .search input:focus, .year select:focus { outline: 2px solid var(--day-focus); outline-offset: 1px; border-color: transparent; }
+  .year { flex: 0 0 auto; }
+  .year select { padding-right: var(--space-7); appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 17px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+
+  .count { margin-top: var(--space-5); min-height: 1.5em; }
+  .list { margin-top: var(--space-4); }
+  .list :global(.month + .month) { margin-top: var(--space-7); }
+  .list :global(.m-head) { font: 600 var(--step-small) / 1.3 var(--font-body); color: var(--day-text-muted); padding-bottom: var(--space-2); border-bottom: 1px solid var(--day-line); }
+  .list :global(.rows) { list-style: none; padding: 0; }
+  .list :global(.row a) {
+    display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; gap: var(--space-4); align-items: center;
+    padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--day-line); text-decoration: none;
+  }
+  .list :global(.row a:hover) { background: var(--day-surface-sunk); }
+  .list :global(.row a:hover .r-title) { text-decoration: underline; text-decoration-thickness: 1px; }
+  .list :global(.r-date) { display: flex; align-items: baseline; gap: var(--space-2); }
+  .list :global(.r-dn) { font: 500 var(--step-h3) / 1 var(--font-display); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+  .list :global(.r-wd) { font-size: var(--step-small); color: var(--day-text-muted); }
+  .list :global(.r-text) { display: grid; gap: 2px; }
+  .list :global(.r-prog) { font-size: var(--step-small); color: var(--day-text-muted); }
+  .list :global(.r-title) { font: 500 var(--step-lead) / 1.3 var(--font-display); }
+  .list :global(.r-len) { font-size: var(--step-small); color: var(--day-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .empty { margin-top: var(--space-5); max-width: 50ch; }
+  .more { margin-top: var(--space-6); }
+  @media (max-width: 720px) {
+    .filters { margin-inline: calc(-1 * var(--gutter)); overflow-x: auto; scrollbar-width: none; }
+    .filters ul { flex-wrap: nowrap; padding-inline: var(--gutter); width: max-content; }
+    .filters a { white-space: nowrap; }
+  }
+  @media (max-width: 560px) {
+    .list :global(.row a) { grid-template-columns: 3.4rem minmax(0, 1fr); }
+    .list :global(.r-len) { grid-column: 2; margin-top: calc(-1 * var(--space-2)); }
+    .list :global(.r-wd) { display: none; }
+  }
+</style>
