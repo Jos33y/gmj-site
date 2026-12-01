@@ -1,0 +1,192 @@
+---
+// The prayer team's page. Sign in with an emailed link, read new requests, choose what goes on the wall.
+// Access is decided in the database (pray.team), not here.
+import Page from '@/layouts/Page.astro';
+---
+<Page title="Prayer team" noindex header="night">
+  <section class="band day team">
+    <div class="wrap">
+      <div data-view="out" hidden>
+        <h1>Prayer team</h1>
+        <p class="lead muted">Sign in to read prayer requests and choose what goes on the prayer wall.</p>
+        <form class="signin" data-signin>
+          <label class="field"><span class="label">Your email address</span><input type="email" name="email" required autocomplete="email" /></label>
+          <button class="btn" type="submit">Email me a sign-in link</button>
+          <p class="small muted" data-signin-note role="status"></p>
+        </form>
+      </div>
+
+      <div data-view="notteam" hidden>
+        <h1>Prayer team</h1>
+        <p class="lead">You are signed in, but this account is not on the prayer team yet. Ask the person who looks after the website to add you.</p>
+        <button class="btn-quiet" type="button" data-signout>Sign out</button>
+      </div>
+
+      <div data-view="team" hidden>
+        <div class="top">
+          <h1>Prayer requests</h1>
+          <button class="btn-quiet" type="button" data-signout>Sign out</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Requests">
+          <button role="tab" type="button" data-tab="new" aria-selected="true">New <span data-n="new"></span></button>
+          <button role="tab" type="button" data-tab="read" aria-selected="false">Prayed over <span data-n="read"></span></button>
+          <button role="tab" type="button" data-tab="approved" aria-selected="false">On the wall <span data-n="approved"></span></button>
+          <button role="tab" type="button" data-tab="hidden" aria-selected="false">Hidden <span data-n="hidden"></span></button>
+        </div>
+        <p class="small muted guide" data-guide></p>
+        <ol class="queue" data-queue role="tabpanel"></ol>
+        <p class="muted" data-empty hidden></p>
+      </div>
+
+      <p class="muted" data-view="off" hidden>The prayer team page is not connected yet. Add the Supabase settings to the site first.</p>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { createClient } from '@supabase/supabase-js';
+  import { SUPABASE_URL, SUPABASE_KEY, prayConfigured } from '@/lib/pray/api';
+
+  type Status = 'new' | 'read' | 'approved' | 'hidden';
+  interface Req { id: string; created_at: string; name: string | null; place: string | null; body: string; wants_public: boolean; status: Status; public_text: string | null; prayed: number }
+
+  const views = document.querySelectorAll<HTMLElement>('[data-view]');
+  const show = (v: string) => views.forEach((el) => { el.hidden = el.dataset.view !== v; });
+  const guides: Record<Status, string> = {
+    new: 'Read each request and pray over it. Then mark it as prayed over. If the person asked the family to pray, you can put a short version on the wall instead. Write it so nobody can be identified from it.',
+    read: 'Requests the team has prayed over. They stay private.',
+    approved: 'On the prayer wall now. Hide one to take it down.',
+    hidden: 'Hidden requests. Nobody outside the team can see them.',
+  };
+
+  if (!prayConfigured) show('off');
+  else {
+    const sb = createClient(SUPABASE_URL!, SUPABASE_KEY!, { auth: { persistSession: true, detectSessionInUrl: true } });
+    let tab: Status = 'new';
+    const queue = document.querySelector<HTMLOListElement>('[data-queue]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const guide = document.querySelector<HTMLElement>('[data-guide]')!;
+
+    const fmt = (iso: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }).format(new Date(iso));
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
+      const e = document.createElement(tag); e.className = cls; if (text !== undefined) e.textContent = text; return e;
+    };
+
+    async function counts() {
+      const { data } = await sb.rpc('team_counts');
+      const m = new Map((data as { status: string; n: number }[] | null ?? []).map((r) => [r.status, r.n]));
+      document.querySelectorAll<HTMLElement>('[data-n]').forEach((s) => { const n = m.get(s.dataset.n!) ?? 0; s.textContent = n ? `(${n})` : ''; });
+    }
+
+    async function act(r: Req, action: 'read' | 'approve' | 'hide', text?: string, btn?: HTMLButtonElement) {
+      if (btn) btn.disabled = true;
+      const { error } = await sb.rpc('team_review', { p_id: r.id, p_action: action, p_public_text: text ?? null });
+      if (error) { alertLine(btn, error.message === 'empty' ? 'Write the wall version first.' : 'That did not save. Try again.'); if (btn) btn.disabled = false; return; }
+      await Promise.all([load(), counts()]);
+    }
+    function alertLine(near: HTMLElement | undefined, msg: string) {
+      const p = el('p', 'q-error small', msg); p.setAttribute('role', 'alert');
+      near?.parentElement?.append(p);
+    }
+
+    function card(r: Req): HTMLLIElement {
+      const li = el('li', 'q-item');
+      const who = [r.name || 'No name given', r.place].filter(Boolean).join(', ');
+      li.append(el('p', 'q-meta small muted', `${who}. Received ${fmt(r.created_at)}.`));
+      li.append(el('p', 'q-body', r.body));
+      if (r.wants_public && r.status !== 'approved') li.append(el('p', 'q-flag small', 'Asked the family to pray as well.'));
+      if (r.status === 'approved') li.append(el('p', 'q-flag small', `On the wall as: "${r.public_text}". Prayed for ${r.prayed} times.`));
+      const actions = el('div', 'q-actions');
+      if (r.wants_public && r.status !== 'approved') {
+        const box = el('label', 'q-wall');
+        box.append(el('span', 'small', 'Wall version (first name and place are added for you)'));
+        const ta = document.createElement('textarea'); ta.rows = 3; ta.maxLength = 400;
+        ta.value = r.public_text ?? r.body.slice(0, 280);
+        box.append(ta);
+        li.append(box);
+        const put = el('button', 'btn', 'Put on the wall') as HTMLButtonElement; put.type = 'button';
+        put.addEventListener('click', () => act(r, 'approve', ta.value, put));
+        actions.append(put);
+      }
+      if (r.status === 'new') {
+        const read = el('button', r.wants_public ? 'btn-quiet' : 'btn', 'Mark as prayed over') as HTMLButtonElement; read.type = 'button';
+        read.addEventListener('click', () => act(r, 'read', undefined, read));
+        actions.append(read);
+      }
+      if (r.status !== 'hidden') {
+        const hide = el('button', 'btn-quiet', r.status === 'approved' ? 'Take off the wall' : 'Hide') as HTMLButtonElement; hide.type = 'button';
+        hide.addEventListener('click', () => act(r, 'hide', undefined, hide));
+        actions.append(hide);
+      }
+      li.append(actions);
+      return li;
+    }
+
+    async function load() {
+      guide.textContent = guides[tab];
+      const { data, error } = await sb.rpc('team_queue', { p_status: tab });
+      queue.replaceChildren();
+      if (error) { empty.textContent = 'Requests could not load. Refresh the page.'; empty.hidden = false; return; }
+      const rows = (data ?? []) as Req[];
+      rows.forEach((r) => queue.append(card(r)));
+      empty.hidden = rows.length > 0;
+      empty.textContent = tab === 'new' ? 'No new requests. Every request has been prayed over.' : 'Nothing here.';
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+      tab = b.dataset.tab as Status;
+      document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      load();
+    }));
+
+    async function route() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { show('out'); return; }
+      const { data: team } = await sb.rpc('is_prayer_team');
+      if (!team) { show('notteam'); return; }
+      show('team');
+      await Promise.all([load(), counts()]);
+    }
+
+    document.querySelector<HTMLFormElement>('[data-signin]')!.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget as HTMLFormElement;
+      const note = f.querySelector<HTMLElement>('[data-signin-note]')!;
+      const email = String(new FormData(f).get('email') ?? '').trim();
+      const btn = f.querySelector('button')!;
+      btn.disabled = true;
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}/pray/moderate` } });
+      btn.disabled = false;
+      note.textContent = error
+        ? 'That email is not set up for the prayer team, or too many links were sent. Wait a few minutes and try again.'
+        : 'Check your email and open the link on this device. It works once.';
+    });
+    document.querySelectorAll('[data-signout]').forEach((b) => b.addEventListener('click', async () => { await sb.auth.signOut(); show('out'); }));
+    sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT') route(); });
+    route();
+  }
+</script>
+
+<style>
+  .team { min-height: 70vh; }
+  .lead { max-width: 44ch; margin-top: var(--space-3); }
+  .signin { display: grid; gap: var(--space-4); max-width: 26rem; margin-top: var(--space-6); justify-items: start; }
+  .field { display: grid; gap: var(--space-2); width: 100%; }
+  .label { font-weight: 600; }
+  input, textarea { width: 100%; border: 1px solid var(--day-line); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); min-height: 48px; background: var(--day-surface); }
+  input:focus, textarea:focus { outline: 2px solid var(--day-focus); outline-offset: 1px; border-color: transparent; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+  .tabs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-6); border-bottom: 1px solid var(--day-line); }
+  .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: var(--space-3) 0; font-weight: 600; cursor: pointer; margin-bottom: -1px; }
+  .tabs button[aria-selected='true'] { border-bottom-color: var(--seal-red); }
+  .tabs span { font-weight: 400; color: var(--day-text-muted); }
+  .guide { margin-top: var(--space-4); max-width: 70ch; }
+  .queue { list-style: none; padding: 0; margin-top: var(--space-5); display: grid; gap: var(--space-5); max-width: 52rem; }
+  .queue :global(.q-item) { display: grid; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--day-line); border-radius: var(--radius-sm); }
+  .queue :global(.q-body) { font-size: var(--step-lead); line-height: 1.55; white-space: pre-wrap; }
+  .queue :global(.q-flag) { font-weight: 600; color: var(--day-highlight, var(--day-text)); }
+  .queue :global(.q-wall) { display: grid; gap: var(--space-2); }
+  .queue :global(.q-actions) { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .queue :global(.q-error) { color: var(--seal-red-deep); font-weight: 600; }
+  [data-empty] { margin-top: var(--space-6); }
+</style>

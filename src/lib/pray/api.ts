@@ -1,0 +1,62 @@
+// Prayer wall calls. Plain fetch to the database functions, so public pages stay light.
+// The prayer team page uses the Supabase client instead, for sign-in.
+
+export const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
+export const SUPABASE_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY as string | undefined;
+export const prayConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
+
+export interface WallItem { id: string; name: string; place: string | null; request: string; prayed: number; created_at: string }
+export interface Mine { created_at: string; status: 'sent' | 'read'; on_wall: boolean; prayed: number }
+
+export class PrayError extends Error {
+  constructor(public code: string) { super(code); }
+}
+
+async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  if (!prayConfigured) throw new PrayError('not_configured');
+  let res: Response;
+  try {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      // New publishable keys (sb_publishable_...) go in apikey only; older anon keys are JWTs and also go as Bearer.
+      headers: { apikey: SUPABASE_KEY!, ...(SUPABASE_KEY!.startsWith('eyJ') ? { Authorization: `Bearer ${SUPABASE_KEY}` } : {}), 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+  } catch {
+    throw new PrayError('offline');
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new PrayError(typeof body.message === 'string' ? body.message : 'server');
+  }
+  return res.json() as Promise<T>;
+}
+
+/** A random id for this device, so "I prayed" counts once and sending is rate limited. */
+export function clientId(): string {
+  try {
+    let id = localStorage.getItem('gmj-client');
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem('gmj-client', id); }
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+export const submitPrayer = (a: { name: string; place: string; body: string; public: boolean }) =>
+  rpc<string>('submit_prayer', { p_name: a.name, p_place: a.place, p_body: a.body, p_public: a.public, p_client: clientId() });
+export const myPrayer = (token: string) => rpc<Mine[]>('my_prayer', { p_token: token }).then((r) => r[0] ?? null);
+export const prayerWall = (before?: string) => rpc<WallItem[]>('prayer_wall', { p_limit: 40, p_before: before ?? null });
+export const iPrayed = (id: string) => rpc<number>('i_prayed', { p_id: id, p_client: clientId() });
+
+/** What to tell someone when a call fails. */
+export function problem(code: string): string {
+  switch (code) {
+    case 'too_many': return 'You have sent three requests in the last hour. Please wait a little before sending another.';
+    case 'busy': return 'A lot of requests are coming in right now. Please try again in a few minutes.';
+    case 'empty': return 'Write your prayer request first.';
+    case 'offline': return 'Your request could not be sent. Check your connection and try again. Nothing you wrote has been lost.';
+    case 'not_configured': return 'Prayer requests open here very soon. Until then, call a helpline and the prayer team will pray with you.';
+    default: return 'Something went wrong sending your request. Please try again, or call a helpline.';
+  }
+}

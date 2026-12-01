@@ -1,0 +1,277 @@
+---
+import Page from '@/layouts/Page.astro';
+import { site } from '@/config/site';
+import { passage, verseHtml } from '@/lib/passage';
+import { prayConfigured } from '@/lib/pray/api';
+
+const verse = passage('James 5:16')[0]!;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+---
+<Page title="Prayer requests" description={`Send a prayer request to the prayer team at ${site.place}, Abule Egba, Lagos, and pray for others on the prayer wall.`}>
+  <section class="intro night">
+    <div class="wrap grid">
+      <div class="copy">
+        <h1>Bring it to the mountain</h1>
+        <p class="lead">Send your prayer request to the prayer team at {site.place}. Ask for yourself or for someone you love, from wherever you are in the world.</p>
+        <blockquote class="verse">
+          <p set:html={verseHtml(verse.text)} />
+          <footer class="small">James 5:16, King James Version</footer>
+        </blockquote>
+        <div class="talk">
+          <p class="small muted">Would you rather talk to someone?</p>
+          <ul class="lines">{site.helplines.map((n) => <li><a href={tel(n)}>{n}</a></li>)}</ul>
+        </div>
+      </div>
+
+      <div class="panel" data-pray-panel>
+        <form class="form" data-pray-form novalidate>
+          <h2 class="f-head">Your prayer request</h2>
+          <label class="field">
+            <span class="label">What would you like us to pray about?</span>
+            <textarea name="body" rows="6" maxlength="2000" required data-body></textarea>
+            <span class="hint small" data-left>Up to 2,000 characters.</span>
+          </label>
+          <div class="pair">
+            <label class="field">
+              <span class="label">Your first name <span class="opt">(optional)</span></span>
+              <input name="name" maxlength="60" autocomplete="given-name" />
+            </label>
+            <label class="field">
+              <span class="label">Where you are <span class="opt">(optional)</span></span>
+              <input name="place" maxlength="60" placeholder="Town or country" autocomplete="address-level2" />
+            </label>
+          </div>
+          <fieldset class="who">
+            <legend class="label">Who should pray?</legend>
+            <label class="choice"><input type="radio" name="who" value="team" checked /><span><strong>The prayer team</strong><span class="small muted">Your request stays private.</span></span></label>
+            <label class="choice"><input type="radio" name="who" value="family" /><span><strong>The prayer team, and the family too</strong><span class="small muted">After the team has read it, a short version may go on the prayer wall with your first name and place.</span></span></label>
+          </fieldset>
+          <p class="small muted privacy">Only the prayer team can read your request. It is stored encrypted and deleted after 90 days.</p>
+          <p class="error" role="alert" data-error hidden></p>
+          <button class="btn send" type="submit" data-send disabled={!prayConfigured}>Send to the prayer team</button>
+          {!prayConfigured && <p class="small muted">Prayer requests open here very soon. Until then, call a helpline and the prayer team will pray with you.</p>}
+        </form>
+
+        <div class="sent" data-sent hidden tabindex="-1">
+          <h2 class="f-head">Your request is with the prayer team</h2>
+          <p data-sent-text>They will pray over it. Come back to this page on this phone or computer to see when the family has prayed for you too.</p>
+          <button class="btn-quiet" type="button" data-again>Send another request</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band day wall-sec" aria-labelledby="wall-h">
+    <div class="wrap">
+      <div class="w-head">
+        <h2 id="wall-h">Pray for one another</h2>
+        <p class="muted">These are requests from the family who asked for everyone's prayers. Pray for one, then let them know.</p>
+      </div>
+      <div class="mine" data-mine hidden></div>
+      <ol class="wall" data-wall aria-busy="true"></ol>
+      <p class="muted" data-wall-note>{prayConfigured ? 'Loading the prayer wall.' : 'The prayer wall opens here very soon.'}</p>
+      <button class="btn-quiet older" type="button" data-older hidden>Show older requests</button>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { prayConfigured, submitPrayer, prayerWall, iPrayed, myPrayer, problem, PrayError, type WallItem } from '@/lib/pray/api';
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const form = $<HTMLFormElement>('[data-pray-form]');
+  const body = $<HTMLTextAreaElement>('[data-body]');
+  const left = $('[data-left]');
+  const error = $('[data-error]');
+  const send = $<HTMLButtonElement>('[data-send]');
+  const sent = $('[data-sent]');
+  const sentText = $('[data-sent-text]');
+
+  // ---- your own requests, remembered on this device
+  type Saved = { token: string; at: string };
+  const mineKey = 'gmj-my-prayers';
+  const saved = (): Saved[] => { try { return JSON.parse(localStorage.getItem(mineKey) ?? '[]'); } catch { return []; } };
+  const remember = (token: string) => { try { localStorage.setItem(mineKey, JSON.stringify([{ token, at: new Date().toISOString() }, ...saved()].slice(0, 5))); } catch { /* private mode */ } };
+  const prayedKey = 'gmj-prayed';
+  const prayedSet = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(prayedKey) ?? '[]')); } catch { return new Set(); } };
+
+  body.addEventListener('input', () => {
+    const n = 2000 - body.value.length;
+    left.textContent = n < 300 ? `${n} characters left.` : 'Up to 2,000 characters.';
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    error.hidden = true;
+    const data = new FormData(form);
+    const text = String(data.get('body') ?? '').trim();
+    if (text.length < 3) { error.textContent = problem('empty'); error.hidden = false; body.focus(); return; }
+    send.disabled = true;
+    send.textContent = 'Sending';
+    try {
+      const family = data.get('who') === 'family';
+      const token = await submitPrayer({ name: String(data.get('name') ?? ''), place: String(data.get('place') ?? ''), body: text, public: family });
+      remember(token);
+      sentText.textContent = family
+        ? 'They will pray over it, and may put a short version on the prayer wall so the family can pray too. Come back to this page on this phone or computer to see how many have prayed for you.'
+        : 'They will pray over it. Your request stays private.';
+      form.hidden = true;
+      sent.hidden = false;
+      sent.focus();
+      form.reset();
+      showMine();
+    } catch (err) {
+      error.textContent = problem(err instanceof PrayError ? err.code : 'server');
+      error.hidden = false;
+    } finally {
+      send.disabled = false;
+      send.textContent = 'Send to the prayer team';
+    }
+  });
+  $('[data-again]').addEventListener('click', () => { sent.hidden = true; form.hidden = false; body.focus(); });
+
+  // ---- the wall
+  const wall = $<HTMLOListElement>('[data-wall]');
+  const note = $('[data-wall-note]');
+  const older = $<HTMLButtonElement>('[data-older]');
+  const mine = $('[data-mine]');
+  let last: string | undefined;
+
+  const when = (iso: string) => {
+    const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400e3);
+    if (days < 1) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 14) return `${days} days ago`;
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(new Date(iso));
+  };
+  const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+  const who = (w: WallItem) => [w.name || 'Someone', w.place ? `in ${w.place}` : ''].filter(Boolean).join(' ');
+
+  function item(w: WallItem, done: boolean): HTMLLIElement {
+    const li = document.createElement('li');
+    li.className = 'entry';
+    const p = document.createElement('p'); p.className = 'e-text'; p.textContent = w.request;
+    const meta = document.createElement('p'); meta.className = 'e-meta small muted'; meta.textContent = `${who(w)}, ${when(w.created_at)}`;
+    const row = document.createElement('div'); row.className = 'e-row';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pray-btn';
+    const count = document.createElement('span'); count.className = 'e-count small muted'; count.setAttribute('aria-live', 'polite');
+    const set = (n: number, mineToo: boolean) => {
+      btn.textContent = mineToo ? 'You prayed' : 'I prayed';
+      btn.setAttribute('aria-pressed', String(mineToo));
+      btn.disabled = mineToo;
+      count.textContent = n ? `Prayed for ${times(n)}` : 'Be the first to pray';
+    };
+    set(w.prayed, done);
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const n = await iPrayed(w.id);
+        const s = prayedSet(); s.add(w.id);
+        try { localStorage.setItem(prayedKey, JSON.stringify([...s].slice(-500))); } catch { /* private mode */ }
+        set(n, true);
+      } catch { btn.disabled = false; count.textContent = 'That did not go through. Try again.'; }
+    });
+    row.append(btn, count);
+    li.append(p, meta, row);
+    return li;
+  }
+
+  async function loadWall() {
+    if (!prayConfigured) return;
+    try {
+      const items = await prayerWall(last);
+      const done = prayedSet();
+      items.forEach((w) => wall.append(item(w, done.has(w.id))));
+      if (items.length) last = items[items.length - 1]!.created_at;
+      older.hidden = items.length < 40;
+      note.hidden = wall.children.length > 0;
+      if (!wall.children.length) note.textContent = 'No requests on the wall yet. When someone asks the family to pray, it appears here once the prayer team has read it.';
+    } catch {
+      note.textContent = 'The prayer wall could not load. Check your connection and refresh the page.';
+    } finally {
+      wall.setAttribute('aria-busy', 'false');
+    }
+  }
+  older.addEventListener('click', loadWall);
+
+  async function showMine() {
+    if (!prayConfigured) return;
+    const list = saved();
+    if (!list.length) return;
+    const rows = (await Promise.all(list.map((s) => myPrayer(s.token).catch(() => null)))).filter(Boolean);
+    if (!rows.length) return;
+    mine.replaceChildren();
+    const h = document.createElement('h3'); h.className = 'm-head'; h.textContent = rows.length === 1 ? 'Your request' : 'Your requests';
+    mine.append(h);
+    for (const r of rows) {
+      const p = document.createElement('p');
+      const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(new Date(r!.created_at));
+      const status = r!.status === 'read' ? 'The prayer team has read it.' : 'It is with the prayer team.';
+      const family = r!.on_wall ? (r!.prayed ? ` The family has prayed for you ${times(r!.prayed)}.` : ' It is on the wall for the family to pray.') : '';
+      p.textContent = `Sent ${day}. ${status}${family}`;
+      mine.append(p);
+    }
+    mine.hidden = false;
+  }
+
+  loadWall();
+  showMine();
+</script>
+
+<style>
+  .intro { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(var(--space-7), 6vw, var(--space-10)); align-items: start; }
+  .copy { display: grid; gap: var(--space-5); align-content: start; }
+  .copy h1 { max-width: 11ch; }
+  .lead { max-width: 38ch; color: var(--night-text); }
+  .verse { margin: var(--space-2) 0 0; padding-left: var(--space-5); border-left: 2px solid var(--night-heading); max-width: 40ch; display: grid; gap: var(--space-2); }
+  .verse p { font: 400 var(--step-lead) / 1.5 var(--font-display); font-style: normal; }
+  .verse :global(em) { font-style: italic; }
+  .verse footer { color: var(--night-text-muted); }
+  .talk { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+  .lines { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-weight: 600; }
+
+  .panel { background: var(--day-surface); color: var(--day-text); border-radius: var(--radius-md); padding: clamp(var(--space-5), 4vw, var(--space-7)); --muted: var(--day-text-muted); }
+  .form, .sent { display: grid; gap: var(--space-5); }
+  .sent:focus { outline: none; }
+  .f-head { font-size: var(--step-h3); line-height: var(--lh-h3); color: var(--day-text); }
+  .field { display: grid; gap: var(--space-2); }
+  .label { font-weight: 600; }
+  .opt { font-weight: 400; color: var(--day-text-muted); }
+  textarea, input:not([type='radio']) {
+    width: 100%; border: 1px solid var(--day-line); border-radius: var(--radius-sm); background: var(--day-surface);
+    padding: var(--space-3) var(--space-4); min-height: 48px; line-height: 1.5;
+  }
+  textarea { resize: vertical; min-height: 9rem; }
+  textarea:focus, input:focus { outline: 2px solid var(--day-focus); outline-offset: 1px; border-color: transparent; }
+  .hint { color: var(--day-text-muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .who { border: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .who legend { margin-bottom: var(--space-3); }
+  .choice { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start; padding: var(--space-3) var(--space-4); border: 1px solid var(--day-line); border-radius: var(--radius-sm); cursor: pointer; }
+  .choice:has(input:checked) { border-color: var(--day-text); box-shadow: inset 0 0 0 1px var(--day-text); }
+  .choice input { margin-top: 0.3em; width: 18px; height: 18px; accent-color: var(--day-text); }
+  .choice > span { display: grid; gap: 2px; }
+  .privacy { max-width: 52ch; }
+  .error { color: var(--seal-red-deep); font-weight: 600; }
+  .send { justify-self: start; }
+  .send:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .w-head { display: grid; gap: var(--space-3); max-width: 46ch; }
+  .mine { margin-top: var(--space-6); padding: var(--space-4) var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); display: grid; gap: var(--space-2); max-width: 60ch; }
+  .mine :global(.m-head) { font: 600 var(--step-body) / 1.4 var(--font-body); }
+  .wall { list-style: none; padding: 0; margin-top: var(--space-7); columns: 2 24rem; column-gap: clamp(var(--space-6), 5vw, var(--space-9)); }
+  .wall :global(.entry) { break-inside: avoid; display: grid; gap: var(--space-2); padding: var(--space-5) 0; border-top: 1px solid var(--day-line); }
+  .wall :global(.e-text) { font: 400 var(--step-lead) / 1.45 var(--font-display); max-width: 42ch; }
+  .wall :global(.e-row) { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+  .wall :global(.pray-btn) {
+    min-height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--day-text);
+    background: transparent; font-weight: 600; cursor: pointer;
+  }
+  .wall :global(.pray-btn:hover:not(:disabled)) { background: var(--day-text); color: var(--day-surface); }
+  .wall :global(.pray-btn[aria-pressed='true']) { border-color: transparent; background: var(--day-surface-sunk); cursor: default; }
+  [data-wall-note] { margin-top: var(--space-6); max-width: 52ch; }
+  .older { margin-top: var(--space-6); }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; } }
+</style>
