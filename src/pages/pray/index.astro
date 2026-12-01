@@ -73,6 +73,16 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
       <button class="btn-quiet older" type="button" data-older hidden>Show older requests</button>
     </div>
   </section>
+
+  <section class="band day sunk testify" aria-labelledby="testify-h">
+    <div class="wrap t-row">
+      <div>
+        <h2 id="testify-h">Has God answered?</h2>
+        <p class="muted">Write your testimony or record it in your own voice, and give glory to God with the family.</p>
+      </div>
+      <a class="btn" href="/testimonies">Share your testimony</a>
+    </div>
+  </section>
 </Page>
 
 <script>
@@ -272,6 +282,9 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
   .wall :global(.pray-btn[aria-pressed='true']) { border-color: transparent; background: var(--day-surface-sunk); cursor: default; }
   [data-wall-note] { margin-top: var(--space-6); max-width: 52ch; }
   .older { margin-top: var(--space-6); }
+  .sunk { background: var(--day-surface-sunk); }
+  .t-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-5); }
+  .t-row p { margin-top: var(--space-2); max-width: 48ch; }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
   @media (max-width: 520px) { .pair { grid-template-columns: 1fr; } }
 </style>

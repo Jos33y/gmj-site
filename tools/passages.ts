@@ -13,7 +13,7 @@ if (data.year?.scripture) raw.push(data.year.scripture);
 for (const m of data.months) if (m.scripture) raw.push(m.scripture);
 for (const t of data.themes) if (t.scripture) raw.push(t.scripture);
 // Verses quoted on fixed pages
-raw.push('James 5:16');
+raw.push('James 5:16', 'Revelation 12:11');
 
 // The KJV file names the book "Psalms" for every psalm; the site says "Psalm 34:10".
 const kjvBook = (b: string) => (b === 'Psalm' ? 'Psalms' : b);

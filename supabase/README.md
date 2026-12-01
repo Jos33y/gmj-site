@@ -11,6 +11,7 @@ About 15 minutes, once. Nothing secret is ever pasted into chat or committed to 
 2. Paste the whole of each file in `supabase/migrations/`, oldest first, and click **Run** after each:
    - `20261201_prayer_wall.sql`: prayer requests and the wall
    - `20261202_morning_checkin.sql`: the daily "Good morning, Jesus" check-in and prayer points
+   - `20261203_testimonies.sql`: testimonies, and a private storage bucket for voice notes
    Each is safe to run again later.
 
 ## 3. Lock down sign-in
@@ -63,6 +64,13 @@ update pray.settings set value = 'Prayer wall <prayer@yourdomain>' where key = '
 
 ## Daily prayer points
 On `/pray/moderate`, the **Prayer points** tab shows the next 14 days. Type the point and, if you like, a scripture, then **Save**. A day left empty gives people the month's word instead. Dates are Lagos dates, and each visitor gets the point for their own date.
+
+## Testimonies
+On `/pray/moderate`, the **Testimonies** tab lists new testimonies, with a player for voice notes. For each one:
+- **Publish on the website**, only when they agreed to share it. Edit the text first, and write out what a voice note says.
+- **Keep for the ministry**, for example to read in a service.
+- **Hide**, for anything that is not a real testimony. This also deletes the voice note.
+Voice notes are never published on the site. Hidden testimonies are deleted after 30 days, and unreviewed ones after 180.
 
 ## How requests are protected
 - Requests live in a private schema the public API cannot see. The site can only call a few checked functions.

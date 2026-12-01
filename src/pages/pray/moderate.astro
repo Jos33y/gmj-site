@@ -33,10 +33,22 @@ import Page from '@/layouts/Page.astro';
           <button role="tab" type="button" data-tab="approved" aria-selected="false">On the wall <span data-n="approved"></span></button>
           <button role="tab" type="button" data-tab="hidden" aria-selected="false">Hidden <span data-n="hidden"></span></button>
           <button role="tab" type="button" data-tab="points" aria-selected="false">Prayer points</button>
+          <button role="tab" type="button" data-tab="testimonies" aria-selected="false">Testimonies <span data-n="t-new"></span></button>
         </div>
         <p class="small muted guide" data-guide></p>
         <ol class="queue" data-queue role="tabpanel"></ol>
         <ol class="points" data-points hidden></ol>
+        <div class="t-tools" data-t-tools hidden>
+          <label class="small">Show
+            <select data-t-status>
+              <option value="new">New</option>
+              <option value="published">On the website</option>
+              <option value="kept">Kept for the ministry</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </label>
+        </div>
+        <ol class="queue" data-tlist hidden></ol>
         <p class="muted" data-empty hidden></p>
       </div>
 
@@ -50,12 +62,14 @@ import Page from '@/layouts/Page.astro';
   import { SUPABASE_URL, SUPABASE_KEY, prayConfigured } from '@/lib/pray/api';
 
   type Status = 'new' | 'read' | 'approved' | 'hidden';
-  type Tab = Status | 'points';
+  type Tab = Status | 'points' | 'testimonies';
+  interface Tst { id: string; created_at: string; name: string | null; place: string | null; body: string | null; audio_path: string | null; audio_seconds: number | null; share: 'site' | 'ministry'; status: string; public_text: string | null }
   interface Req { id: string; created_at: string; name: string | null; place: string | null; body: string; wants_public: boolean; status: Status; public_text: string | null; prayed: number }
 
   const views = document.querySelectorAll<HTMLElement>('[data-view]');
   const show = (v: string) => views.forEach((el) => { el.hidden = el.dataset.view !== v; });
   const guides: Record<Tab, string> = {
+    testimonies: 'Read or listen to each testimony. Publish the ones people agreed to share, written so nobody else is identified. Keep the rest for the ministry, for example to read in a service. Hide anything that is not a real testimony.',
     points: 'The prayer point people receive when they say good morning to Jesus. Write a week or two ahead. Leave a day empty and they get the month\'s word instead.',
     new: 'Read each request and pray over it. Then mark it as prayed over. If the person asked the family to pray, you can put a short version on the wall instead. Write it so nobody can be identified from it.',
     read: 'Requests the team has prayed over. They stay private.',
@@ -68,6 +82,67 @@ import Page from '@/layouts/Page.astro';
     const sb = createClient(SUPABASE_URL!, SUPABASE_KEY!, { auth: { persistSession: true, detectSessionInUrl: true } });
     let tab: Tab = 'new';
     const pointsList = document.querySelector<HTMLOListElement>('[data-points]')!;
+    const tList = document.querySelector<HTMLOListElement>('[data-tlist]')!;
+    const tTools = document.querySelector<HTMLElement>('[data-t-tools]')!;
+    const tStatus = document.querySelector<HTMLSelectElement>('[data-t-status]')!;
+    tStatus.addEventListener('change', () => load());
+
+    async function tCounts() {
+      const { data } = await sb.rpc('team_testimony_counts');
+      const n = (data as { status: string; n: number }[] | null ?? []).find((r) => r.status === 'new')?.n ?? 0;
+      document.querySelector<HTMLElement>('[data-n="t-new"]')!.textContent = n ? `(${n})` : '';
+    }
+    async function tAct(t: Tst, action: 'publish' | 'keep' | 'hide', text?: string, btn?: HTMLButtonElement) {
+      if (btn) btn.disabled = true;
+      const { error } = await sb.rpc('team_review_testimony', { p_id: t.id, p_action: action, p_public_text: text ?? null });
+      if (error) { alertLine(btn, error.message === 'empty' ? 'Write the website version first.' : 'That did not save. Try again.'); if (btn) btn.disabled = false; return; }
+      if (action === 'hide' && t.audio_path) await sb.storage.from('testimonies').remove([t.audio_path]);
+      await Promise.all([load(), tCounts()]);
+    }
+    async function tCard(t: Tst): Promise<HTMLLIElement> {
+      const li = el('li', 'q-item');
+      const who = [t.name || 'No name given', t.place].filter(Boolean).join(', ');
+      li.append(el('p', 'q-meta small muted', `${who}. Received ${fmt(t.created_at)}.`));
+      if (t.body) li.append(el('p', 'q-body', t.body));
+      if (t.audio_path && t.status !== 'hidden') {
+        const { data } = await sb.storage.from('testimonies').createSignedUrl(t.audio_path, 3600);
+        if (data?.signedUrl) { const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = data.signedUrl; a.className = 'q-audio'; li.append(a); }
+        else li.append(el('p', 'q-flag small', 'The voice note could not be found.'));
+      }
+      li.append(el('p', 'q-flag small', t.share === 'site' ? 'Agreed to share it on the website and in services.' : 'Only for the ministry. Do not publish.'));
+      if (t.status === 'published') li.append(el('p', 'q-flag small', `On the website as: "${t.public_text}"`));
+      const actions = el('div', 'q-actions');
+      if (t.share === 'site' && t.status !== 'published') {
+        const box = el('label', 'q-wall');
+        box.append(el('span', 'small', t.body ? 'Website version (first name and place are added for you)' : 'Website version: write out what they said'));
+        const ta = document.createElement('textarea'); ta.rows = 4; ta.maxLength = 4000; ta.value = t.public_text ?? t.body ?? '';
+        box.append(ta); li.append(box);
+        const pub = el('button', 'btn', 'Publish on the website') as HTMLButtonElement; pub.type = 'button';
+        pub.addEventListener('click', () => tAct(t, 'publish', ta.value, pub));
+        actions.append(pub);
+      }
+      if (t.status === 'new' || t.status === 'published') {
+        const keep = el('button', 'btn-quiet', t.status === 'published' ? 'Take off the website' : 'Keep for the ministry') as HTMLButtonElement; keep.type = 'button';
+        keep.addEventListener('click', () => tAct(t, 'keep', undefined, keep));
+        actions.append(keep);
+      }
+      if (t.status !== 'hidden') {
+        const hide = el('button', 'btn-quiet', 'Hide') as HTMLButtonElement; hide.type = 'button';
+        hide.addEventListener('click', () => tAct(t, 'hide', undefined, hide));
+        actions.append(hide);
+      }
+      li.append(actions);
+      return li;
+    }
+    async function loadTestimonies() {
+      const { data, error } = await sb.rpc('team_testimonies', { p_status: tStatus.value });
+      tList.replaceChildren();
+      if (error) { empty.textContent = 'Testimonies could not load. Refresh the page.'; empty.hidden = false; return; }
+      const rows = (data ?? []) as Tst[];
+      for (const t of rows) tList.append(await tCard(t));
+      empty.hidden = rows.length > 0;
+      empty.textContent = tStatus.value === 'new' ? 'No new testimonies.' : 'Nothing here.';
+    }
     const queue = document.querySelector<HTMLOListElement>('[data-queue]')!;
     const empty = document.querySelector<HTMLElement>('[data-empty]')!;
     const guide = document.querySelector<HTMLElement>('[data-guide]')!;
@@ -157,9 +232,10 @@ import Page from '@/layouts/Page.astro';
 
     async function load() {
       guide.textContent = guides[tab];
-      const pts = tab === 'points';
-      pointsList.hidden = !pts; queue.hidden = pts;
+      const pts = tab === 'points', tst = tab === 'testimonies';
+      pointsList.hidden = !pts; tList.hidden = !tst; tTools.hidden = !tst; queue.hidden = pts || tst;
       if (pts) { queue.replaceChildren(); await loadPoints(); return; }
+      if (tst) { queue.replaceChildren(); await loadTestimonies(); return; }
       const { data, error } = await sb.rpc('team_queue', { p_status: tab });
       queue.replaceChildren();
       if (error) { empty.textContent = 'Requests could not load. Refresh the page.'; empty.hidden = false; return; }
@@ -181,7 +257,7 @@ import Page from '@/layouts/Page.astro';
       const { data: team } = await sb.rpc('is_prayer_team');
       if (!team) { show('notteam'); return; }
       show('team');
-      await Promise.all([load(), counts()]);
+      await Promise.all([load(), counts(), tCounts()]);
     }
 
     document.querySelector<HTMLFormElement>('[data-signin]')!.addEventListener('submit', async (e) => {
@@ -228,5 +304,8 @@ import Page from '@/layouts/Page.astro';
   .points { list-style: none; padding: 0; margin-top: var(--space-5); display: grid; gap: var(--space-5); max-width: 52rem; }
   .points :global(.pt) { display: grid; gap: var(--space-2); padding-bottom: var(--space-5); border-bottom: 1px solid var(--day-line); }
   .points :global(.pt-day) { font-weight: 600; }
+  .t-tools { margin-top: var(--space-4); }
+  .t-tools select { margin-left: var(--space-2); min-height: 40px; border: 1px solid var(--day-line); border-radius: var(--radius-sm); padding: 0 var(--space-3); background: var(--day-surface); }
+  .queue :global(.q-audio) { width: 100%; max-width: 32rem; }
   .points :global(.pt-row) { display: flex; align-items: center; gap: var(--space-4); }
 </style>
