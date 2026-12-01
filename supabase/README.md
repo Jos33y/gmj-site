@@ -12,6 +12,7 @@ About 15 minutes, once. Nothing secret is ever pasted into chat or committed to 
    - `20261201_prayer_wall.sql`: prayer requests and the wall
    - `20261202_morning_checkin.sql`: the daily "Good morning, Jesus" check-in and prayer points
    - `20261203_testimonies.sql`: testimonies, and a private storage bucket for voice notes
+   - `20261204_year_word.sql`: the word for the new year, revealed at midnight on Cross Over Night
    Each is safe to run again later.
 
 ## 3. Lock down sign-in
@@ -64,6 +65,9 @@ update pray.settings set value = 'Prayer wall <prayer@yourdomain>' where key = '
 
 ## Daily prayer points
 On `/pray/moderate`, the **Prayer points** tab shows the next 14 days. Type the point and, if you like, a scripture, then **Save**. A day left empty gives people the month's word instead. Dates are Lagos dates, and each visitor gets the point for their own date.
+
+## The word for 2027
+On `/pray/moderate`, open the **Prayer points** tab. Type the theme (and scripture, if any) in **The word for 2027** and save. It stays hidden until midnight in Lagos on 1 January, when it appears on the `/2026` page by itself. You can enter it as soon as the Prophet shares it, even hours early.
 
 ## Testimonies
 On `/pray/moderate`, the **Testimonies** tab lists new testimonies, with a player for voice notes. For each one:

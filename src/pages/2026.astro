@@ -1,0 +1,354 @@
+---
+// 2026 on the Mountain: the year month by month, climbing to Cross Over Night and the word for 2027.
+import Page from '@/layouts/Page.astro';
+import YearMountain from '@/components/year/YearMountain.astro';
+import { Picture } from 'astro:assets';
+import { chapters, totals, yearTheme } from '@/content/year2026';
+import { rules } from '@/content/schedule';
+import { site } from '@/config/site';
+import { prayConfigured } from '@/lib/pray/api';
+
+const n = (x: number) => x.toLocaleString('en-GB');
+const day = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+const label = (s: { title: string; programme: string }) => (s.title === s.programme ? s.programme : s.title);
+const start = rules.crossOver.start; // 21:00 Lagos
+const [sh, sm] = start.split(':').map(Number) as [number, number];
+const crossOverStart = new Date(Date.UTC(2026, 11, 31, sh - 1, sm)).toISOString();
+const midnight = new Date(Date.UTC(2026, 11, 31, 23, 0)).toISOString(); // 00:00 Lagos on 1 January
+const crossOverEnd = new Date(Date.UTC(2027, 0, 1, 4, 0)).toISOString(); // 5am Lagos
+const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''}${sh >= 12 ? 'pm' : 'am'}`;
+const months = chapters.map((c) => c.name);
+---
+<Page title="2026 on the Mountain" description={`${yearTheme.theme}: the year at ${site.place}, month by month, from Shiloh to Cross Over Night.`}>
+  <section class="hero night">
+    <div class="wrap h-grid">
+      <div class="h-copy">
+        <h1>2026 on the Mountain</h1>
+        <p class="y-theme">{yearTheme.theme}</p>
+        {yearTheme.verse.text && (
+          <blockquote class="verse">
+            <p>{yearTheme.verse.text}</p>
+            <footer class="small">{yearTheme.verse.ref}, King James Version</footer>
+          </blockquote>
+        )}
+      </div>
+      <p class="h-sum lead">
+        This year the mountain streamed <strong>{n(totals.services)} services</strong>, about <strong>{n(totals.hours)} hours</strong> of prayer and the Word, to the family in Lagos and across the world. They were watched <strong>{n(totals.views)} times</strong>. Here is the year, one month at a time.
+      </p>
+    </div>
+  </section>
+
+  <div class="climb">
+    <aside class="peak night" aria-label="The year so far">
+      <div class="peak-inner"><YearMountain months={months} /></div>
+    </aside>
+
+    <div class="chapters">
+      {chapters.map((c, i) => (
+        <section class:list={['chapter', { big: c.season }]} data-chapter={i} data-label={c.name} aria-labelledby={`m-${i}`}>
+          <h2 id={`m-${i}`} class="m-name">{c.name}</h2>
+          <p class="m-label small">{c.label}</p>
+          <p class="m-theme">{c.theme}</p>
+          {c.verse && (
+            <blockquote class="m-verse">
+              <p>{c.verse}</p>
+              <footer class="small">{c.scripture}</footer>
+            </blockquote>
+          )}
+          {c.prophecy && <p class="m-prophecy"><span class="small">The prophecy</span> {c.prophecy}</p>}
+
+          {c.season && (
+            <div class="season">
+              <h3>{c.season.title}</h3>
+              <p>{c.season.text}</p>
+            </div>
+          )}
+
+          {c.photos.length > 0 && (
+            <div class:list={['m-photos', { two: c.photos.length > 1 }]}>
+              {c.photos.map((p) => (
+                <figure>
+                  <Picture src={p.src} alt={p.alt} widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 40vw" formats={['avif', 'webp']} loading="lazy" />
+                  <figcaption class="caption muted">{p.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+
+          <dl class="facts">
+            {c.threeDay && (<div><dt>3-Day Programme</dt><dd>{c.threeDay}</dd></div>)}
+            {c.crossOver && (<div><dt>Cross Over</dt><dd><a href={`/watch/${c.crossOver.slug}`}>{label(c.crossOver)}</a></dd></div>)}
+            {c.watched && (<div><dt>Most watched</dt><dd><a href={`/watch/${c.watched.slug}`}>{label(c.watched)}</a><span class="muted small"> {c.watched.programme === label(c.watched) ? '' : `${c.watched.programme}, `}{day(c.watched.date)}. Watched {n(c.watched.views)} times.</span></dd></div>)}
+            {c.services > 0 && (<div><dt>Streamed</dt><dd>{c.services} {c.services === 1 ? 'service' : 'services'}, about {c.hours} hours</dd></div>)}
+          </dl>
+        </section>
+      ))}
+
+      <section class="chapter summit-ch" data-chapter="12" data-label="Cross Over" aria-labelledby="co-h" data-finale
+        data-start={crossOverStart} data-midnight={midnight} data-end={crossOverEnd}>
+        <h2 id="co-h" class="m-name">Cross Over Night</h2>
+        <p class="m-label small">31 December, from {startText} in Lagos, and online</p>
+        <p class="m-theme" data-co-status>We end the year together on the mountain, and cross into 2027 in prayer.</p>
+        <p class="countdown" data-co-count hidden></p>
+        <div class="word27" data-word hidden>
+          <p class="small">The word for 2027</p>
+          <p class="w-theme" data-word-theme></p>
+          <p class="small" data-word-ref></p>
+        </div>
+        <div class="co-actions">
+          <a class="btn" href="/visit">Come to the mountain</a>
+          <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener" data-co-watch>Watch online</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="band day share" aria-labelledby="share-h">
+    <div class="wrap s-grid">
+      <div class="s-copy">
+        <h2 id="share-h">Your 2026 on the Mountain</h2>
+        <p class="muted">Make a card for your WhatsApp status and give God the glory for the year.{prayConfigured ? ' If you have been saying good morning to Jesus on this phone, your mornings are counted in.' : ''}</p>
+        <label class="field"><span class="label">Your first name <span class="opt">(optional)</span></span><input data-card-name maxlength="40" autocomplete="given-name" /></label>
+        <div class="s-actions">
+          <button class="btn" type="button" data-card-share>Share my card</button>
+          <a class="btn-quiet" data-card-save download="my-2026-on-the-mountain.png" href="#">Save the image</a>
+        </div>
+        <p class="small muted" data-card-note role="status"></p>
+      </div>
+      <canvas class="card" width="1080" height="1920" data-card aria-label="Preview of your 2026 card"></canvas>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { prayConfigured, yearWord, myMornings } from '@/lib/pray/api';
+
+  // ---------- clock (test any moment with ?at=2026-12-31T23:30, Lagos time)
+  const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
+  const offset = at ? new Date(`${at[1]}T${at[2]}:00+01:00`).getTime() - Date.now() : 0;
+  const now = () => new Date(Date.now() + offset);
+
+  // ---------- Cross Over finale
+  const fin = document.querySelector<HTMLElement>('[data-finale]')!;
+  const status = fin.querySelector<HTMLElement>('[data-co-status]')!;
+  const count = fin.querySelector<HTMLElement>('[data-co-count]')!;
+  const word = fin.querySelector<HTMLElement>('[data-word]')!;
+  const coStart = new Date(fin.dataset.start!), coMidnight = new Date(fin.dataset.midnight!), coEnd = new Date(fin.dataset.end!);
+  const span = (ms: number) => {
+    const m = Math.max(0, Math.round(ms / 60000));
+    const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    const part = (v: number, u: string) => `${v} ${u}${v === 1 ? '' : 's'}`;
+    if (d >= 2) return `${part(d, 'day')} and ${part(h, 'hour')}`;
+    if (d === 1) return `${part(d, 'day')}, ${part(h, 'hour')} and ${part(mm, 'minute')}`;
+    if (h) return `${part(h, 'hour')} and ${part(mm, 'minute')}`;
+    return part(mm, 'minute');
+  };
+  let revealed = false;
+  async function showWord() {
+    if (revealed || !prayConfigured) return;
+    try {
+      const w = await yearWord(2027);
+      if (!w) return;
+      revealed = true;
+      fin.querySelector('[data-word-theme]')!.textContent = w.theme;
+      fin.querySelector('[data-word-ref]')!.textContent = w.scripture ?? '';
+      word.hidden = false;
+    } catch { /* try again on the next tick */ }
+  }
+  function tick() {
+    const t = now();
+    if (t < coStart) {
+      status.textContent = 'We end the year together on the mountain, and cross into 2027 in prayer.';
+      count.textContent = `Cross Over Night begins in ${span(coStart.getTime() - t.getTime())}.`;
+      count.hidden = false;
+    } else if (t < coMidnight) {
+      status.textContent = 'Cross Over Night is live now. Join the family on the mountain or online.';
+      count.textContent = `${span(coMidnight.getTime() - t.getTime())} to midnight, and the word for 2027.`;
+      count.hidden = false;
+    } else if (t < coEnd) {
+      status.textContent = 'Happy New Year from the mountain. We are still praying into 2027.';
+      count.hidden = true;
+      showWord();
+    } else {
+      status.textContent = 'We crossed into 2027 together on the mountain.';
+      count.hidden = true;
+      showWord();
+    }
+    if (!revealed && t >= coMidnight && !prayConfigured) {
+      status.textContent += ' The word for 2027 was declared at midnight.';
+    }
+  }
+  tick();
+  setInterval(tick, 20000);
+
+  // ---------- share card
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-card]')!;
+  const nameIn = document.querySelector<HTMLInputElement>('[data-card-name]')!;
+  const shareBtn = document.querySelector<HTMLButtonElement>('[data-card-share]')!;
+  const save = document.querySelector<HTMLAnchorElement>('[data-card-save]')!;
+  const note = document.querySelector<HTMLElement>('[data-card-note]')!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const theme = document.querySelector('.y-theme')!.textContent!.trim();
+  const verse = document.querySelector('.hero .verse p')?.textContent?.trim() ?? '';
+  const verseRef = document.querySelector('.hero .verse footer')?.textContent?.replace(', King James Version', '').trim() ?? '';
+  let mornings = 0;
+
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  function mountainImage(): Promise<HTMLImageElement | null> {
+    const svg = document.querySelector<SVGSVGElement>('[data-ym-svg]');
+    if (!svg) return Promise.resolve(null);
+    const copy = svg.cloneNode(true) as SVGSVGElement;
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.querySelectorAll('path').forEach((p) => { p.setAttribute('stroke', v('--sky-gold-300')); p.setAttribute('stroke-opacity', '0.5'); p.setAttribute('stroke-width', '1.6'); });
+    copy.querySelector('circle')?.setAttribute('fill', v('--sky-gold-300'));
+    return loadImg(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`);
+  }
+  function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number): number {
+    const words = text.split(' ');
+    let line = '';
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > max && line) { ctx.fillText(line, x, y); y += lh; line = w; } else line = test;
+    }
+    if (line) { ctx.fillText(line, x, y); y += lh; }
+    return y;
+  }
+  let assets: { seal: HTMLImageElement | null; mtn: HTMLImageElement | null } | null = null;
+  async function draw() {
+    const display = v('--font-display'), body = v('--font-body');
+    await Promise.all([document.fonts.load(`500 80px ${display}`), document.fonts.load(`400 36px ${body}`), document.fonts.load(`600 36px ${body}`)]).catch(() => {});
+    assets ??= { seal: await loadImg('/brand/seal.svg'), mtn: await mountainImage() };
+    const ctx = canvas.getContext('2d')!;
+    const W = 1080, H = 1920, X = 96, M = W - X * 2;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, v('--sky-night-950')); g.addColorStop(0.55, v('--sky-night-800')); g.addColorStop(0.85, v('--sky-indigo-600')); g.addColorStop(1, v('--sky-dusk-500'));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (assets.mtn) { ctx.globalAlpha = 0.9; ctx.drawImage(assets.mtn, 140, 1060, 800, 950); ctx.globalAlpha = 1; }
+    if (assets.seal) ctx.drawImage(assets.seal, X, 120, 150, 150);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = v('--sky-gold-200'); ctx.font = `500 92px ${display}`;
+    let y = wrap(ctx, 'My 2026 on the Mountain', X, 400, M, 104);
+    const name = nameIn.value.trim();
+    if (name) { ctx.fillStyle = '#fff'; ctx.font = `600 40px ${body}`; y = wrap(ctx, name, X, y + 4, M, 52); }
+    y += 40;
+    ctx.fillStyle = '#fff'; ctx.font = `500 62px ${display}`;
+    y = wrap(ctx, theme, X, y, M, 74);
+    if (verse) {
+      y += 30; ctx.fillStyle = v('--night-text'); ctx.font = `400 34px ${body}`;
+      y = wrap(ctx, verse, X, y, M - 60, 48);
+      ctx.fillStyle = v('--sky-gold-300'); ctx.font = `600 30px ${body}`; ctx.fillText(verseRef, X, y + 6); y += 50;
+    }
+    y += 40;
+    ctx.fillStyle = '#fff'; ctx.font = `500 46px ${display}`;
+    const lines = [
+      mornings > 1 ? `I said good morning to Jesus on ${mornings} mornings.` : mornings === 1 ? 'I said good morning to Jesus with the family.' : 'Thank You, Lord, for 2026.',
+      'Cross Over Night: 31 December, on the mountain.',
+    ];
+    for (const l of lines) { y = wrap(ctx, l, X, y, M, 58) + 14; }
+    ctx.fillStyle = v('--night-text'); ctx.font = `600 32px ${body}`;
+    ctx.fillText('Good Morning Jesus Global Prayer Ministries', X, H - 150);
+    ctx.font = `400 30px ${body}`; ctx.fillStyle = v('--night-text-muted');
+    ctx.fillText('Mountain in the City, Abule Egba, Lagos', X, H - 104);
+    ctx.fillText(location.host, X, H - 60);
+    save.href = canvas.toDataURL('image/png');
+  }
+  let t = 0;
+  nameIn.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(draw, 250); });
+  shareBtn.addEventListener('click', async () => {
+    await draw();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
+    if (!blob) return;
+    const file = new File([blob], 'my-2026-on-the-mountain.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: `My 2026 on the Mountain. ${theme}. ${location.origin}/2026` }); note.textContent = ''; }
+      catch { /* closed the share sheet */ }
+    } else {
+      save.click();
+      note.textContent = 'Saved. Add it to your WhatsApp status from your photos.';
+    }
+  });
+  (async () => {
+    if (prayConfigured) { try { mornings = (await myMornings()).mornings; } catch { /* no count */ } }
+    const io = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) { draw(); io.disconnect(); } }, { rootMargin: '400px' });
+    io.observe(canvas);
+  })();
+</script>
+
+<style>
+  .hero { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
+  .h-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: end; }
+  .h-copy { display: grid; gap: var(--space-4); }
+  .hero h1 { font-size: var(--step-display); line-height: var(--lh-display); max-width: 10ch; }
+  .y-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--night-text); max-width: 24ch; }
+  .verse { margin: var(--space-2) 0 0; padding-left: var(--space-5); border-left: 2px solid var(--night-heading); max-width: 44ch; display: grid; gap: var(--space-2); }
+  .verse p { font: 400 var(--step-body) / 1.6 var(--font-display); }
+  .verse footer { color: var(--night-text-muted); }
+  .h-sum { color: var(--night-text); max-width: 38ch; }
+  .h-sum strong { font-weight: 600; color: var(--night-heading); }
+
+  .climb { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .peak { position: relative; }
+  .peak-inner { position: sticky; top: 72px; height: calc(100vh - 72px); display: grid; place-items: center; padding: var(--space-7) var(--space-6); }
+  .chapters { padding: 0 var(--gutter) 0 clamp(var(--space-6), 5vw, var(--space-9)); }
+  .chapter { display: grid; gap: var(--space-4); padding-block: clamp(var(--space-8), 9vh, var(--space-10)); border-bottom: 1px solid var(--day-line); max-width: 44rem; }
+  .m-name { font-size: var(--step-h1); line-height: var(--lh-h1); }
+  .m-label { color: var(--day-text-muted); font-weight: 600; margin-top: calc(-1 * var(--space-2)); }
+  .m-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--day-highlight); max-width: 28ch; }
+  .m-verse { margin: 0; padding-left: var(--space-5); border-left: 2px solid var(--day-line); display: grid; gap: var(--space-1); max-width: 52ch; }
+  .m-verse p { font: 400 var(--step-body) / 1.6 var(--font-display); }
+  .m-verse footer { color: var(--day-text-muted); }
+  .m-prophecy { max-width: 52ch; }
+  .m-prophecy span { display: block; font-weight: 600; color: var(--day-text-muted); }
+  .season { padding: var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); display: grid; gap: var(--space-2); }
+  .season h3 { font-size: var(--step-h3); }
+  .season p { max-width: 54ch; }
+  .m-photos { display: grid; gap: var(--space-4); }
+  .m-photos.two { grid-template-columns: 1fr 1fr; }
+  .m-photos figure { margin: 0; display: grid; gap: var(--space-2); }
+  .m-photos :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+  .m-photos.two { grid-template-columns: 3fr 2fr; align-items: stretch; }
+  .m-photos.two figure { grid-template-rows: 1fr auto; }
+  .m-photos.two :global(picture), .m-photos.two :global(img) { height: 100%; }
+  .m-photos.two :global(img) { aspect-ratio: auto; min-height: 14rem; }
+  .facts { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+  .facts div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--day-line); }
+  .facts dt { font-weight: 600; font-size: var(--step-small); color: var(--day-text-muted); }
+  .facts dd { margin: 0; }
+  .facts a { font-weight: 600; }
+
+  .summit-ch { border-bottom: 0; min-height: 80vh; align-content: center; }
+  .countdown { font: 500 var(--step-h4) / 1.4 var(--font-body); }
+  .word27 { display: grid; gap: var(--space-2); padding: var(--space-5); border-radius: var(--radius-sm); background: var(--night-surface); color: var(--night-text); }
+  .word27 .small { color: var(--night-text-muted); }
+  .w-theme { font: 500 var(--step-h2) / 1.15 var(--font-display); color: var(--night-heading); }
+  .co-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+
+  .share { background: var(--day-surface-sunk); }
+  .s-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
+  .s-copy { display: grid; gap: var(--space-4); align-content: start; max-width: 32rem; }
+  .field { display: grid; gap: var(--space-2); }
+  .label { font-weight: 600; }
+  .opt { font-weight: 400; color: var(--day-text-muted); }
+  .field input { width: 100%; min-height: 48px; border: 1px solid var(--day-line); border-radius: var(--radius-sm); padding: 0 var(--space-4); background: var(--day-surface); }
+  .field input:focus { outline: 2px solid var(--day-focus); outline-offset: 1px; border-color: transparent; }
+  .s-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .card { width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; border-radius: var(--radius-md); justify-self: center; background: var(--night-surface); }
+
+  @media (max-width: 960px) {
+    .h-grid, .s-grid { grid-template-columns: 1fr; }
+    .climb { grid-template-columns: 1fr; }
+    .peak { position: sticky; top: 72px; z-index: 2; border-bottom: 1px solid var(--night-line); }
+    .peak-inner { position: static; }
+    .peak-inner { height: auto; padding: var(--space-3) var(--gutter); grid-template-columns: auto; }
+    .peak :global(.ym) { grid-template-columns: 64px 1fr; justify-items: start; align-items: center; }
+    .peak :global(.ym svg) { width: 64px; max-height: 76px; }
+    .peak :global(.ym path) { vector-effect: non-scaling-stroke; stroke-width: 1; }
+    .peak :global(.ym path.now) { stroke-width: 2; }
+    .peak :global(.ym-month) { font-size: var(--step-h4); }
+    .chapters { padding: 0 var(--gutter); }
+    .facts div { grid-template-columns: 1fr; gap: var(--space-1); }
+    .m-photos.two { grid-template-columns: 1fr; }
+    .m-photos.two :global(img) { aspect-ratio: 4 / 3; min-height: 0; }
+  }
+</style>

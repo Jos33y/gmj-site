@@ -1,0 +1,20 @@
+---
+// December and January: points the homepage to the year wrap. Hides itself from February 2027.
+import { yearTheme } from '@/content/year2026';
+---
+<section class="yb day" data-yb data-until="2027-02-01">
+  <div class="wrap yb-row">
+    <p class="yb-text"><span class="yb-title">2026 on the Mountain</span> <span class="muted">{yearTheme.theme}, month by month, climbing to Cross Over Night.</span></p>
+    <a class="btn-quiet" href="/2026">Look back over the year</a>
+  </div>
+</section>
+<script>
+  const yb = document.querySelector<HTMLElement>('[data-yb]');
+  if (yb && new Date() >= new Date(`${yb.dataset.until}T00:00:00+01:00`)) yb.hidden = true;
+</script>
+<style>
+  .yb { padding: var(--space-5) var(--gutter); border-bottom: 1px solid var(--day-line); }
+  .yb-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); }
+  .yb-text { max-width: 60ch; }
+  .yb-title { font: 500 var(--step-h4) / 1.3 var(--font-display); display: block; }
+</style>

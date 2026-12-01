@@ -37,6 +37,13 @@ import Page from '@/layouts/Page.astro';
         </div>
         <p class="small muted guide" data-guide></p>
         <ol class="queue" data-queue role="tabpanel"></ol>
+        <form class="yw" data-yw hidden>
+          <h2 class="yw-head">The word for 2027</h2>
+          <p class="small muted">Shown on the 2026 page from midnight on Cross Over Night, Lagos time. You can enter it early: it stays hidden until then.</p>
+          <label class="field"><span class="label">Theme</span><input name="theme" maxlength="200" placeholder="For example: My Year of ..." /></label>
+          <label class="field"><span class="label">Scripture <span class="opt">(optional)</span></span><input name="scripture" maxlength="80" placeholder="For example: Joel 2:25" /></label>
+          <div class="pt-row"><button class="btn" type="submit">Save the word for 2027</button><span class="small muted" data-yw-note role="status"></span></div>
+        </form>
         <ol class="points" data-points hidden></ol>
         <div class="t-tools" data-t-tools hidden>
           <label class="small">Show
@@ -82,6 +89,22 @@ import Page from '@/layouts/Page.astro';
     const sb = createClient(SUPABASE_URL!, SUPABASE_KEY!, { auth: { persistSession: true, detectSessionInUrl: true } });
     let tab: Tab = 'new';
     const pointsList = document.querySelector<HTMLOListElement>('[data-points]')!;
+    const yw = document.querySelector<HTMLFormElement>('[data-yw]')!;
+    const ywNote = document.querySelector<HTMLElement>('[data-yw-note]')!;
+    async function loadYearWord() {
+      const { data } = await sb.rpc('team_year_word', { p_year: 2027 });
+      const w = (data as { theme: string; scripture: string | null; reveal_at: string }[] | null)?.[0];
+      (yw.elements.namedItem('theme') as HTMLInputElement).value = w?.theme ?? '';
+      (yw.elements.namedItem('scripture') as HTMLInputElement).value = w?.scripture ?? '';
+      ywNote.textContent = w ? `Saved. It appears at ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' }).format(new Date(w.reveal_at))}, Lagos time.` : '';
+    }
+    yw.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(yw);
+      const { error } = await sb.rpc('team_set_year_word', { p_year: 2027, p_theme: String(f.get('theme') ?? ''), p_scripture: String(f.get('scripture') ?? '') || null });
+      if (error) { ywNote.textContent = 'Not saved. Try again.'; return; }
+      await loadYearWord();
+    });
     const tList = document.querySelector<HTMLOListElement>('[data-tlist]')!;
     const tTools = document.querySelector<HTMLElement>('[data-t-tools]')!;
     const tStatus = document.querySelector<HTMLSelectElement>('[data-t-status]')!;
@@ -233,8 +256,8 @@ import Page from '@/layouts/Page.astro';
     async function load() {
       guide.textContent = guides[tab];
       const pts = tab === 'points', tst = tab === 'testimonies';
-      pointsList.hidden = !pts; tList.hidden = !tst; tTools.hidden = !tst; queue.hidden = pts || tst;
-      if (pts) { queue.replaceChildren(); await loadPoints(); return; }
+      pointsList.hidden = !pts; yw.hidden = !pts; tList.hidden = !tst; tTools.hidden = !tst; queue.hidden = pts || tst;
+      if (pts) { queue.replaceChildren(); await Promise.all([loadPoints(), loadYearWord()]); return; }
       if (tst) { queue.replaceChildren(); await loadTestimonies(); return; }
       const { data, error } = await sb.rpc('team_queue', { p_status: tab });
       queue.replaceChildren();
@@ -304,6 +327,10 @@ import Page from '@/layouts/Page.astro';
   .points { list-style: none; padding: 0; margin-top: var(--space-5); display: grid; gap: var(--space-5); max-width: 52rem; }
   .points :global(.pt) { display: grid; gap: var(--space-2); padding-bottom: var(--space-5); border-bottom: 1px solid var(--day-line); }
   .points :global(.pt-day) { font-weight: 600; }
+  .yw { display: grid; gap: var(--space-3); max-width: 40rem; margin-top: var(--space-5); padding: var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); }
+  .yw-head { font-size: var(--step-h4); line-height: var(--lh-h4); }
+  .yw .opt { font-weight: 400; color: var(--day-text-muted); }
+  .yw .pt-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
   .t-tools { margin-top: var(--space-4); }
   .t-tools select { margin-left: var(--space-2); min-height: 40px; border: 1px solid var(--day-line); border-radius: var(--radius-sm); padding: 0 var(--space-3); background: var(--day-surface); }
   .queue :global(.q-audio) { width: 100%; max-width: 32rem; }

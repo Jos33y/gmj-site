@@ -109,3 +109,7 @@ export async function uploadVoice(blob: Blob): Promise<string> {
 export const submitTestimony = (a: { name: string; place: string; body: string; audio: string | null; seconds: number; share: 'site' | 'ministry' }) =>
   rpc<null>('submit_testimony', { p_name: a.name, p_place: a.place, p_body: a.body, p_audio_path: a.audio, p_seconds: a.seconds, p_share: a.share, p_client: clientId() });
 export const testimonies = (before?: string) => rpc<Testimony[]>('testimonies', { p_limit: 24, p_before: before ?? null });
+
+// ---------- the word for the new year (hidden by the database until the reveal) ----------
+export const yearWord = (year: number) =>
+  rpc<{ theme: string; scripture: string | null }[]>('year_word', { p_year: year }).then((r) => r[0] ?? null);

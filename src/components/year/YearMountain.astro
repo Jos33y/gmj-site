@@ -1,0 +1,66 @@
+---
+// The year as a climb: twelve contour lines, one for each month, January at the foot and December
+// just under the summit. As each month's chapter comes into view, its contour lights in gold.
+// The summit is Cross Over Night.
+import { contourMountain } from '@/lib/contours';
+
+interface Props { months: string[] }
+const { months } = Astro.props;
+const m = contourMountain({ width: 640, height: 760, levels: 12, cols: 110, peak: [0.5, 0.42] });
+---
+<figure class="ym" data-ym>
+  <svg viewBox={`0 0 ${m.width} ${m.height}`} role="img" aria-label="The year drawn as a mountain: one contour line for each month, climbing to Cross Over Night at the summit" data-ym-svg>
+    <g fill="none">
+      {m.lines.map((l) => <path d={l.d} data-level={l.level} />)}
+    </g>
+    <circle class="summit" cx={m.summit[0]} cy={m.summit[1]} r="6" />
+  </svg>
+  <figcaption class="ym-cap" aria-live="polite">
+    <span class="ym-month" data-ym-month>{months[0]}</span>
+    <span class="ym-of small" data-ym-of>The climb through the year</span>
+  </figcaption>
+</figure>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-ym]');
+  if (fig) {
+    const paths = [...fig.querySelectorAll<SVGPathElement>('path[data-level]')];
+    const month = fig.querySelector<HTMLElement>('[data-ym-month]')!;
+    const of = fig.querySelector<HTMLElement>('[data-ym-of]')!;
+    const set = (level: number, label: string, note: string) => {
+      paths.forEach((p) => {
+        const l = Number(p.dataset.level);
+        p.classList.toggle('lit', l <= level);
+        p.classList.toggle('now', l === level);
+      });
+      fig.classList.toggle('top', level >= 12);
+      month.textContent = label;
+      of.textContent = note;
+    };
+    const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        const i = Number(el.dataset.chapter);
+        set(i, el.dataset.label!, i >= 12 ? 'The summit: Cross Over Night' : `Month ${i + 1} of 12`);
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    chapters.forEach((c) => io.observe(c));
+  }
+</script>
+
+<style>
+  .ym { margin: 0; display: grid; gap: var(--space-4); justify-items: center; width: 100%; }
+  .ym svg { width: 100%; max-height: 66vh; height: auto; }
+  .ym path { stroke: var(--night-line); stroke-width: 1.5; stroke-linecap: round; transition: stroke 900ms var(--ease-light), stroke-width 900ms var(--ease-light); }
+  .ym path.lit { stroke: var(--sky-gold-300); stroke-opacity: 0.55; }
+  .ym path.now { stroke: var(--sky-gold-200); stroke-opacity: 1; stroke-width: 2.6; }
+  .summit { fill: var(--night-line); transition: fill 900ms var(--ease-light); transform-box: fill-box; transform-origin: center; }
+  .top .summit { fill: var(--sky-gold-300); }
+  @media (prefers-reduced-motion: no-preference) { .top .summit { animation: glow 4800ms var(--ease-breath) infinite; } }
+  @keyframes glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.7); opacity: 0.75; } }
+  .ym-cap { display: grid; justify-items: center; gap: 2px; }
+  .ym-month { font: 500 var(--step-h2) / 1.1 var(--font-display); color: var(--night-heading); }
+  .ym-of { color: var(--night-text-muted); }
+</style>
