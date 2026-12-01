@@ -15,7 +15,7 @@ const { size = 48, label = 'Good Morning Jesus Global Prayer Ministries', class:
 const detail = (Astro.props.detail ?? true) && size >= 28;
 const gid = `mk${size}${detail ? 'd' : ''}`;
 ---
-<svg class={cls} width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={label}>
+<svg class={cls} width={size} height={size} viewBox="0 0 64 64" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : 'true'} focusable="false">
   <defs>
     <radialGradient id={gid} cx="0.38" cy="0.34" r="0.75">
       <stop offset="0" stop-color="#9FD3F4" />

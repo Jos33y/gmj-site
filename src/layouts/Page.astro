@@ -10,10 +10,11 @@ interface Props {
   noindex?: boolean;
   header?: 'night' | 'day';
   overlayHeader?: boolean;
+  image?: string;
 }
-const { title, description, noindex, header = 'night', overlayHeader = false } = Astro.props;
+const { title, description, noindex, header = 'night', overlayHeader = false, image } = Astro.props;
 ---
-<Base title={title} description={description} noindex={noindex}>
+<Base title={title} description={description} noindex={noindex} image={image}>
   <slot name="head" slot="head" />
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader tone={header} overlay={overlayHeader} />

@@ -19,9 +19,9 @@ const years = Array.from({ length: 16 }, (_, i) => 2011 + i);
 const s26 = (kind: string) => seasons.find((s) => s.kind === kind && s.start.startsWith('2026'));
 const fmt = (d: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 const seasonCards = [
-  { name: 'Shiloh Experience', when: 'January', what: '21 days of prayer and fasting, with sessions on the mountain morning, afternoon, evening and midnight.', s: s26('shiloh') },
-  { name: 'Covenant of His Mercy', when: 'May', what: 'A week of mercy, Monday to Saturday, with a rally the Saturday before and a Grand Finale.', s: s26('covenant') },
-  { name: 'Anniversary', when: 'November', what: 'The ministry gives thanks for another year since the call of 11 November 2011.', s: s26('anniversary') },
+  { name: 'Shiloh Experience', when: 'January', what: '21 days of prayer and fasting, with sessions on the mountain morning, afternoon, evening and midnight.', s: s26('shiloh'), href: undefined as string | undefined, link: '' },
+  { name: 'Covenant of His Mercy', when: 'May', what: 'A week of mercy, Monday to Saturday, with a rally the Saturday before and a Grand Finale.', s: s26('covenant'), href: '/covenant-of-his-mercy', link: 'Every year of the Covenant' },
+  { name: 'Anniversary', when: 'November', what: 'The ministry gives thanks for another year since the call of 11 November 2011.', s: s26('anniversary'), href: '/anniversary', link: 'Fifteen years of anniversaries' },
 ];
 ---
 <Page title="About" description={`${site.name}, ${site.place}, Abule Egba, Lagos. ${site.positioning} Founded by ${site.founder.styled} after the call of 11 November 2011.`}>
@@ -80,6 +80,7 @@ const seasonCards = [
             <h3>{c.name}</h3>
             <p>{c.what}</p>
             {c.s && <p class="small muted">In 2026: {fmt(c.s.start)} to {fmt(c.s.end)}{c.s.theme ? `, "${c.s.theme}"` : ''}.</p>}
+            {c.href && <p class="small"><a class="link" href={c.href}>{c.link}</a></p>}
           </article>
         ))}
       </div>

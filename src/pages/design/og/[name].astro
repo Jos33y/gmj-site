@@ -1,0 +1,41 @@
+---
+// Social preview images, drawn with the site's own type and mountain at 1200 x 630.
+// Captured to public/og/*.png by tools/og.py. Not linked anywhere and not indexed.
+import Base from '@/layouts/Base.astro';
+import ContourMountain from '@/components/brand/ContourMountain.astro';
+import { site } from '@/config/site';
+import { yearTheme } from '@/content/schedule';
+
+export function getStaticPaths() { return [{ params: { name: 'default' } }, { params: { name: '2026' } }]; }
+const { name } = Astro.params;
+---
+<Base title="Social preview" noindex>
+  <div class="og night" data-og>
+    <div class="art"><ContourMountain animate={false} levels={name === '2026' ? 12 : 16} streets={name !== '2026'} /></div>
+    <div class="copy">
+      <img src="/brand/seal.svg" width="112" height="112" alt="" />
+      {name === '2026' ? (
+        <>
+          <p class="t1">2026 on the Mountain</p>
+          <p class="t2">{yearTheme.theme}</p>
+          <p class="t3">The year month by month, climbing to Cross Over Night.</p>
+        </>
+      ) : (
+        <>
+          <p class="t1">{site.place}</p>
+          <p class="t2">{site.positioning}</p>
+          <p class="t3">{site.name}, Abule Egba, Lagos</p>
+        </>
+      )}
+    </div>
+  </div>
+</Base>
+<style>
+  :global(body) { margin: 0; }
+  .og { width: 1200px; height: 630px; position: relative; overflow: hidden; display: grid; grid-template-columns: 640px 1fr; }
+  .art { position: absolute; right: -120px; top: -30px; width: 820px; height: 690px; opacity: 0.95; }
+  .copy { position: relative; padding: 64px 0 64px 72px; display: grid; align-content: center; gap: 18px; }
+  .t1 { font: 500 76px / 1.02 var(--font-display); color: var(--night-heading); letter-spacing: -0.02em; }
+  .t2 { font: 500 34px / 1.2 var(--font-display); color: #fff; max-width: 17em; }
+  .t3 { font: 500 22px / 1.4 var(--font-body); color: var(--night-text-muted); max-width: 28em; }
+</style>

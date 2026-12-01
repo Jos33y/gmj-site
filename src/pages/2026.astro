@@ -19,7 +19,7 @@ const crossOverEnd = new Date(Date.UTC(2027, 0, 1, 4, 0)).toISOString(); // 5am 
 const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''}${sh >= 12 ? 'pm' : 'am'}`;
 const months = chapters.map((c) => c.name);
 ---
-<Page title="2026 on the Mountain" description={`${yearTheme.theme}: the year at ${site.place}, month by month, from Shiloh to Cross Over Night.`}>
+<Page title="2026 on the Mountain" image="/og/2026.jpg" description={`${yearTheme.theme}: the year at ${site.place}, month by month, from Shiloh to Cross Over Night.`}>
   <section class="hero night">
     <div class="wrap h-grid">
       <div class="h-copy">
@@ -61,6 +61,7 @@ const months = chapters.map((c) => c.name);
             <div class="season">
               <h3>{c.season.title}</h3>
               <p>{c.season.text}</p>
+              <p class="small"><a href={c.month.endsWith('05') ? '/covenant-of-his-mercy' : '/anniversary'}>{c.month.endsWith('05') ? 'Every year of the Covenant of His Mercy' : 'Every anniversary since 2011'}</a></p>
             </div>
           )}
 
@@ -303,6 +304,7 @@ const months = chapters.map((c) => c.name);
   .season { padding: var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); display: grid; gap: var(--space-2); }
   .season h3 { font-size: var(--step-h3); }
   .season p { max-width: 54ch; }
+  .season a { font-weight: 600; }
   .m-photos { display: grid; gap: var(--space-4); }
   .m-photos.two { grid-template-columns: 1fr 1fr; }
   .m-photos figure { margin: 0; display: grid; gap: var(--space-2); }

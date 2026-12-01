@@ -1,0 +1,85 @@
+---
+import Page from '@/layouts/Page.astro';
+import YearRings from '@/components/seasons/YearRings.astro';
+import SeasonArchive from '@/components/seasons/SeasonArchive.astro';
+import { Picture } from 'astro:assets';
+import { editions, anniversaryName } from '@/content/seasons';
+import { seasons } from '@/content/schedule';
+import { photos } from '@/content/photos';
+import { site } from '@/config/site';
+
+const eds = editions('anniversary');
+const latest = eds[0]!;
+const s26 = seasons.find((s) => s.kind === 'anniversary' && s.start.startsWith(String(latest.year)));
+const nextYear = latest.year + 1;
+---
+<Page title="The Anniversary" description={`${site.name} was called on 11 November 2011. Every November the family gives thanks: ${anniversaryName(latest.year)} and every anniversary to watch again.`}>
+  <section class="hero night">
+    <div class="wrap grid">
+      <div class="copy">
+        <h1>The Anniversary</h1>
+        <p class="lead">The ministry was called on 11 November 2011. Every November since, the family gives thanks for another year of His faithfulness, on the mountain and on the streets of Abule Egba.</p>
+        <p class="h-15"><span class="big">{latest.year - 2011}</span> years of His faithfulness</p>
+        <p class="muted small">The gold rings are the years you can watch again. Select one to go to that year.</p>
+      </div>
+      <YearRings editions={eds} upto={latest.year} />
+    </div>
+  </section>
+
+  <section class="band day" aria-labelledby="latest-h">
+    <div class="wrap latest">
+      <div class="l-copy">
+        <h2 id="latest-h">{anniversaryName(latest.year)}</h2>
+        {s26?.tagline && <p class="tag">{s26.tagline}</p>}
+        {s26?.theme && <p class="theme">{s26.theme}</p>}
+        <p>The family marched through Abule Egba in GMJ@15 prints for the rallies on 29 October and 5 November, then filled the hall from 9 to 12 November to give thanks.</p>
+        <p class="next">The {anniversaryName(nextYear)} falls on 11 November {nextYear}. The programme will be announced here and on the <a href="/programmes">programmes page</a>.</p>
+        <p><a class="link" href="/watch/anniversary">Watch every anniversary service</a></p>
+      </div>
+      <div class="pics">
+        <figure class="wide">
+          <Picture src={photos.anniversaryBanner.src} alt={photos.anniversaryBanner.alt} widths={[640, 1000, 1400]} sizes="(max-width: 900px) 100vw, 55vw" formats={['avif', 'webp']} loading="lazy" />
+          <figcaption class="caption muted">{photos.anniversaryBanner.caption}</figcaption>
+        </figure>
+        {[photos.rallyStreet, photos.hallHands].map((p) => (
+          <figure>
+            <Picture src={p.src} alt={p.alt} widths={[480, 800]} sizes="(max-width: 900px) 100vw, 27vw" formats={['avif', 'webp']} loading="lazy" />
+            <figcaption class="caption muted">{p.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band day sunk" aria-labelledby="years-h">
+    <div class="wrap">
+      <h2 id="years-h">Every anniversary on record</h2>
+      <p class="muted sub">Services from {eds[eds.length - 1]!.year} onwards are on the ministry's YouTube channel. The earlier years are kept in the family's memory, and in the rings above.</p>
+      <SeasonArchive editions={eds} kind="anniversary" />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .hero { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
+  .copy { display: grid; gap: var(--space-4); align-content: start; }
+  .lead { color: var(--night-text); max-width: 42ch; }
+  .h-15 { display: flex; align-items: baseline; gap: var(--space-3); font: 500 var(--step-h4) / 1.2 var(--font-display); color: var(--night-heading); }
+  .big { font-size: var(--step-display); line-height: 1; color: var(--sky-gold-300); font-variant-numeric: lining-nums; }
+  .latest { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
+  .l-copy { display: grid; gap: var(--space-4); }
+  .l-copy p { max-width: 46ch; }
+  .tag { font-weight: 600; color: var(--day-text-muted); }
+  .theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--day-highlight); }
+  .next { padding: var(--space-4) var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); }
+  .link { font-weight: 600; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .pics figure { margin: 0; display: grid; gap: var(--space-2); }
+  .pics .wide { grid-column: 1 / -1; }
+  .pics :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+  .pics .wide :global(img) { aspect-ratio: 16 / 9; }
+  .sub { margin-top: var(--space-3); max-width: 60ch; }
+  .sunk { background: var(--day-surface-sunk); }
+  @media (max-width: 900px) { .grid, .latest { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,32 @@
+---
+import Page from '@/layouts/Page.astro';
+import ContourMountain from '@/components/brand/ContourMountain.astro';
+---
+<Page title="Page not found" noindex>
+  <section class="nf night">
+    <div class="wrap grid">
+      <div class="copy">
+        <h1>This path does not lead up the mountain</h1>
+        <p class="lead">The page you were looking for is not here. It may have moved, or the link may have a typing slip.</p>
+        <ul class="ways">
+          <li><a href="/">Go to the home page</a></li>
+          <li><a href="/watch">Watch a service</a></li>
+          <li><a href="/pray">Send a prayer request</a></li>
+          <li><a href="/visit">Find the mountain in Abule Egba</a></li>
+        </ul>
+      </div>
+      <div class="art"><ContourMountain animate={false} levels={12} /></div>
+    </div>
+  </section>
+</Page>
+<style>
+  .nf { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter); min-height: 70vh; display: grid; align-items: center; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
+  .copy { display: grid; gap: var(--space-5); }
+  .copy h1 { max-width: 16ch; }
+  .lead { color: var(--night-text); max-width: 40ch; }
+  .ways { list-style: none; padding: 0; display: grid; gap: var(--space-3); font-weight: 600; }
+  .ways a { text-decoration-color: var(--sky-gold-300); text-decoration-thickness: 2px; }
+  .art { aspect-ratio: 5 / 3; opacity: 0.9; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .art { order: -1; max-height: 220px; } }
+</style>

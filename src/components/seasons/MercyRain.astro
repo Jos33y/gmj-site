@@ -1,0 +1,74 @@
+---
+// Covenant of His Mercy, every year at once: each day is a line of light falling from above,
+// crimson to gold, as long as the hours that day was streamed. Rally days are the short dashed lines.
+// Every line links to that day's service.
+import type { Edition } from '@/content/seasons';
+import { seal, sky } from '@/design/tokens';
+
+interface Props { editions: Edition[] }
+const years = [...Astro.props.editions].sort((a, b) => a.year - b.year);
+const W = 1000, TOP = 36, MAXLEN = 270, H = TOP + MAXLEN + 64;
+const maxH = Math.max(...years.flatMap((e) => e.days.map((d) => d.service.seconds / 3600)));
+const totalDays = years.reduce((n, e) => n + e.days.length, 0);
+const gap = 46; // between years
+const step = (W - 40 - gap * (years.length - 1)) / totalDays;
+let x = 20 + step / 2;
+const cols = years.map((e) => {
+  const xs = e.days.map(() => { const v = x; x += step; return v; });
+  const out = { e, xs, mid: (xs[0]! + xs[xs.length - 1]!) / 2 };
+  x += gap;
+  return out;
+});
+const hm = (secs: number) => { const m = Math.round(secs / 60); return `${Math.floor(m / 60)} hours ${m % 60} minutes`; };
+const when = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+---
+<figure class="rain">
+  <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="rain-cap">
+    <defs>
+      <linearGradient id="rain-g" x1="0" y1={TOP} x2="0" y2={TOP + MAXLEN} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color={seal.redOnNight} />
+        <stop offset="1" stop-color={sky.gold300} />
+      </linearGradient>
+    </defs>
+    <line class="heaven" x1="0" x2={W} y1={TOP - 10} y2={TOP - 10} />
+    {cols.map(({ e, xs, mid }, yi) => (
+      <g class="year">
+        {e.days.map((d, i) => {
+          const len = Math.max(18, (d.service.seconds / 3600 / maxH) * MAXLEN);
+          return (
+            <a href={`/watch/${d.service.slug}`} aria-label={`${e.year}, ${d.label}, ${when(d.service.date)}, ${hm(d.service.seconds)}`}>
+              <line class="hit" x1={xs[i]} x2={xs[i]} y1={TOP} y2={TOP + MAXLEN} />
+              <line class:list={['drop', { rally: d.rally }]} x1={xs[i]} x2={xs[i]} y1={TOP} y2={TOP + len} pathLength="1" stroke="url(#rain-g)" style={`--d:${yi * 140 + i * 60}ms`} />
+              <circle class="bead" cx={xs[i]} cy={TOP + len} r={d.rally ? 2.4 : 3.6} style={`--d:${yi * 140 + i * 60}ms`} />
+            </a>
+          );
+        })}
+        <text class="yr" x={mid} y={TOP + MAXLEN + 34} text-anchor="middle">{e.year}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption id="rain-cap" class="cap small">Every Covenant of His Mercy since {years[0]!.year}. Each line is a day on the mountain, as long as the hours it was streamed; the short dashed lines are the rallies. Select a line to watch that day.</figcaption>
+</figure>
+
+<style>
+  .rain { margin: 0; display: grid; gap: var(--space-3); }
+  .rain svg { width: 100%; height: auto; overflow: visible; }
+  .heaven { stroke: var(--night-line); stroke-width: 1; }
+  .hit { stroke: transparent; stroke-width: 18; }
+  .drop { stroke-width: 4; stroke-linecap: round; }
+  .drop.rally { stroke-width: 2.5; stroke-dasharray: 0.06 0.05; }
+  .bead { fill: var(--sky-gold-200); }
+  a:hover .drop, a:focus-visible .drop { stroke-width: 6; }
+  a:hover .bead, a:focus-visible .bead { fill: #fff; }
+  a:focus-visible { outline: none; }
+  a:focus-visible .hit { stroke: rgb(255 255 255 / 0.12); }
+  .yr { fill: var(--night-text-muted); font: 600 15px var(--font-body); font-variant-numeric: tabular-nums; }
+  .cap { color: var(--night-text-muted); max-width: 70ch; }
+  @media (prefers-reduced-motion: no-preference) {
+    .drop:not(.rally) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fall 1600ms var(--ease-light) forwards; animation-delay: var(--d); }
+    .bead { opacity: 0; animation: land 500ms var(--ease-light) forwards; animation-delay: calc(var(--d) + 1300ms); }
+  }
+  @keyframes fall { to { stroke-dashoffset: 0; } }
+  @keyframes land { to { opacity: 1; } }
+  @media (max-width: 640px) { .yr { font-size: 26px; } .drop { stroke-width: 6; } }
+</style>

@@ -1,0 +1,89 @@
+---
+import Page from '@/layouts/Page.astro';
+import MercyRain from '@/components/seasons/MercyRain.astro';
+import SeasonArchive from '@/components/seasons/SeasonArchive.astro';
+import { Picture } from 'astro:assets';
+import { editions } from '@/content/seasons';
+import { seasons } from '@/content/schedule';
+import { photos } from '@/content/photos';
+import { passage, verseHtml } from '@/lib/passage';
+import { site } from '@/config/site';
+
+const eds = editions('covenant');
+const latest = eds[0]!;
+const next = seasons.find((s) => s.kind === 'covenant' && s.start > new Date().toISOString().slice(0, 10));
+const verse = passage('Psalm 102:13')[0];
+const total = { days: eds.reduce((n, e) => n + e.days.filter((d) => !d.rally).length, 0), hours: eds.reduce((n, e) => n + e.hours, 0) };
+const dm = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+---
+<Page title="Covenant of His Mercy" description={`Covenant of His Mercy at ${site.place}, Abule Egba: every May since ${eds[eds.length - 1]!.year}, with every day to watch again.`}>
+  <section class="hero night">
+    <div class="wrap">
+      <div class="h-copy">
+        <h1>Covenant of His Mercy</h1>
+        <p class="lead">Every May the family goes up the mountain for a week of mercy. It begins with a rally through the streets of Abule Egba and ends with a grand finale on the mountain.</p>
+        {verse && (
+          <blockquote class="verse">
+            <p set:html={verseHtml(verse.text)} />
+            <footer class="small">Psalm 102:13, King James Version</footer>
+          </blockquote>
+        )}
+      </div>
+      <MercyRain editions={eds} />
+      <p class="h-sum">Since {eds[eds.length - 1]!.year}: {total.days} days of the Covenant streamed, about {total.hours} hours of prayer.</p>
+    </div>
+  </section>
+
+  <section class="band day" aria-labelledby="latest-h">
+    <div class="wrap latest">
+      <div class="l-copy">
+        <h2 id="latest-h">{latest.year}: {latest.theme}</h2>
+        <p>Six days on the mountain in May {latest.year}, opened by the publicity rally through Abule Egba and closed with a day in white.</p>
+        <p class="next">
+          {next
+            ? <>The next Covenant of His Mercy begins on <strong>{dm(next.start)}</strong>.</>
+            : <>The Covenant of His Mercy returns in May {latest.year + 1}. The dates will be announced here and on the <a href="/programmes">programmes page</a>.</>}
+        </p>
+        <p><a class="link" href="/watch/covenant-of-his-mercy">Watch every day of every year</a></p>
+      </div>
+      <div class="pics">
+        {[photos.covenantArms, photos.covenantWhite].map((p) => (
+          <figure>
+            <Picture src={p.src} alt={p.alt} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 30vw" formats={['avif', 'webp']} loading="lazy" />
+            <figcaption class="caption muted">{p.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band day sunk" aria-labelledby="years-h">
+    <div class="wrap">
+      <h2 id="years-h">Every year of the Covenant</h2>
+      <SeasonArchive editions={eds} kind="covenant" />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .hero { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
+  .hero .wrap { display: grid; gap: var(--space-7); }
+  .h-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: var(--space-4) clamp(var(--space-6), 5vw, var(--space-9)); align-items: end; }
+  .h-copy h1 { grid-column: 1 / -1; max-width: 14ch; }
+  .lead { color: var(--night-text); max-width: 42ch; }
+  .verse { margin: 0; padding-left: var(--space-5); border-left: 2px solid var(--seal-red-on-night); display: grid; gap: var(--space-2); max-width: 40ch; }
+  .verse p { font: 400 var(--step-lead) / 1.45 var(--font-display); }
+  .verse footer { color: var(--night-text-muted); }
+  .h-sum { color: var(--night-text); font-weight: 600; }
+  .latest { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
+  .l-copy { display: grid; gap: var(--space-4); }
+  .l-copy p { max-width: 46ch; }
+  .next { padding: var(--space-4) var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); }
+  .link { font-weight: 600; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
+  .pics { display: grid; grid-template-columns: 3fr 2fr; gap: var(--space-4); }
+  .pics figure { margin: 0; display: grid; grid-template-rows: 1fr auto; gap: var(--space-2); }
+  .pics :global(picture), .pics :global(img) { height: 100%; }
+  .pics :global(img) { width: 100%; object-fit: cover; border-radius: var(--radius-sm); min-height: 16rem; }
+  .sunk { background: var(--day-surface-sunk); }
+  @media (max-width: 900px) { .h-copy, .latest { grid-template-columns: 1fr; } .pics { grid-template-columns: 1fr; } .pics :global(img) { aspect-ratio: 4 / 3; min-height: 0; } }
+</style>
