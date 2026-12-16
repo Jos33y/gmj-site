@@ -12,6 +12,10 @@ const [px, py] = project(site.location.lat, site.location.lon);
 const m = contourMountain({ levels: 16, width: STREETS_W, height: STREETS_H, peak: [px / STREETS_W, py / STREETS_H] });
 const [sx, sy] = m.summit;
 const W = m.width, H = m.height;
+// The scenes were composed with the summit here. The map slides so the real gate lands on this spot,
+// wherever the pin is, and the pillars, rings and door keep their place on screen.
+const COMPOSED: [number, number] = project(6.65468, 3.30438);
+const vx = Math.round(sx - COMPOSED[0]), vy = Math.round(sy - COMPOSED[1]);
 
 // Thursday ring: six hours, 6am at the top, clockwise
 const ringR = 168;
@@ -45,13 +49,13 @@ const shiloh = Array.from({ length: 21 }, (_, i) => {
 });
 ---
 <div class="stage" data-stage data-scene="none">
-  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <svg viewBox={`${vx} ${vy} ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <defs>
-      <radialGradient id="hs-fade" cx={(sx / W).toFixed(3)} cy={(sy / H).toFixed(3)} r="0.72">
+      <radialGradient id="hs-fade" cx={((sx - vx) / W).toFixed(3)} cy={((sy - vy) / H).toFixed(3)} r="0.72">
         <stop offset="0.34" stop-color="#000" />
         <stop offset="0.72" stop-color="#fff" />
       </radialGradient>
-      <mask id="hs-mask"><rect width="100%" height="100%" fill="url(#hs-fade)" /></mask>
+      <mask id="hs-mask"><rect x={vx} y={vy} width={W} height={H} fill="url(#hs-fade)" /></mask>
       <clipPath id="hs-door-clip"><path d={`M${sx - 42} ${sy - 2}V${sy - 150}A42 42 0 0 1 ${sx + 42} ${sy - 150}V${sy - 2}Z`} /></clipPath>
       <linearGradient id="hs-door" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color={sky.gold200} />

@@ -7,9 +7,9 @@ import { site } from '@/config/site';
 import { rules } from '@/content/schedule';
 
 const a = site.address;
-const mapUrl = site.location.confirmed
+const mapUrl = site.mapsLink ?? (site.location.confirmed
   ? `https://www.google.com/maps/search/?api=1&query=${site.location.lat},${site.location.lon}`
-  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.street}, ${a.area}, ${a.city}, Nigeria`)}`;
+  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.street}, ${a.area}, ${a.city}, Nigeria`)}`);
 const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
 const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return `${h % 12 || 12}:${String(m).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
 

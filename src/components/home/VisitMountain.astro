@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
 const a = site.address;
-const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.street}, ${a.area}, ${a.city}, Nigeria`)}`;
+const mapUrl = site.mapsLink ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.street}, ${a.area}, ${a.city}, Nigeria`)}`;
 const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
 const p = photos.hallRear;
 ---

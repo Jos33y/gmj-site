@@ -30,7 +30,10 @@ export const site = {
   timezone: 'Africa/Lagos',
   // Where the summit of the hero mountain sits. Provisional: just off Adepegba Street.
   // CONFIRM: replace with the pin for the ministry's gate.
-  location: { lat: 6.65468, lon: 3.30438, confirmed: false },
+  // The gate, as pinned on Google Maps by Joseey (16 Dec 2026). Both "Open in Google Maps" buttons use it.
+  mapsLink: 'https://maps.app.goo.gl/UaaqyPzp5XtqwroUA',
+  // The gate pin's coordinates: where the summit sits on the drawn maps.
+  location: { lat: 6.655413, lon: 3.305240, confirmed: true },
   channels: {
     youtube: 'https://www.youtube.com/@goodmorningjesusministry',
     facebook: 'https://www.facebook.com/goodmorningjesusministry',
