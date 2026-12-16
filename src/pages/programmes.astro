@@ -5,7 +5,7 @@ import { upcoming, lagosDate, addDays } from '@/lib/schedule/engine';
 import { fmtTime } from '@/lib/schedule/format';
 
 const now = new Date();
-const items = upcoming(now, 35);
+const items = upcoming(now, 42); // a week spare, so a build a few days old still fills five weeks
 
 // Group by week (Monday start), labelled by what a reader would say
 const monday = (d: string) => { const wd = new Date(`${d}T00:00:00Z`).getUTCDay(); return addDays(d, -((wd + 6) % 7)); };
@@ -40,14 +40,14 @@ const iso = (d: Date) => d.toISOString();
       </div>
 
       {[...weeks].map(([mon, list]) => (
-        <section class="week" aria-label={weekLabel(mon)}>
-          <h3 class="week-name">{weekLabel(mon)}</h3>
+        <section class="week" aria-label={weekLabel(mon)} data-monday={mon}>
+          <h3 class="week-name" data-week-name>{weekLabel(mon)}</h3>
           <ol class="timetable">
             {list.map((o) => {
               const timed = o.sessions.filter((s) => !s.allDay);
               const first = timed[0];
               return (
-                <li class="entry" data-kind={o.kind} data-ends={iso(o.end)}>
+                <li class="entry" data-kind={o.kind} data-ends={iso(o.end)} data-starts={iso(o.start)}>
                   <p class="date" aria-hidden="true">
                     <span class="num">{dayNum(o.start)}</span>
                     <span class="dm">{dayName(o.start)} {monthName(o.start)}</span>
@@ -60,13 +60,13 @@ const iso = (d: Date) => d.toISOString();
                     </> : <p class="t-end small muted">All day</p>}
                   </div>
                   <div class="what">
-                    <p class="title">{o.title}</p>
+                    <p class="title"><span class="on-now" data-on-now hidden>On now</span>{o.title}</p>
                     {o.theme && <p class="theme">{o.theme}</p>}
                     {o.scripture.length > 0 && <p class="scripture small">{o.scripture.join(', ')}</p>}
                     {o.kind === 'three-day' && (
                       <ol class="pillars">
                         {o.sessions.map((s) => (
-                          <li>
+                          <li data-session-end={iso(s.end)}>
                             <p class="p-day">{s.label}</p>
                             <p class="small">{dayName(s.start)} {dayNum(s.start)}, {fmtTime(s.start)}</p>
                             {s.theme && <p class="small muted">{s.theme}</p>}
@@ -90,12 +90,48 @@ const iso = (d: Date) => d.toISOString();
 
 <script>
   import { initLocalTimes } from '@/scripts/localtime';
+  import { lagos, lagosDate, addDays } from '@/lib/schedule/engine';
+
+  // The list is built ahead of time; this brings it to the visitor's moment. Test with ?at=2026-12-17T10:00
+  const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
+  const offset = at ? lagos(at[1]!, at[2]!).getTime() - Date.now() : 0;
+  function update() {
+    const now = new Date(Date.now() + offset);
+    const t = now.getTime();
+    document.querySelectorAll<HTMLElement>('.entry').forEach((li) => {
+      li.hidden = Date.parse(li.dataset.ends!) < t;
+      const live = Date.parse(li.dataset.starts!) <= t && !li.hidden;
+      li.classList.toggle('is-live', live);
+      li.querySelector<HTMLElement>('[data-on-now]')!.hidden = !live;
+    });
+    document.querySelectorAll<HTMLElement>('[data-session-end]').forEach((el) => el.classList.toggle('done', Date.parse(el.dataset.sessionEnd!) < t));
+    const today = lagosDate(now);
+    const wd = new Date(`${today}T00:00:00Z`).getUTCDay();
+    const thisMon = addDays(today, -((wd + 6) % 7));
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-monday]').forEach((sec) => {
+      const mon = sec.dataset.monday!;
+      const any = [...sec.querySelectorAll<HTMLElement>('.entry')].some((li) => !li.hidden);
+      sec.hidden = !any || mon < thisMon || shown >= 5;
+      if (sec.hidden) return;
+      shown++;
+      const label = mon === thisMon ? 'This week' : mon === addDays(thisMon, 7) ? 'Next week'
+        : `Week of ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${mon}T00:00:00Z`))}`;
+      sec.querySelector('[data-week-name]')!.textContent = label;
+      sec.setAttribute('aria-label', label);
+    });
+  }
+  update();
   initLocalTimes();
+  setInterval(update, 60000);
 </script>
 
 <style>
   .intro { padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter) clamp(var(--space-8), 7vw, var(--space-10)); }
   .intro-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
+  .on-now { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--space-3); padding: 2px 10px; border-radius: var(--radius-pill); background: var(--seal-red); color: #fff; font-size: var(--step-small); font-weight: 600; vertical-align: middle; }
+  :global(.pillars li.done) { opacity: 0.5; }
+  :global(.pillars li.done .p-day)::after { content: ', done'; font-weight: 400; }
   .intro-copy { display: grid; gap: var(--space-5); position: sticky; top: 104px; }
   .intro h1 { font-size: var(--step-h1); max-width: 11ch; }
   .intro .lead { color: var(--night-text); max-width: 34ch; }

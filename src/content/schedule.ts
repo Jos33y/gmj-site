@@ -40,8 +40,8 @@ export const rules = {
     title: '3-Day Monthly Programme',
     nthWeekday: { n: 3, weekday: 3 }, // third Wednesday, runs Wednesday to Friday
     days: [
-      { offsetDays: 0, sessions: [{ label: 'Wednesday', start: '07:00', end: '12:00' }] },
-      { offsetDays: 1, sessions: [{ label: 'Thursday', start: '06:00', end: '12:30' }] },
+      { offsetDays: 0, sessions: [{ label: 'Wednesday', start: '07:00', end: '14:00' }] },
+      { offsetDays: 1, sessions: [{ label: 'Thursday', start: '06:00', end: '14:00' }] },
       { offsetDays: 2, sessions: [{ label: 'Friday vigil', start: '21:00', end: '05:00' }] },
     ] as DaySessions[],
     leadInDays: 2, // shown as Next Up from the Monday of that week

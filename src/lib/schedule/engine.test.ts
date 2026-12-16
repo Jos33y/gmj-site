@@ -102,3 +102,12 @@ test('Next Up: just ended shows replay when nothing is in its lead-in', () => {
   assert.equal(n.state, 'just-ended');
   assert.equal(n.occurrence.kind, 'thursday');
 });
+
+test('the 3-Day Programme runs to 2pm on Wednesday and Thursday', () => {
+  const live = nextUp(at('2026-12-16', '13:30'))!;
+  assert.equal(live.state, 'live');
+  assert.equal(live.occurrence.kind, 'three-day');
+  const thu = nextUp(at('2026-12-17', '13:59'))!;
+  assert.equal(thu.state, 'live');
+  assert.notEqual(nextUp(at('2026-12-17', '14:01'))?.state, 'live');
+});

@@ -1,18 +1,9 @@
 ---
-// The regular rhythm in four lines, with the next date of each and the visitor's own time.
-import { upcoming } from '@/lib/schedule/engine';
-import { fmtDay } from '@/lib/schedule/format';
-import { rules } from '@/content/schedule';
+// The regular rhythm in four lines, with what is on now or next for each, and the visitor's own time.
+// Worked out again in the browser, so it stays right between builds.
+import { weekRows } from '@/lib/schedule/week';
 
-const next = upcoming(new Date(), 70);
-const now = new Date();
-const first = (k: string) => next.find((o) => o.kind === k && o.start > now);
-const rows = [
-  { when: 'Every Monday', time: rules.propheticHour.start, title: rules.propheticHour.title, where: 'Online', o: first('prophetic-hour') },
-  { when: 'Every Thursday', time: rules.thursday.start, title: rules.thursday.title, where: 'On the mountain, streamed from 8:00am', o: first('thursday') },
-  { when: 'Third week of the month', time: '07:00', title: rules.threeDay.title, where: 'Wednesday to Friday, with a Friday vigil', o: first('three-day') },
-  { when: 'Last night of the month', time: rules.crossOver.start, title: rules.crossOver.title, where: 'On the mountain and online', o: first('cross-over') },
-];
+const rows = weekRows(new Date());
 const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return `${h % 12 || 12}:${String(m).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
 ---
 <section class="week night" aria-labelledby="week-h">
@@ -30,12 +21,11 @@ const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [num
             <p class="title">{r.title}</p>
             <p class="where small">{r.where}</p>
           </div>
-          {r.o && (
-            <p class="next small">
-              Next: {fmtDay(r.o.start)}
-              <span class="local caption" data-local-start={r.o.start.toISOString()} hidden></span>
-            </p>
-          )}
+          <div class:list={['next small', { 'is-live': r.live }]} data-row={r.kind}>
+            <p data-status>{r.live && <span class="dot" aria-hidden="true"></span>}<span data-status-text>{r.status}</span></p>
+            <span class="local caption" data-local-start={r.localStart ?? undefined} hidden></span>
+            <p class="note caption" data-note hidden={!r.note}>{r.note}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -44,7 +34,30 @@ const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [num
 
 <script>
   import { initLocalTimes } from '@/scripts/localtime';
-  initLocalTimes();
+  import { weekRows } from '@/lib/schedule/week';
+  import { lagos } from '@/lib/schedule/engine';
+
+  // Test any moment with ?at=2026-12-17T10:00 (Lagos time)
+  const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
+  const offset = at ? lagos(at[1]!, at[2]!).getTime() - Date.now() : 0;
+  function update() {
+    for (const r of weekRows(new Date(Date.now() + offset))) {
+      const box = document.querySelector<HTMLElement>(`[data-row="${r.kind}"]`);
+      if (!box) continue;
+      box.classList.toggle('is-live', r.live);
+      const p = box.querySelector('[data-status]')!;
+      p.querySelector('.dot')?.remove();
+      if (r.live) { const d = document.createElement('span'); d.className = 'dot'; d.setAttribute('aria-hidden', 'true'); p.prepend(d); }
+      box.querySelector('[data-status-text]')!.textContent = r.status;
+      const local = box.querySelector<HTMLElement>('.local')!;
+      if (r.localStart) local.dataset.localStart = r.localStart; else { delete local.dataset.localStart; local.hidden = true; }
+      const note = box.querySelector<HTMLElement>('[data-note]')!;
+      note.textContent = r.note ?? ''; note.hidden = !r.note;
+    }
+    initLocalTimes();
+  }
+  update();
+  setInterval(update, 60000);
 </script>
 
 <style>
@@ -60,8 +73,14 @@ const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [num
   .where { color: var(--night-text-muted); }
   .next { color: var(--night-text); display: grid; gap: 2px; text-align: end; }
   .local { color: var(--sky-gold-300); }
+  .next p { display: flex; align-items: center; justify-content: end; gap: var(--space-2); }
+  .is-live [data-status] { font-weight: 600; color: var(--night-heading); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--seal-red-on-night); flex: none; }
+  .note { color: var(--night-text-muted); max-width: 26ch; justify-self: end; }
   @media (max-width: 720px) {
     .rows li { grid-template-columns: 1fr; gap: var(--space-2); }
     .next { text-align: start; }
+    .next p { justify-content: start; }
+    .note { justify-self: start; }
   }
 </style>

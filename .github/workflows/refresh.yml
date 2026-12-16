@@ -1,0 +1,24 @@
+# Rebuilds the site every hour so the Watch archive picks up new streams.
+# Each Coolify build runs the YouTube sync first (when YOUTUBE_API_KEY is set as a build variable),
+# then builds. If YouTube is unreachable, the committed list is used and the build carries on.
+#
+# Needs two repository secrets (GitHub > Settings > Secrets and variables > Actions):
+#   COOLIFY_DEPLOY_URL  the app's deploy webhook, from Coolify > the app > Webhooks
+#   COOLIFY_TOKEN       an API token from Coolify > Keys & Tokens > API tokens (deploy permission)
+name: Refresh the site
+on:
+  schedule:
+    - cron: '7 * * * *' # every hour, at 7 minutes past
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Coolify to rebuild
+        env:
+          URL: ${{ secrets.COOLIFY_DEPLOY_URL }}
+          TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$TOKEN" ]; then echo "Secrets not set yet, skipping."; exit 0; fi
+          curl --fail --silent --show-error -X GET "$URL" -H "Authorization: Bearer $TOKEN"
