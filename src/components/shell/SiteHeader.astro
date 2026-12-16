@@ -8,13 +8,18 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class:list={['site-header', tone, { overlay }]} data-header>
   <div class="bar">
-    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+    <a class="brand" href="/">
       <Mark size={40} label="" />
       <span class="brand-text">
         <span class="brand-name">{site.place}</span>
         <span class="brand-sub">Good Morning Jesus</span>
       </span>
+      <span class="visually-hidden">, home</span>
     </a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
+      <span class="visually-hidden">Menu</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="m-top" d="M4 8h16" /><path class="m-bot" d="M4 16h16" /></svg>
+    </button>
     <nav class="nav" id="site-nav" aria-label="Main">
       <ul>
         {site.nav.map((n) => (
@@ -23,25 +28,26 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       </ul>
       <a class="btn give" href={site.navAction.href}>{site.navAction.label}</a>
     </nav>
-    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
-      <span class="visually-hidden">Menu</span>
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-    </button>
   </div>
 </header>
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-header]');
   const btn = header?.querySelector<HTMLButtonElement>('[data-menu]');
-  btn?.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') !== 'true';
-    btn.setAttribute('aria-expanded', String(open));
+  // While the mobile menu is open, the page behind it is inert, so Tab stays in the menu.
+  const behind = () => [...document.body.children].filter((el) => el !== header && !el.classList.contains('skip')) as HTMLElement[];
+  const setOpen = (open: boolean) => {
+    btn?.setAttribute('aria-expanded', String(open));
     header?.classList.toggle('open', open);
     document.documentElement.classList.toggle('menu-open', open);
-  });
+    behind().forEach((el) => { el.inert = open; });
+  };
+  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { btn.click(); btn.focus(); }
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
   });
+  // Turning a phone or widening the window past the breakpoint closes the menu.
+  matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 </script>
 
 <style>
@@ -66,7 +72,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .nav ul a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
   .night .nav ul a[aria-current='page'] { text-decoration-color: var(--sky-gold-300); }
   .give { min-height: 44px; }
-  .menu { display: none; width: 48px; height: 48px; place-items: center; border: 0; background: transparent; color: inherit; border-radius: var(--radius-pill); cursor: pointer; }
+  .menu { display: none; order: 3; width: 48px; height: 48px; place-items: center; border: 0; background: transparent; color: inherit; border-radius: var(--radius-pill); cursor: pointer; }
+  .menu path { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; transform-origin: 12px 12px; transition: transform 200ms var(--ease-light, ease); }
+  .menu[aria-expanded='true'] .m-top { transform: translateY(4px) rotate(45deg); }
+  .menu[aria-expanded='true'] .m-bot { transform: translateY(-4px) rotate(-45deg); }
+  @media (prefers-reduced-motion: reduce) { .menu path { transition: none; } }
 
   @media (max-width: 860px) {
     .menu { display: grid; }

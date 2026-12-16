@@ -26,6 +26,7 @@ test('a theme cut short in the title is taken whole from the description', () =>
 test('their typing slips are corrected', () => {
   assert.equal(clean('3 DAYS QUATERLY PROGRAMME'), '3 DAYS QUARTERLY PROGRAMME');
   assert.equal(clean('PROPHERTIC HOUR'), 'PROPHETIC HOUR');
+  assert.equal(clean('Goodmorning Jesus Street evangelism'), 'GOOD MORNING JESUS STREET EVANGELISM');
   assert.equal(clean('Loose Him and Let Him Go(series 4)'), 'LOOSE HIM AND LET HIM GO (SERIES 4)');
 });
 

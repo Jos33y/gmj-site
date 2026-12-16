@@ -37,7 +37,7 @@ const when = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', 
           const len = Math.max(18, (d.service.seconds / 3600 / maxH) * MAXLEN);
           return (
             <a href={`/watch/${d.service.slug}`} aria-label={`${e.year}, ${d.label}, ${when(d.service.date)}, ${hm(d.service.seconds)}`}>
-              <line class="hit" x1={xs[i]} x2={xs[i]} y1={TOP} y2={TOP + MAXLEN} />
+              <line class="hit" x1={xs[i]} x2={xs[i]} y1={TOP} y2={TOP + MAXLEN} stroke-width={step} />
               <line class:list={['drop', { rally: d.rally }]} x1={xs[i]} x2={xs[i]} y1={TOP} y2={TOP + len} pathLength="1" stroke="url(#rain-g)" style={`--d:${yi * 140 + i * 60}ms`} />
               <circle class="bead" cx={xs[i]} cy={TOP + len} r={d.rally ? 2.4 : 3.6} style={`--d:${yi * 140 + i * 60}ms`} />
             </a>
@@ -54,14 +54,17 @@ const when = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', 
   .rain { margin: 0; display: grid; gap: var(--space-3); }
   .rain svg { width: 100%; height: auto; overflow: visible; }
   .heaven { stroke: var(--night-line); stroke-width: 1; }
-  .hit { stroke: transparent; stroke-width: 18; }
+  /* The whole column is the target, so a line is easy to tap on a phone. */
+  .hit { stroke: transparent; }
   .drop { stroke-width: 4; stroke-linecap: round; }
   .drop.rally { stroke-width: 2.5; stroke-dasharray: 0.06 0.05; }
   .bead { fill: var(--sky-gold-200); }
   a:hover .drop, a:focus-visible .drop { stroke-width: 6; }
   a:hover .bead, a:focus-visible .bead { fill: #fff; }
   a:focus-visible { outline: none; }
-  a:focus-visible .hit { stroke: rgb(255 255 255 / 0.12); }
+  a:focus-visible .hit { stroke: rgb(255 255 255 / 0.14); }
+  a:focus-visible .drop { stroke-width: 7; }
+  a:focus-visible .bead { fill: #fff; r: 6px; }
   .yr { fill: var(--night-text-muted); font: 600 15px var(--font-body); font-variant-numeric: tabular-nums; }
   .cap { color: var(--night-text-muted); max-width: 70ch; }
   @media (prefers-reduced-motion: no-preference) {

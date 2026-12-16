@@ -37,6 +37,8 @@ const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th',
   .hit { fill: none; stroke: transparent; stroke-width: 11; }
   a:hover .ring.on, a:focus-visible .ring.on { stroke: #fff; stroke-width: 3.4; }
   a:focus-visible { outline: none; }
+  /* Keyboard focus: a soft halo around the ring as well as the white line. */
+  a:focus-visible .hit { stroke: rgb(255 255 255 / 0.18); }
   .next { fill: none; stroke: var(--night-text-muted); stroke-width: 1; stroke-dasharray: 3 6; }
   .core { fill: var(--seal-red-on-night); }
   .lbl { fill: var(--night-text-muted); font: 600 13px var(--font-body); }

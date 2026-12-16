@@ -49,6 +49,7 @@ const TYPOS: [RegExp, string][] = [
   [/\bTHME\b/g, 'THEME'], [/\bANNIVESARY\b/g, 'ANNIVERSARY'], [/\bRFEJECTION\b/g, 'REJECTION'], [/\bYOUT\b/g, 'YOUR'],
   [/\bRECIEVE\b/g, 'RECEIVE'], [/\bPHAROAH\b/g, 'PHARAOH'], [/#(?=\w)/g, ''], [/(\w)\(/g, '$1 ('],
   [/\bT?ANOITING\b/g, 'ANOINTING'], [/\bEXCPECTATION\b/g, 'EXPECTATION'], [/\bMAYL\b/g, 'MAY'], [/\bSEPTERMBER\b/g, 'SEPTEMBER'], [/\bPROGRAM\b/g, 'PROGRAMME'],
+  [/\bGOODMORNING\b/g, 'GOOD MORNING'],
 ];
 export function clean(s: string): string {
   let t = s.toUpperCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ');

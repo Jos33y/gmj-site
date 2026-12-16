@@ -34,6 +34,9 @@ const progSlug = s ? programmes[s.kind].slug : '';
 const progCount = s ? ofKind(s.kind).length : 0;
 const prog = s && s.day && s.kind === 'three-day' ? `${s.programme}, day ${s.day}` : s?.programme;
 const label = (x: Service) => (x.title === x.programme ? x.programme : x.title);
+// Two services can share a theme and a date (a Shiloh day and a 3-Day Programme day, say): name the programme too.
+const sameDay = s ? services.some((o) => o !== s && o.date === s.date && label(o) === label(s)) : false;
+const pageTitle = s ? `${label(s)}, ${sameDay && label(s) !== programmes[s.kind].label ? `${programmes[s.kind].label}, ` : ''}${fmt(s.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
 const shortDay = (x: Service) => fmt(x.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const iso = (secs: number) => `PT${Math.floor(secs / 3600)}H${Math.floor((secs % 3600) / 60)}M${secs % 60}S`;
 
@@ -61,7 +64,7 @@ const jsonLd = s ? JSON.stringify({
 )}
 
 {s && (
-  <Page title={`${label(s)}, ${fmt(s.date, { day: 'numeric', month: 'long', year: 'numeric' })}`} description={description}>
+  <Page title={pageTitle} description={description}>
     <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
     <section class="service night">
       <div class="wrap">

@@ -168,7 +168,6 @@ const iso = (d: Date) => d.toISOString();
   .intro { padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter) clamp(var(--space-8), 7vw, var(--space-10)); }
   .intro-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
   .on-now { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--space-3); padding: 2px 10px; border-radius: var(--radius-pill); background: var(--seal-red); color: #fff; font-size: var(--step-small); font-weight: 600; vertical-align: middle; }
-  :global(.pillars li.done) { opacity: 0.5; }
   :global(.pillars li.done .p-day)::after { content: ', done'; font-weight: 400; }
   .intro-copy { display: grid; gap: var(--space-5); position: sticky; top: 104px; }
   .intro h1 { font-size: var(--step-h1); max-width: 11ch; }
@@ -196,6 +195,9 @@ const iso = (d: Date) => d.toISOString();
   .pillars { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-3); }
   .pillars li { padding-top: var(--space-3); border-top: 3px solid var(--sky-gold-400); display: grid; gap: 2px; align-content: start; }
   .pillars li:last-child { border-top-color: var(--sky-indigo-600); }
+  /* Days already past: muted text that still passes contrast, and a faded bar. */
+  .pillars :global(li.done) { color: var(--day-text-muted); border-top-color: color-mix(in srgb, var(--sky-gold-400) 40%, transparent); }
+  .pillars :global(li.done *) { color: inherit; }
   .p-day { font-weight: 600; }
 
   @media (max-width: 960px) {
