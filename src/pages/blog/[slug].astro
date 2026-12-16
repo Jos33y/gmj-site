@@ -1,0 +1,78 @@
+---
+import Page from '@/layouts/Page.astro';
+import { render } from 'astro:content';
+import { posts, kindLabel, postDate, readingMinutes, type Post } from '@/lib/blog';
+import { site } from '@/config/site';
+
+export async function getStaticPaths() {
+  const list = await posts();
+  return list.map((p, i) => ({ params: { slug: p.id }, props: { post: p, next: list[i + 1] ?? list[0] } }));
+}
+interface Props { post: Post; next?: Post }
+const { post, next } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const url = new URL(`/blog/${post.id}`, Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title, description: d.dek,
+  datePublished: d.date.toISOString().slice(0, 10), url, inLanguage: 'en-GB',
+  author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name },
+});
+---
+<Page title={d.title} description={d.dek} header="day" noindex={d.draft}>
+  <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
+  <article class="day">
+    <header class="head wrap">
+      <p class="crumb small"><a href="/blog">From the mountain</a><span aria-hidden="true">/</span>{kindLabel[d.kind]}</p>
+      <h1>{d.title}</h1>
+      <p class="dek">{d.dek}</p>
+      <p class="meta small"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} minute read</span>{d.draft && <span class="draft">Draft</span>}</p>
+    </header>
+    <div class="wrap body">
+      <div class="prose"><Content /></div>
+      <aside class="side">
+        <div class="src">
+          <p class="s-head">Where this comes from</p>
+          <p class="small muted">{d.source}</p>
+        </div>
+        {d.related.length > 0 && (
+          <nav aria-label="Related">
+            <p class="s-head">Related</p>
+            <ul class="rel">{d.related.map((r) => <li><a href={r.href}>{r.label}</a></li>)}</ul>
+          </nav>
+        )}
+      </aside>
+    </div>
+  </article>
+  {next && next.id !== post.id && (
+    <section class="band day sunk">
+      <div class="wrap nextp">
+        <p class="small muted">Next post</p>
+        <a class="n-link" href={`/blog/${next.id}`}>{next.data.title}</a>
+      </div>
+    </section>
+  )}
+</Page>
+
+<style>
+  .head { padding-top: clamp(var(--space-8), 7vw, var(--space-10)); padding-bottom: var(--space-7); display: grid; gap: var(--space-4); justify-items: start; }
+  .crumb { display: flex; gap: var(--space-2); color: var(--day-text-muted); }
+  .crumb a { color: var(--day-text); font-weight: 600; }
+  .head h1 { font-size: var(--step-h1); line-height: var(--lh-h1); max-width: 20ch; }
+  .dek { font: 400 var(--step-lead) / 1.45 var(--font-display); max-width: 52ch; color: var(--day-text-muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--day-text-muted); }
+  .draft { color: var(--seal-red-deep); font-weight: 600; }
+  .body { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 16rem); justify-content: space-between; gap: var(--space-8); padding-bottom: clamp(var(--space-8), 7vw, var(--space-10)); }
+  .prose { font-size: 1.0625rem; line-height: 1.7; }
+  .prose :global(> * + *) { margin-top: var(--space-4); }
+  .prose :global(h2) { font: 500 var(--step-h3) / 1.25 var(--font-display); margin-top: var(--space-8); }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
+  .prose :global(a) { text-underline-offset: 0.18em; text-decoration-color: var(--seal-red); }
+  .prose :global(strong) { font-weight: 650; }
+  .side { display: grid; gap: var(--space-6); align-content: start; position: sticky; top: 104px; padding-top: var(--space-2); border-top: 3px solid var(--day-text); }
+  .s-head { font-weight: 600; margin-bottom: var(--space-2); }
+  .rel { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  .nextp { display: grid; gap: var(--space-2); }
+  .n-link { font: 500 var(--step-h3) / 1.2 var(--font-display); color: var(--day-text); }
+  @media (max-width: 900px) { .body { grid-template-columns: 1fr; } .side { position: static; } }
+</style>

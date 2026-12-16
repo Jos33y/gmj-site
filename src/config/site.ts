@@ -44,9 +44,11 @@ export const site = {
     { label: 'Pray', href: '/pray' },
     { label: 'Visit', href: '/visit' },
     { label: 'About', href: '/about' },
+    { label: 'Blog', href: '/blog' },
   ],
   navAction: { label: 'Give', href: '/give' },
-  // Read off the ministry's own on-screen graphics in the July 2026 streams. CONFIRM both before launch.
+  // General: the ministry's everyday account for tithe and offering (confirmed by Joseey, 16 Dec 2026).
+  // Building: printed in the 15th Anniversary brochure and shown on the July 2026 streams.
   giving: {
     general: { label: 'Tithe, offering and seed', bank: 'First City Monument Bank (FCMB)', number: '3746613010', name: 'Goodmorning Jesus Ministry' },
     building: { label: 'The new building', bank: 'Zenith Bank', number: '1229812047', name: 'Goodmorning Jesus Global Prayer Ministries' },

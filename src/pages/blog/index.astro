@@ -1,0 +1,49 @@
+---
+import Page from '@/layouts/Page.astro';
+import { posts, kindLabel, postDate } from '@/lib/blog';
+
+const list = await posts();
+---
+<Page title="Blog" description="Service notes, visitor guides and the story of Mountain in the City. Every post starts from something that happened on the mountain.">
+  <section class="intro night">
+    <div class="wrap">
+      <h1>From the mountain</h1>
+      <p class="lead">Service notes, guides for your visit, and the ministry's story. Every post starts from something that happened on the mountain.</p>
+    </div>
+  </section>
+
+  <section class="band day">
+    <div class="wrap">
+      <ol class="posts">
+        {list.map((p) => (
+          <li>
+            <a class="row" href={`/blog/${p.id}`}>
+              <p class="meta small"><time datetime={p.data.date.toISOString().slice(0, 10)}>{postDate(p.data.date)}</time><span class="kind">{kindLabel[p.data.kind]}</span></p>
+              <div class="text">
+                <h2 class="t">{p.data.title}</h2>
+                <p class="d muted">{p.data.dek}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
+      {list.length === 0 && <p class="muted">The first posts are on their way.</p>}
+    </div>
+  </section>
+</Page>
+
+<style>
+  .intro { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
+  .intro .lead { max-width: 48ch; margin-top: var(--space-4); color: var(--night-text); }
+  .posts { list-style: none; padding: 0; margin: 0; }
+  .posts li { border-top: 1px solid var(--day-line); }
+  .posts li:last-child { border-bottom: 1px solid var(--day-line); }
+  .row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6) 0; color: inherit; text-decoration: none; }
+  .meta { display: grid; gap: var(--space-1); color: var(--day-text-muted); padding-top: 0.4em; }
+  .kind { color: var(--day-text); font-weight: 600; }
+  .text { display: grid; gap: var(--space-2); max-width: 46rem; }
+  .t { font: 500 var(--step-h3) / 1.2 var(--font-display); }
+  .row:hover .t, .row:focus-visible .t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--seal-red); }
+  .d { max-width: 60ch; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: var(--space-3); } .meta { grid-auto-flow: column; justify-content: start; gap: var(--space-4); padding-top: 0; } }
+</style>
