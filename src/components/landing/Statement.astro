@@ -1,75 +1,86 @@
 ---
-// What this place is, said once and loudly, with the family in three frames: wide, close, detail.
+// What this place is, said once and loudly. Then the family, edge to edge in three frames: seated
+// and listening, standing and praying, waiting on the Word. People from every church, one room.
 import { Image } from 'astro:assets';
-import wide from '@/assets/photos/hall-hands-raised.jpg';
-import close from '@/assets/photos/covenant-arms-raised.jpg';
-import detail from '@/assets/photos/anniversary-banner.jpg';
+import a from '@/assets/home/statement/st-131.webp';
+import b from '@/assets/home/statement/st-143.webp';
+import c from '@/assets/home/statement/st-134.webp';
+
+const frames = [
+  { src: a, alt: 'A full hall seated on the mountain, men and women in bright prints listening' },
+  { src: b, alt: 'Standing in prayer, hands on their heads, eyes shut' },
+  { src: c, alt: 'Women in head ties and prints waiting on the Word' },
+];
 ---
 <section class="st" aria-labelledby="st-h">
   <div class="in">
     <h2 id="st-h" class="big"><span class="l1">Not a church</span> <span class="l2">but an interdenominational prayer mountain.</span></h2>
-    <div class="grid">
+    <div class="row">
+      <p class="since"><span>Since 11 November 2011</span><span>Abule Egba, Lagos</span></p>
       <div class="copy">
-        <p class="lead">Since 11 November 2011, Good Morning Jesus Global Prayer Ministries has kept a place of prayer in Abule Egba, Lagos. People from every church come up the mountain to pray: early in the morning, through the night, and online from wherever they are in the world.</p>
-        <dl class="facts">
-          <div><dt>Called</dt><dd>11 November 2011</dd></div>
-          <div><dt>Where</dt><dd>Abule Egba, Lagos</dd></div>
-          <div><dt>Praying with us from</dt><dd>Nigeria, Ghana, the UK, the USA and Canada</dd></div>
-        </dl>
+        <p class="lead">Good Morning Jesus Global Prayer Ministries keeps a place of prayer on the mountain. People from every church come up to pray: early in the morning, through the night, and online from Nigeria, Ghana, the UK, the USA and Canada.</p>
         <a class="more" href="/about">The ministry and the Prophet</a>
       </div>
-      <div class="frames" data-frames>
-        <figure class="f wide"><Image src={wide} alt="A full hall on the mountain, hands raised in worship down the aisle" widths={[480, 900, 1316]} sizes="(max-width: 860px) 100vw, 55vw" loading="lazy" /><figcaption>15th Anniversary, November 2026</figcaption></figure>
-        <figure class="f close"><Image src={close} alt="Women in bright prints with arms raised in prayer" widths={[400, 700]} sizes="(max-width: 860px) 60vw, 26vw" loading="lazy" /></figure>
-        <figure class="f detail"><Image src={detail} alt="Men in purple agbada praising beneath the 11.11.2011 anniversary banner" widths={[400, 700]} sizes="(max-width: 860px) 50vw, 22vw" loading="lazy" /></figure>
-        <p class="hand" aria-hidden="true">every church,<br />one mountain</p>
-      </div>
     </div>
+  </div>
+
+  <div class="strip" data-band>
+    {frames.map((f, i) => (
+      <figure class="f" style={`--i:${i}`}>
+        <Image src={f.src} alt={f.alt} widths={[440, 878]} sizes="(max-width: 699px) 100vw, 34vw" loading="lazy" />
+      </figure>
+    ))}
+    <p class="hand" aria-hidden="true">every church,<br />one mountain</p>
   </div>
 </section>
 
 <script>
   import { onView, calm } from '@/scripts/beat';
-  const f = document.querySelector('[data-frames]');
-  if (f && !calm()) { f.classList.add('wait'); onView(f, () => f.classList.add('in-view'), 0.2); }
+  const band = document.querySelector('[data-band]');
+  if (band && !calm()) { band.classList.add('wait'); onView(band, () => band.classList.add('go'), 0.2); }
 </script>
 
 <style>
-  .st { background: #fff; color: var(--blood); padding: clamp(72px, 9vw, 140px) var(--gutter); overflow: hidden; }
-  .in { max-width: var(--content); margin-inline: auto; }
+  .st { background: #fff; color: var(--blood); padding: clamp(72px, 9vw, 140px) 0 0; overflow: clip; }
+  .in { max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; }
   /* Sized so INTERDENOMINATIONAL always fits one line, from a 320px phone up. */
   .big { font: 400 clamp(1.9rem, 8.2vw, 8rem) / 0.9 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); overflow-wrap: normal; word-break: keep-all; hyphens: none; }
   .l1 { color: var(--seal-red); }
-  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); margin-top: clamp(40px, 6vw, 80px); align-items: start; }
-  .copy { display: grid; gap: 24px; justify-items: start; }
-  .lead { font-size: var(--step-lead); max-width: 42ch; }
-  .facts { display: grid; gap: 0; width: 100%; }
-  .facts div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 2px solid var(--blood); }
-  .facts dt { font-weight: 600; }
-  .facts dd { margin: 0; }
-  .more { font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--seal-red); min-height: 44px; display: inline-flex; align-items: center; }
-  .frames { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; }
-  .f { margin: 0; overflow: hidden; }
-  .f :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .wide { grid-column: 1 / 13; grid-row: 1; aspect-ratio: 3 / 2; }
-  .wide figcaption { position: absolute; left: 0; top: calc(100% + 8px); font-size: var(--step-caption); color: var(--day-text-muted); }
-  .close { grid-column: 7 / 13; grid-row: 2; aspect-ratio: 4 / 5; margin-top: -18%; box-shadow: 0 0 0 8px #fff; z-index: 1; }
-  .close :global(img) { object-position: 45% 25%; }
-  .detail { grid-column: 2 / 7; grid-row: 2; aspect-ratio: 1; margin-top: 18%; }
-  .detail :global(img) { object-position: 30% 30%; }
-  .hand { position: absolute; left: 4%; bottom: 52%; font: 700 clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem) / 0.95 var(--font-hand); color: #fff; transform: rotate(-5deg); text-shadow: 0 2px 12px rgb(0 0 0 / 0.5); }
+
+  /* Under the headline: where and since on the left, the paragraph set across from it. */
+  .row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); margin-top: clamp(36px, 5vw, 64px); align-items: start; }
+  .since { display: grid; gap: 4px; padding-top: 14px; border-top: 4px solid var(--blood); font-weight: 700; font-size: var(--step-lead); line-height: 1.25; }
+  .since span + span { color: var(--seal-red); }
+  .copy { display: grid; gap: 20px; justify-items: start; }
+  .lead { font-size: var(--step-lead); max-width: 46ch; }
+  .more { font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--seal-red); min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* The family, edge to edge. */
+  .strip { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: clamp(48px, 6vw, 88px); }
+  .f { margin: 0; overflow: hidden; height: clamp(260px, 30vw, 68svh); }
+  .f :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hand { position: absolute; left: 33.6%; top: 50%; translate: -50% -50%; z-index: 1; margin: 0; font: 700 clamp(1.8rem, 1rem + 2.6vw, 3.6rem) / 0.95 var(--font-hand); color: #fff; text-align: center; rotate: -6deg; text-shadow: 0 2px 18px rgb(0 0 0 / 0.55); white-space: nowrap; }
+
   @media (prefers-reduced-motion: no-preference) {
-    .wait .f { clip-path: inset(0 0 100% 0); }
-    .in-view .f { animation: wipe 900ms cubic-bezier(.7,0,.2,1) forwards; }
-    .in-view .close { animation-delay: var(--beat); }
-    .in-view .detail { animation-delay: calc(var(--beat) * 2); }
+    /* Each frame opens upward on the beat, its photograph settling as it does. */
+    .wait .f { clip-path: inset(100% 0 0 0); }
+    .wait .f :global(img) { scale: 1.12; }
+    .go .f { animation: open 900ms cubic-bezier(.7,0,.2,1) forwards; animation-delay: calc(var(--beat) * var(--i)); }
+    .go .f :global(img) { transition: scale 1600ms cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--beat) * var(--i)); scale: 1; }
     .wait .hand { opacity: 0; }
-    .in-view .hand { animation: hand 500ms ease-out forwards; animation-delay: calc(var(--beat) * 3); }
+    .go .hand { animation: hand 500ms ease-out forwards; animation-delay: calc(var(--beat) * 3); }
   }
-  @keyframes wipe { to { clip-path: inset(0 0 0 0); } }
-  @keyframes hand { from { opacity: 0; transform: rotate(-12deg) scale(0.8); } to { opacity: 1; transform: rotate(-5deg); } }
+  @keyframes open { to { clip-path: inset(0 0 0 0); } }
+  @keyframes hand { from { opacity: 0; scale: 0.8; rotate: -14deg; } to { opacity: 1; scale: 1; rotate: -6deg; } }
+
   @media (max-width: 860px) {
-    .grid { grid-template-columns: 1fr; }
-    .facts div { grid-template-columns: 1fr; gap: 2px; }
+    .row { grid-template-columns: 1fr; }
+  }
+  /* Phones: one wide frame, then two side by side. */
+  @media (max-width: 699px) {
+    .strip { grid-template-columns: 1fr 1fr; }
+    .f { height: 44vw; }
+    .f:first-child { grid-column: 1 / -1; height: 70vw; }
+    .hand { left: 6%; top: auto; bottom: calc(50% + 6%); translate: 0 0; text-align: left; }
   }
 </style>
