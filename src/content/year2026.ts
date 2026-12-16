@@ -70,7 +70,7 @@ export const chapters: Chapter[] = Array.from({ length: 12 }, (_, i) => {
     label: word ? `The word for ${name}` : 'The year began with Shiloh',
     scripture: ref,
     verse: text,
-    prophecy: word?.prophecy ? word.prophecy.charAt(0).toUpperCase() + word.prophecy.slice(1).replace(/\.?$/, '.') : null,
+    prophecy: word?.prophecy ? word.prophecy.charAt(0).toUpperCase() + word.prophecy.slice(1).replace(/([^.!?])$/, '$1.') : null,
     threeDay: themes.find((t) => t.kind === 'three-day' && t.date.startsWith(month))?.theme ?? null,
     crossOver: list.find((s) => s.kind === 'cross-over') ?? null,
     watched,
