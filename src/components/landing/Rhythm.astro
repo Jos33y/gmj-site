@@ -1,48 +1,117 @@
 ---
-// When to come: the regular week as four loud rows, each with what is on now or next, in Lagos
-// time and the visitor's own. Worked out again in the browser every minute.
+// When to come: the mountain's rhythm, drawn from the real calendar. The next five weeks as a
+// grid of days; each programme fills its days in its own colour, one programme to a beat, so the
+// pattern shows itself: blue Mondays, red Thursdays, the gold third week, the black last night.
+// Beside it, the key: the time, the name, and what is on now or next. Rebuilt in the browser.
 import { weekRows } from '@/lib/schedule/week';
+import { monthGrid } from '@/lib/schedule/month';
+import { occurrences, lagos } from '@/lib/schedule/engine';
+import { fmtDay, fmtTime } from '@/lib/schedule/format';
 
-const rows = weekRows(new Date());
+const now = new Date();
+const rows = weekRows(now);
+const grid = monthGrid(now);
 const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return { n: `${h % 12 || 12}:${String(m).padStart(2, '0')}`, ap: h >= 12 ? 'pm' : 'am' }; };
-const tone: Record<string, string> = { 'prophetic-hour': 'royal', thursday: 'red', 'three-day': 'gold', 'cross-over': 'blood' };
+// Seasons in these five weeks (Shiloh, Covenant, the Anniversary) join the key, in plum.
+const g0 = grid[0]![0]!.date;
+const regular = ['prophetic-hour', 'thursday', 'three-day', 'cross-over'];
+const seasonsIn = [...new Map(occurrences(lagos(g0), lagos(grid[4]![6]!.date, '23:59')).filter((o) => !regular.includes(o.kind)).map((o) => [o.kind, o])).values()];
+const dm = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(d);
+const seasonRows = seasonsIn.map((o) => {
+  const live = o.sessions.some((x) => x.start <= now && x.end > now);
+  const nx = o.sessions.find((x) => x.start > now);
+  const first = o.sessions.find((x) => !x.allDay) ?? o.sessions[0]!;
+  return { title: o.title, time: fmtTime(first.start), when: `Every day, ${dm(o.start)} to ${dm(new Date(o.end.getTime() - 3600e3))}`, status: live ? 'Live now' : nx ? (o.start > now ? `Starts ${fmtDay(o.start)}` : `Next: ${fmtDay(nx.start)}, ${fmtTime(nx.start)}`) : '', live };
+});
+const toneColour: Record<string, string> = { 'prophetic-hour': 'var(--royal)', thursday: 'var(--seal-red)', 'three-day': 'var(--gold)', 'cross-over': 'var(--blood)', special: 'var(--plum)' };
+const split = (tones: string[]) => (tones.length > 1 ? `--c1:${toneColour[tones[0]!]};--c2:${toneColour[tones[1]!]}` : undefined);
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 ---
-<section class="rh" aria-labelledby="rh-h">
+<section class="rh" data-rh aria-labelledby="rh-h">
   <div class="in">
-    <div class="head">
-      <h2 id="rh-h">When to come up<br />the mountain</h2>
-      <a class="all" href="/programmes">The next five weeks</a>
+    <div class="side">
+      <h2 id="rh-h">When to come up the mountain</h2>
+      <ol class="key">
+        {rows.map((r, i) => {
+          const x = t(r.time);
+          return (
+            <li class={`k ${r.kind}`} data-k={r.kind} style={`--i:${i}`}>
+              <a href="/programmes">
+                <span class="sw" aria-hidden="true"></span>
+                <span class="time">{x.n}<small>{x.ap}</small></span>
+                <span class="what">
+                  <span class="title">{r.title}</span>
+                  <span class="when">{r.when}. {r.where}</span>
+                  <span class:list={['next', { live: r.live }]} data-row={r.kind}>
+                    <span data-status-text>{r.status}</span>
+                    <span class="local" data-local-start={r.localStart ?? undefined} hidden></span>
+                    <span class="note" data-note hidden={!r.note}>{r.note}</span>
+                  </span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+        {seasonRows.map((r, i) => {
+          const [n, ap] = [r.time.replace(/(am|pm)$/, ''), r.time.slice(-2)];
+          return (
+            <li class="k special" data-k="special" style={`--i:${rows.length + i}`}>
+              <a href="/programmes">
+                <span class="sw" aria-hidden="true"></span>
+                <span class="time">{n}<small>{ap}</small></span>
+                <span class="what">
+                  <span class="title">{r.title}</span>
+                  <span class="when">{r.when}</span>
+                  <span class:list={['next', { live: r.live }]}><span data-status-text>{r.status}</span></span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <a class="all" href="/programmes">Every date and theme, the next five weeks</a>
     </div>
-    <ol class="rows">
-      {rows.map((r) => {
-        const x = t(r.time);
-        return (
-          <li class={tone[r.kind]}>
-            <a href="/programmes" class="row">
-              <span class="time">{x.n}<small>{x.ap}</small></span>
-              <span class="what"><span class="when">{r.when}</span><span class="title">{r.title}</span><span class="where">{r.where}</span></span>
-              <span class:list={['next', { live: r.live }]} data-row={r.kind}>
-                <span data-status><span data-status-text>{r.status}</span></span>
-                <span class="local" data-local-start={r.localStart ?? undefined} hidden></span>
-                <span class="note" data-note hidden={!r.note}>{r.note}</span>
-              </span>
-            </a>
-          </li>
-        );
-      })}
-    </ol>
+
+    <div class="cal">
+      <table data-grid role="table">
+        <caption class="visually-hidden">The next five weeks on the mountain</caption>
+        <thead role="rowgroup"><tr role="row">{days.map((d) => <th scope="col" role="columnheader">{d}</th>)}</tr></thead>
+        <tbody role="rowgroup">
+          {grid.map((w) => (
+            <tr role="row">
+              {w.map((d) => (
+                <td role="cell" class:list={['d', ...d.tones.map((x) => `t-${x}`), { has: d.tones.length > 0, past: d.past, today: d.today, nx: d.next, live: d.live, multi: d.tones.length > 1 }]} data-tones={d.tones.join(' ')} style={split(d.tones)}>
+                  <span class="n" aria-hidden="true">{d.n}</span>
+                  {d.month && <span class="m" aria-hidden="true">{d.month}</span>}
+                  {d.live ? <span class="tag" aria-hidden="true">Live</span> : d.next ? <span class="tag" aria-hidden="true">Next</span> : d.today ? <span class="tag" aria-hidden="true">Today</span> : null}
+                  <span class="visually-hidden">{d.label}{d.today ? ' (today)' : ''}{d.live ? ' (live now)' : ''}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
 <script>
   import { initLocalTimes } from '@/scripts/localtime';
   import { weekRows } from '@/lib/schedule/week';
+  import { monthGrid } from '@/lib/schedule/month';
   import { lagos } from '@/lib/schedule/engine';
+  import { onView, calm, BEAT } from '@/scripts/beat';
+
+  const root = document.querySelector<HTMLElement>('[data-rh]')!;
   const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
   const offset = at ? lagos(at[1]!, at[2]!).getTime() - Date.now() : 0;
+  const cells = [...root.querySelectorAll<HTMLTableCellElement>('td.d')];
+  const C: Record<string, string> = { 'prophetic-hour': 'var(--royal)', thursday: 'var(--seal-red)', 'three-day': 'var(--gold)', 'cross-over': 'var(--blood)', special: 'var(--plum)' };
+
   function update() {
-    for (const r of weekRows(new Date(Date.now() + offset))) {
-      const box = document.querySelector<HTMLElement>(`[data-row="${r.kind}"]`);
+    const now = new Date(Date.now() + offset);
+    for (const r of weekRows(now)) {
+      const box = root.querySelector<HTMLElement>(`[data-row="${r.kind}"]`);
       if (!box) continue;
       box.classList.toggle('live', r.live);
       box.querySelector('[data-status-text]')!.textContent = r.status;
@@ -51,42 +120,140 @@ const tone: Record<string, string> = { 'prophetic-hour': 'royal', thursday: 'red
       const note = box.querySelector<HTMLElement>('[data-note]')!;
       note.textContent = r.note ?? ''; note.hidden = !r.note;
     }
+    // Same cells, fresh facts: the page may have been built yesterday.
+    monthGrid(now).flat().forEach((d, i) => {
+      const td = cells[i]; if (!td) return;
+      td.className = ['d', ...d.tones.map((x) => `t-${x}`), d.past && 'past', d.today && 'today', d.next && 'nx', d.live && 'live', d.tones.length > 0 && 'has', d.tones.length > 1 && 'multi', td.classList.contains('on') && 'on'].filter(Boolean).join(' ');
+      td.dataset.tones = d.tones.join(' ');
+      if (d.tones.length > 1) { td.style.setProperty('--c1', C[d.tones[0]!]!); td.style.setProperty('--c2', C[d.tones[1]!]!); } else td.removeAttribute('style');
+      td.querySelector('.n')!.textContent = String(d.n);
+      let m = td.querySelector<HTMLElement>('.m');
+      if (d.month) { if (!m) { m = document.createElement('span'); m.className = 'm'; m.setAttribute('aria-hidden', 'true'); td.querySelector('.n')!.after(m); } m.textContent = d.month; } else m?.remove();
+      let tag = td.querySelector<HTMLElement>('.tag');
+      const word = d.live ? 'Live' : d.next ? 'Next' : d.today ? 'Today' : '';
+      if (word) { if (!tag) { tag = document.createElement('span'); tag.className = 'tag'; tag.setAttribute('aria-hidden', 'true'); td.querySelector('.visually-hidden')!.before(tag); } tag.textContent = word; } else tag?.remove();
+      td.querySelector('.visually-hidden')!.textContent = `${d.label}${d.today ? ' (today)' : ''}${d.live ? ' (live now)' : ''}`;
+    });
     initLocalTimes();
   }
   update();
   setInterval(update, 60000);
+
+  // The rhythm, on the beat: Mondays, then Thursdays, then the third week, then the last night.
+  const order = ['prophetic-hour', 'thursday', 'three-day', 'cross-over', 'special'];
+  if (calm()) root.classList.add('played');
+  else {
+    root.classList.add('wait');
+    onView(root.querySelector('[data-grid]'), () => {
+      order.forEach((k, i) => setTimeout(() => {
+        cells.filter((c) => (c.dataset.tones ?? '').split(' ').includes(k)).forEach((c) => c.classList.add('on'));
+        root.querySelector(`[data-k="${k}"]`)?.classList.add('lit');
+      }, BEAT * (i + 1)));
+      setTimeout(() => root.classList.add('played'), BEAT * (order.length + 1));
+    }, 0.3);
+  }
+
+  // Point at a programme and its days answer; point at a day and its programme answers.
+  const keys = [...root.querySelectorAll<HTMLElement>('[data-k]')];
+  const focus = (k: string | null) => {
+    root.classList.toggle('focus', !!k);
+    keys.forEach((x) => x.classList.toggle('hot', x.dataset.k === k));
+    cells.forEach((c) => c.classList.toggle('hot', !!k && (c.dataset.tones ?? '').split(' ').includes(k)));
+  };
+  keys.forEach((x) => {
+    x.addEventListener('pointerenter', () => focus(x.dataset.k!));
+    x.addEventListener('pointerleave', () => focus(null));
+    x.addEventListener('focusin', () => focus(x.dataset.k!));
+    x.addEventListener('focusout', () => focus(null));
+  });
+  cells.forEach((c) => {
+    c.addEventListener('pointerenter', () => { const k = (c.dataset.tones ?? '').split(' ')[0]; if (k) focus(k); });
+    c.addEventListener('pointerleave', () => focus(null));
+  });
 </script>
 
 <style>
   .rh { background: #fff; color: var(--blood); padding: clamp(72px, 9vw, 140px) var(--gutter); }
-  .in { max-width: var(--content); margin-inline: auto; }
-  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(28px, 4vw, 56px); }
-  h2 { font: 400 clamp(2.6rem, 1.2rem + 5vw, 6rem) / 0.9 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); }
-  .all { font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--seal-red); min-height: 44px; display: inline-flex; align-items: center; }
-  .rows { list-style: none; padding: 0; }
-  .rows li { border-top: 3px solid var(--blood); }
-  .rows li:last-child { border-bottom: 3px solid var(--blood); }
-  .row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 20px; align-items: center; padding: clamp(14px, 2vw, 24px) 0; text-decoration: none; color: inherit; position: relative; isolation: isolate; }
-  .row::before { content: ''; position: absolute; inset: 0 -3vw; z-index: -1; background: var(--c); transform: scaleY(0); transform-origin: bottom; transition: transform 320ms cubic-bezier(.2,.8,.2,1); }
-  .row:hover::before, .row:focus-visible::before { transform: scaleY(1); }
-  .row:hover, .row:focus-visible { color: var(--on); }
-  .royal { --c: var(--royal); --on: #fff; --k: var(--royal); }
-  .red { --c: var(--seal-red); --on: #fff; --k: var(--seal-red); }
-  .gold { --c: var(--gold); --on: var(--blood); --k: #b07500; }
-  .blood { --c: var(--blood); --on: #fff; --k: var(--blood); }
-  .time { font: 400 clamp(3.4rem, 1.6rem + 7vw, 8.5rem) / 0.85 var(--font-loud); color: var(--k); letter-spacing: 0; font-variant-numeric: tabular-nums; }
-  .row:hover .time, .row:focus-visible .time { color: inherit; }
-  .time small { font-size: 0.4em; margin-left: 0.08em; }
-  .what { display: grid; gap: 2px; }
-  .when { font-weight: 600; }
-  .title { font: 400 clamp(1.6rem, 1.1rem + 1.6vw, 2.5rem) / 1 var(--font-loud); text-transform: uppercase; }
-  .where { font-size: var(--step-small); }
-  .next { display: grid; gap: 2px; font-size: var(--step-small); text-align: end; }
-  .next.live [data-status] { font-weight: 700; }
-  .next.live [data-status]::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--seal-red); margin-right: 8px; }
-  .local, .note { opacity: 0.85; }
-  @media (max-width: 760px) {
-    .row { grid-template-columns: 1fr; gap: 6px; }
-    .next { text-align: start; }
+  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); align-items: start; }
+
+  /* Colours per programme: fill, and what sits on it. */
+  .special { --c: var(--plum); --on: #fff; }
+  .prophetic-hour, .t-prophetic-hour { --c: var(--royal); --on: #fff; }
+  .thursday, .t-thursday { --c: var(--seal-red); --on: #fff; }
+  .three-day, .t-three-day { --c: var(--gold); --on: var(--blood); }
+  .cross-over, .t-cross-over { --c: var(--blood); --on: #fff; }
+  .t-special { --c: var(--plum); --on: #fff; }
+
+  h2 { font: 400 clamp(2.8rem, 1.4rem + 4.6vw, 6.4rem) / 0.88 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); max-width: 9ch; }
+
+  /* ---- The key */
+  .side { display: grid; gap: clamp(24px, 3vw, 36px); align-content: start; }
+  .key { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--blood); }
+  .k { border-bottom: 1px solid rgb(20 1 3 / 0.18); transition: opacity 240ms; }
+  .k a { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); gap: 0 16px; align-items: start; padding: 16px 0; color: inherit; text-decoration: none; }
+  .sw { width: 14px; height: 14px; margin-top: 0.7em; border-radius: 3px; background: var(--c); transform: scale(0); transition: transform 300ms cubic-bezier(.2,1.6,.4,1); }
+  .played .sw, .lit .sw { transform: none; }
+  .time { font: 400 clamp(2.2rem, 1.4rem + 1.8vw, 3.2rem) / 0.9 var(--font-loud); color: var(--c); font-variant-numeric: tabular-nums; min-width: 3.3ch; }
+  .three-day .time { color: #A86F00; }
+  .time small { font-size: 0.42em; margin-left: 0.06em; }
+  .what { display: grid; gap: 3px; padding-top: 2px; }
+  .title { font: 400 clamp(1.25rem, 1rem + 0.6vw, 1.6rem) / 1 var(--font-loud); text-transform: uppercase; }
+  .when { font-size: var(--step-small); }
+  .next { display: grid; gap: 1px; font-size: var(--step-small); font-weight: 600; }
+  .next.live [data-status-text]::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--seal-red); margin-right: 8px; animation: blink 1s steps(2) infinite; }
+  .local, .note { font-weight: 400; opacity: 0.85; }
+  .k a:hover .title, .k a:focus-visible .title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--c); }
+  .focus .k:not(.hot) { opacity: 0.35; }
+  .all { justify-self: start; font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--seal-red); min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* ---- The grid */
+  .cal { container-type: inline-size; position: sticky; top: 96px; }
+  /* A table for meaning, laid out as a grid (table cells cannot be square). */
+  table { display: block; width: 100%; --g: clamp(4px, 1cqi, 10px); }
+  thead, tbody { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--g); }
+  tr { display: contents; }
+  th, td { display: block; }
+  thead { margin-bottom: var(--g); }
+  th { font: 400 clamp(0.9rem, 2.2cqi, 1.4rem) / 1 var(--font-loud); text-transform: uppercase; text-align: start; padding: 0 0 6px 4px; }
+  .d { position: relative; aspect-ratio: 1; padding: 0; border-radius: clamp(6px, 1.4cqi, 14px); background: #F1F3F8; color: var(--blood); overflow: hidden; transition: background 380ms cubic-bezier(.2,.8,.2,1), color 380ms, opacity 240ms, transform 380ms cubic-bezier(.2,1.5,.4,1); }
+  .n { position: absolute; left: 8%; top: 4%; font: 400 clamp(1.2rem, 6.4cqi, 4.4rem) / 1 var(--font-loud); font-variant-numeric: tabular-nums; }
+  .m { position: absolute; right: 8%; top: 9%; font: 700 clamp(0.6rem, 1.5cqi, 0.95rem) / 1 var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; }
+  .tag { position: absolute; left: 8%; bottom: 8%; font: 700 clamp(0.55rem, 1.5cqi, 0.9rem) / 1 var(--font-body); }
+  .past { opacity: 0.32; }
+
+  /* Filled: in their programme's colour. Before the beat reaches them, they wait in grey. */
+  .has { background: var(--c); color: var(--on); }
+  .wait .d:not(.on) { background: #F1F3F8; color: var(--blood); }
+  .wait .d.on { animation: land 500ms cubic-bezier(.2,1.5,.4,1); }
+  @keyframes land { from { transform: scale(0.82); } }
+  /* Two programmes on one day: split corner to corner. */
+  .multi { background: linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 100%) !important; }
+  .multi { --on: #fff; }
+  .multi.t-three-day { --on: var(--blood); }
+  .wait .multi:not(.on) { background: #F1F3F8 !important; }
+
+  .today { box-shadow: inset 0 0 0 3px var(--blood); }
+  .today.has { box-shadow: inset 0 0 0 3px var(--blood), inset 0 0 0 6px #fff; }
+  .nx .tag, .live .tag { padding: 4px 7px; border-radius: 99px; background: #fff; color: var(--blood); }
+  .live .tag::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--seal-red); margin-right: 5px; vertical-align: 1px; animation: blink 1s steps(2) infinite; }
+  .focus .d:not(.hot) { opacity: 0.2; }
+  .focus .d.hot { transform: scale(1.04); }
+  @keyframes blink { 50% { opacity: 0.2; } }
+
+  @media (max-width: 999px) {
+    .in { grid-template-columns: 1fr; }
+    h2 { max-width: none; }
+    .side { display: contents; }
+    .cal { position: static; }
+    h2 { order: 1; } .cal { order: 2; } .key { order: 3; } .all { order: 4; }
+  }
+  @media (max-width: 520px) {
+    .m { display: none; }
+    .tag { font-size: 0; left: auto; right: 7%; top: 8%; bottom: auto; width: 8px; height: 8px; padding: 0 !important; border-radius: 50%; background: currentColor !important; }
+    .live .tag::before { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .d, .sw { transition: none; }
+    .next.live [data-status-text]::before, .live .tag::before { animation: none; }
   }
 </style>
