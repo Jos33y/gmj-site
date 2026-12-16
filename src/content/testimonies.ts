@@ -1,4 +1,5 @@
-// Testimonies the ministry printed in the 15th Anniversary brochure (November 2026).
+// Testimonies the ministry selected and printed in the 15th Anniversary brochure (November 2026).
+// They were not given at the anniversary itself.
 // Lightly corrected for spelling and punctuation only. Publishing approved by Joseey, 16 Dec 2026.
 export interface PrintedTestimony { title: string; text: string; who: string }
 
