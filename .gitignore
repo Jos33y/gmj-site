@@ -7,3 +7,5 @@ dist/
 .DS_Store
 data/captions/
 data/clips/
+
+/*.zip
