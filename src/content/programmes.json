@@ -407,6 +407,28 @@
    "date": "2026-11-30",
    "theme": "The Power of Your Expectations",
    "tagline": "Crossover to the 12th Month of Divine Completeness"
+  },
+  {
+   "kind": "thursday",
+   "date": "2026-12-10",
+   "theme": "The Last Anointing Service of the Year"
+  },
+  {
+   "kind": "special",
+   "date": "2026-12-15",
+   "theme": "The Gatekeeper of the Family",
+   "tagline": "Prayer Meeting of the Virtuous Woman: Women Arise for Your Family in Prayer"
+  },
+  {
+   "kind": "three-day",
+   "date": "2026-12-16",
+   "theme": "My Story Must Change",
+   "tagline": "December edition: Marathon Prophetic Deliverance Prayer. Tagged: It Ought Not to Be So",
+   "days": [
+    "Breaking the Yoke of Same Sad Story",
+    "My Story Must Change",
+    "My Story Must Change to Glory / Prophetic Night"
+   ]
   }
  ]
 }
