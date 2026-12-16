@@ -1,93 +1,180 @@
 ---
+// The top bar. Over a hero photograph it starts see-through and turns solid as the page scrolls;
+// everywhere it steps out of the way while reading down and returns the moment the reader scrolls
+// up. A live pill appears by itself when a service is streaming. On phones the menu is a red screen.
 import Mark from '@/components/brand/Mark.astro';
 import { site } from '@/config/site';
+import { nextCard } from '@/lib/schedule/card';
 
 interface Props { tone?: 'night' | 'day'; overlay?: boolean }
 const { tone = 'night', overlay = false } = Astro.props;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const current = (href: string) => path === href || path.startsWith(`${href}/`);
+const card = nextCard(new Date());
 ---
-<header class:list={['site-header', tone, { overlay }]} data-header>
+<header class:list={['site-header', tone, { overlay, solid: !overlay }]} data-header data-overlay={overlay ? '' : undefined}>
   <div class="bar">
     <a class="brand" href="/">
-      <Mark size={40} label="" />
+      <Mark size={38} label="" />
       <span class="brand-text">
-        <span class="brand-name">{site.place}</span>
+        <span class="brand-name">Mountain in the City</span>
         <span class="brand-sub">Good Morning Jesus</span>
       </span>
       <span class="visually-hidden">, home</span>
     </a>
+    <a class="live" href={`${site.channels.youtube}/live`} rel="noopener" data-live hidden><span class="pip" aria-hidden="true"></span>Live<span class="lw"> now</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
       <span class="visually-hidden">Menu</span>
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="m-top" d="M4 8h16" /><path class="m-bot" d="M4 16h16" /></svg>
     </button>
     <nav class="nav" id="site-nav" aria-label="Main">
       <ul>
-        {site.nav.map((n) => (
-          <li><a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>
+        {site.nav.map((n, i) => (
+          <li style={`--i:${i}`}><a href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a></li>
         ))}
       </ul>
-      <a class="btn give" href={site.navAction.href}>{site.navAction.label}</a>
+      <a class="give" href={site.navAction.href} aria-current={current(site.navAction.href) ? 'page' : undefined}>{site.navAction.label}</a>
+      {card && (
+        <a class="menu-next" href="/programmes">
+          <span class="mn-label" data-mn="label">{card.label}</span>
+          <span class="mn-title" data-mn="title">{card.title}</span>
+          <span class="mn-when" data-mn="when">{card.when}, {card.time}</span>
+        </a>
+      )}
     </nav>
   </div>
 </header>
 
 <script>
-  const header = document.querySelector<HTMLElement>('[data-header]');
-  const btn = header?.querySelector<HTMLButtonElement>('[data-menu]');
-  // While the mobile menu is open, the page behind it is inert, so Tab stays in the menu.
-  const behind = () => [...document.body.children].filter((el) => el !== header && !el.classList.contains('skip')) as HTMLElement[];
+  import { nextCard } from '@/lib/schedule/card';
+  import { lagos } from '@/lib/schedule/engine';
+
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const btn = header.querySelector<HTMLButtonElement>('[data-menu]')!;
+  const overlay = header.hasAttribute('data-overlay');
+
+  // ---- Menu (phones). While it is open the page behind is inert, so Tab stays in the menu.
+  // The skip link is behind the menu too: the page is inert while the menu is open.
+  const behind = () => [...document.body.children, ...document.querySelectorAll('.skip')].filter((el) => el !== header && !header.contains(el)) as HTMLElement[];
   const setOpen = (open: boolean) => {
-    btn?.setAttribute('aria-expanded', String(open));
-    header?.classList.toggle('open', open);
+    if (open) header.classList.remove('away');
+    btn.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('open', open);
     document.documentElement.classList.toggle('menu-open', open);
     behind().forEach((el) => { el.inert = open; });
   };
-  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
+    if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { setOpen(false); btn.focus(); }
   });
-  // Turning a phone or widening the window past the breakpoint closes the menu.
-  matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+
+  // ---- Over a hero: solid once past most of it. Everywhere: away while reading down, back on the way up.
+  let last = scrollY, ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = scrollY;
+    if (overlay) header.classList.toggle('solid', y > Math.max(80, innerHeight * 0.55));
+    if (!header.classList.contains('open')) {
+      if (y > last + 4 && y > 320) header.classList.add('away');
+      else if (y < last - 4 || y < 120) header.classList.remove('away');
+    }
+    last = y;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+  header.addEventListener('focusin', () => header.classList.remove('away'));
+
+  // ---- Live pill and the menu's Next Up line: the same schedule as the hero card. Try ?at=2026-12-18T22:30.
+  const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/);
+  const offset = at ? lagos(at[1]!, at[2] ?? '12:00').getTime() - Date.now() : 0;
+  const pill = header.querySelector<HTMLElement>('[data-live]')!;
+  const mn = (k: string) => header.querySelector<HTMLElement>(`[data-mn="${k}"]`);
+  const paint = () => {
+    const c = nextCard(new Date(Date.now() + offset));
+    pill.hidden = !(c && c.state === 'live' && c.online);
+    if (c && mn('label')) { mn('label')!.textContent = c.label; mn('title')!.textContent = c.title; mn('when')!.textContent = `${c.when}, ${c.time}`; }
+  };
+  paint();
+  setInterval(paint, 60000);
 </script>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 50; padding-inline: var(--gutter); isolation: isolate; }
-  /* The blur sits on a layer behind the bar: a filter on the header itself would trap the fixed mobile menu. */
-  .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .site-header.night { color: var(--night-text); border-bottom: 1px solid var(--night-line); }
-  .site-header.night::before { background: color-mix(in srgb, var(--night-surface) 88%, transparent); }
-  .site-header.day { color: var(--day-text); border-bottom: 1px solid var(--day-line); }
-  .site-header.day::before { background: color-mix(in srgb, var(--day-surface) 90%, transparent); }
-  /* No border at all over a photograph: a transparent one still repeats the top of the fade as a hairline. */
-  .site-header.overlay { position: absolute; inset: 0 0 auto 0; border-bottom: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.38), transparent); }
-  .site-header.overlay::before { display: none; }
-  .bar { max-width: var(--content); margin-inline: auto; display: flex; align-items: center; gap: var(--space-5); min-height: 72px; }
-  .brand { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; margin-inline-end: auto; }
-  .brand-text { display: grid; line-height: 1.1; }
-  .brand-name { font: 560 1.125rem/1.1 var(--font-display); letter-spacing: -0.01em; }
-  .brand-sub { font-size: var(--step-caption); opacity: 0.75; }
-  .nav { display: flex; align-items: center; gap: var(--space-5); }
-  .nav ul { display: flex; gap: var(--space-1); list-style: none; padding: 0; }
-  .nav ul a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-3); text-decoration: none; font-weight: 500; border-radius: var(--radius-pill); }
-  .nav ul a:hover { text-decoration: underline; }
-  .nav ul a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
-  .night .nav ul a[aria-current='page'] { text-decoration-color: var(--sky-gold-300); }
-  .give { min-height: 44px; }
-  .menu { display: none; order: 3; width: 48px; height: 48px; place-items: center; border: 0; background: transparent; color: inherit; border-radius: var(--radius-pill); cursor: pointer; }
-  .menu path { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; transform-origin: 12px 12px; transition: transform 200ms var(--ease-light, ease); }
+  .site-header { position: sticky; top: 0; z-index: 50; padding-inline: var(--gutter); isolation: isolate; color: #fff; transition: transform 320ms cubic-bezier(.2,.8,.2,1); }
+  .site-header.overlay { position: fixed; inset: 0 0 auto 0; }
+  /* The fill sits on a layer behind the bar: a filter on the header itself would trap the fixed phone menu. */
+  .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 260ms ease;
+    background: rgb(20 1 3 / 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.08); }
+  /* Over a photograph only: a soft shade so the white bar reads. */
+  .site-header::after { content: ''; position: absolute; inset: 0 0 -40px; z-index: -2; pointer-events: none; opacity: 0; transition: opacity 260ms ease; background: linear-gradient(180deg, rgb(0 0 0 / 0.42), transparent); }
+  .site-header.overlay::after { opacity: 1; }
+  .site-header.solid::before { opacity: 1; }
+  .site-header.solid::after { opacity: 0; }
+  .site-header.day { color: var(--blood); }
+  .site-header.day::before { background: rgb(255 255 255 / 0.92); box-shadow: 0 1px 0 rgb(20 1 3 / 0.1); }
+  .site-header.away { transform: translateY(-100%); }
+
+  .bar { max-width: var(--content); margin-inline: auto; display: flex; align-items: center; gap: 20px; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-inline-end: auto; }
+  .brand-text { display: grid; line-height: 1; }
+  .brand-name { font: 400 1.2rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+  .brand-sub { font-size: 0.78rem; font-weight: 500; opacity: 0.85; margin-top: 3px; }
+
+  .live { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 12px; border-radius: var(--radius-pill); background: var(--seal-red); color: #fff; font-weight: 700; font-size: var(--step-small); text-decoration: none; }
+  .pip { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+
+  .nav { display: flex; align-items: center; gap: 18px; }
+  .nav ul { display: flex; gap: 2px; list-style: none; padding: 0; margin: 0; }
+  .nav ul a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: inherit; text-decoration: none; font-weight: 600; }
+  .nav ul a::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 3px; border-radius: 2px; background: var(--seal-red); transform: scaleX(0); transform-origin: left; transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
+  .nav ul a:hover::after { transform: scaleX(0.5); }
+  .nav ul a[aria-current='page']::after { transform: scaleX(1); background: var(--gold); }
+  .day .nav ul a[aria-current='page']::after { background: var(--seal-red); }
+  /* Give: an outline over the hero, so the hero's red "Pray" leads; red once the bar is solid. */
+  .give { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: var(--radius-pill); font-weight: 700; text-decoration: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; transition: background-color 200ms, color 200ms, box-shadow 200ms; }
+  .give:hover { background: #fff; color: var(--blood); box-shadow: none; }
+  .solid .give { background: var(--seal-red); color: #fff; box-shadow: none; }
+  .solid .give:hover { background: #b01217; color: #fff; }
+  .menu-next { display: none; }
+
+  .menu { display: none; width: 48px; height: 48px; place-items: center; border: 0; background: transparent; color: inherit; border-radius: var(--radius-pill); cursor: pointer; }
+  .menu path { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; transform-origin: 12px 12px; transition: transform 200ms cubic-bezier(.2,.8,.2,1); }
   .menu[aria-expanded='true'] .m-top { transform: translateY(4px) rotate(45deg); }
   .menu[aria-expanded='true'] .m-bot { transform: translateY(-4px) rotate(-45deg); }
-  @media (prefers-reduced-motion: reduce) { .menu path { transition: none; } }
+  .site-header :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
-  @media (max-width: 860px) {
-    .menu { display: grid; }
-    .nav { display: none; position: fixed; inset: 72px 0 0 0; flex-direction: column; align-items: stretch; gap: var(--space-5); padding: var(--space-6) var(--gutter); background: var(--night-surface); color: var(--night-text); overflow-y: auto; }
-    .day .nav { background: var(--day-surface); color: var(--day-text); }
+  @media (prefers-reduced-motion: no-preference) { .pip { animation: pip var(--beat) infinite; } }
+  @keyframes pip { 0% { transform: scale(1.4); box-shadow: 0 0 0 0 rgb(255 255 255 / 0.8); } 70% { transform: scale(1); box-shadow: 0 0 0 7px rgb(255 255 255 / 0); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .site-header, .site-header.away { transform: none; transition: none; } .menu path { transition: none; } }
+
+  /* ---- Phones and small tablets: a full red screen. */
+  @media (max-width: 960px) {
+    .menu { display: grid; order: 3; }
+    .live { order: 2; }
+    .nav { display: none; position: fixed; inset: 0; z-index: -1; flex-direction: column; align-items: stretch; gap: 22px; padding: 92px var(--gutter) 24px; background: var(--seal-red); color: #fff; overflow-y: auto; }
     .open .nav { display: flex; }
+    .site-header.open { color: #fff; }
+    .open .live { background: #fff; color: var(--seal-red); }
+    .open .live .pip { background: var(--seal-red); }
+    .site-header.open::before, .site-header.open::after { opacity: 0; }
     .nav ul { flex-direction: column; gap: 0; }
-    .nav ul a { min-height: 56px; font: 560 var(--step-h3) / 1.1 var(--font-display); padding: 0; border-bottom: 1px solid var(--rule, var(--night-line)); border-radius: 0; width: 100%; }
-    .give { align-self: start; min-height: 52px; }
+    .nav ul li { border-bottom: 1px solid rgb(255 255 255 / 0.28); }
+    .nav ul a { min-height: 0; padding: 12px 0 8px; width: 100%; font: 400 clamp(2.4rem, 10.5vw, 3.8rem) / 1 var(--font-loud); text-transform: uppercase; }
+    .nav ul a::after { left: auto; right: 0; bottom: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translateY(50%) scale(0); background: #fff; }
+    .nav ul a:hover::after { transform: translateY(50%) scale(0.6); }
+    .nav ul a[aria-current='page']::after { transform: translateY(50%) scale(1); background: var(--gold); }
+    .give, .solid .give { align-self: start; min-height: 52px; padding: 0 28px; background: #fff; color: var(--seal-red); box-shadow: none; }
+    .menu-next { display: grid; gap: 3px; margin-top: auto; padding: 14px 16px; border-radius: 14px; background: rgb(20 1 3 / 0.22); color: #fff; text-decoration: none; }
+    .mn-label { font-size: var(--step-caption); font-weight: 700; }
+    .mn-title { font: 400 1.4rem / 1 var(--font-loud); text-transform: uppercase; }
+    .mn-when { font-size: var(--step-small); }
   }
+  @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+    .open .nav ul li { animation: in 360ms cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--i) * var(--beat) / 4); }
+    .open .give, .open .menu-next { animation: in 360ms cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--beat) * 1.6); }
+  }
+  @keyframes in { from { opacity: 0; transform: translateY(18px); } }
+  @media (max-width: 480px) { .brand-name { font-size: 1.05rem; } .lw { display: none; } .live { padding: 0 12px 0 10px; } }
   @media (max-width: 400px) { .brand-sub { display: none; } }
   :global(html.menu-open) { overflow: hidden; }
 </style>

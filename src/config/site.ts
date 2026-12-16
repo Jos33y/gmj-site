@@ -38,13 +38,14 @@ export const site = {
     youtube: 'https://www.youtube.com/@goodmorningjesusministry',
     facebook: 'https://www.facebook.com/goodmorningjesusministry',
   },
+  // The mountain's own order: prayer first. The blog is in the footer.
   nav: [
-    { label: 'Programmes', href: '/programmes' },
-    { label: 'Watch', href: '/watch' },
     { label: 'Pray', href: '/pray' },
+    { label: 'Watch', href: '/watch' },
+    { label: 'Programmes', href: '/programmes' },
+    { label: 'Testimonies', href: '/testimonies' },
     { label: 'Visit', href: '/visit' },
     { label: 'About', href: '/about' },
-    { label: 'Blog', href: '/blog' },
   ],
   navAction: { label: 'Give', href: '/give' },
   // General: the ministry's everyday account for tithe and offering (confirmed by Joseey, 16 Dec 2026).
