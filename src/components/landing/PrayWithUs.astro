@@ -5,6 +5,8 @@ import { Image } from 'astro:assets';
 import CheckIn from '@/components/home/CheckIn.astro';
 import Brush from '@/components/landing/Brush.astro';
 import cut from '@/assets/home/cut-prayer.webp';
+import VoicePlayer from '@/components/landing/VoicePlayer.astro';
+import { gloryOfYourFathersHouse } from '@/content/voices';
 ---
 <section class="pw" id="pray" aria-labelledby="pw-h">
   <div class="in">
@@ -13,6 +15,10 @@ import cut from '@/assets/home/cut-prayer.webp';
       <h2 id="pw-h">Pray with<br />the family</h2>
       <p class="lead">The mountain prays at full voice, through the night and from first light. Say good morning to Jesus with everyone on the altar today, then take the day's prayer point with you.</p>
       <div class="ci"><CheckIn /></div>
+      <div class="voice">
+        <p class="small">Wherever you are watching from, he prays over you too.</p>
+        <VoicePlayer voice={gloryOfYourFathersHouse} compact />
+      </div>
       <div class="req">
         <a class="btn-white" href="/pray">Send a prayer request</a>
         <p class="small">Private. Only the prayer team reads it, and they pray over every one.</p>
@@ -44,6 +50,8 @@ import cut from '@/assets/home/cut-prayer.webp';
   .ci :global(.p-ref), .ci :global(.mine) { color: #fff; }
   .ci :global(.later) { color: #fff; }
   .ci :global(.error) { color: #fff; text-decoration: underline; }
+  .voice { width: 100%; max-width: 44ch; display: grid; gap: 8px; }
+  .voice .small { font-weight: 600; }
   .req { display: grid; gap: 8px; justify-items: start; }
   .req .small { color: #fff; max-width: 40ch; }
   .btn-white { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--blood); color: #fff; font-weight: 600; text-decoration: none; }

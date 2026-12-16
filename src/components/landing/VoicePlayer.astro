@@ -1,0 +1,85 @@
+---
+// The Prophet's voice with his words appearing as he speaks. Audio loads only when played.
+// tone: 'night' on dark or red fields, 'day' on white.
+import type { Voice } from '@/content/voices';
+interface Props { voice: Voice; tone?: 'night' | 'day'; compact?: boolean; id?: string }
+const { voice, tone = 'night', compact = false, id } = Astro.props;
+const all = voice.lines.map((l) => l.text).join(' ');
+---
+<figure class:list={['vp', tone, { compact }]} data-voice data-lines={JSON.stringify(voice.lines)} id={id}>
+  <audio preload="none" src={voice.src}></audio>
+  <div class="top">
+    <button class="play" type="button" data-play aria-label={`Play: ${voice.title}`}>
+      <svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+      <svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
+      <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" pathLength="1" /></svg>
+    </button>
+    <div class="meta">
+      <p class="ttl">{voice.title}</p>
+      <p class="who">{voice.when}</p>
+    </div>
+    <span class="bars" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i style={`--i:${i}`}></i>)}</span>
+  </div>
+  <blockquote class="said" data-said aria-live="off"><span class="visually-hidden">{all}</span><span aria-hidden="true" data-line>{voice.lines[0]?.text}</span></blockquote>
+  <figcaption><a href={voice.watch} rel="noopener">Watch the moment on YouTube</a></figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-voice]').forEach((root) => {
+    const audio = root.querySelector('audio')!;
+    const btn = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const lineEl = root.querySelector<HTMLElement>('[data-line]')!;
+    const ring = root.querySelector<SVGCircleElement>('.ring circle')!;
+    const lines: { t: number; text: string }[] = JSON.parse(root.dataset.lines!);
+    let cur = -1;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = (i: number) => {
+      if (i === cur || i < 0) return;
+      cur = i;
+      lineEl.textContent = lines[i]!.text;
+      if (!calm) lineEl.animate([{ opacity: 0, transform: 'translateY(0.3em)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    };
+    audio.addEventListener('timeupdate', () => {
+      const t = audio.currentTime;
+      let i = 0;
+      for (let k = 0; k < lines.length; k++) if (lines[k]!.t <= t + 0.05) i = k;
+      show(i);
+      if (audio.duration) ring.style.strokeDashoffset = String(1 - t / audio.duration);
+    });
+    audio.addEventListener('play', () => {
+      root.classList.add('playing');
+      btn.setAttribute('aria-label', btn.getAttribute('aria-label')!.replace('Play', 'Pause'));
+      // One voice at a time on the page.
+      document.querySelectorAll<HTMLAudioElement>('[data-voice] audio').forEach((a) => { if (a !== audio) a.pause(); });
+    });
+    const stop = () => { root.classList.remove('playing'); btn.setAttribute('aria-label', btn.getAttribute('aria-label')!.replace('Pause', 'Play')); };
+    audio.addEventListener('pause', stop);
+    audio.addEventListener('ended', () => { stop(); ring.style.strokeDashoffset = '1'; cur = -1; show(0); });
+    btn.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+    root.addEventListener('voice:play', () => { audio.currentTime = 0; audio.play().catch(() => {}); });
+  });
+</script>
+
+<style>
+  .vp { margin: 0; display: grid; gap: 14px; padding: 18px 20px 16px; border-radius: 18px; }
+  .vp.night { background: rgb(0 0 0 / 0.28); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .vp.day { background: var(--blood); color: #fff; }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+  .play { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #fff; color: var(--seal-red); display: grid; place-items: center; cursor: pointer; }
+  .play .i-pause, .playing .play .i-play { display: none; }
+  .playing .play .i-pause { display: block; }
+  .ring { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); transform: rotate(-90deg); pointer-events: none; }
+  .ring circle { fill: none; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .ttl { font: 400 1.35rem / 1 var(--font-loud); text-transform: uppercase; }
+  .who { font-size: var(--step-caption); opacity: 0.9; }
+  .bars { display: flex; gap: 3px; align-items: center; height: 26px; }
+  .bars i { width: 4px; height: 30%; border-radius: 2px; background: currentColor; opacity: 0.7; }
+  .said { margin: 0; min-height: 2.3em; font: italic 400 clamp(1.35rem, 1rem + 1.3vw, 2rem) / 1.15 var(--font-display); }
+  .compact .said { font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); }
+  .vp figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--step-small); font-weight: 600; color: inherit; }
+  .vp :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .playing .bars i { animation: vb 900ms ease-in-out infinite alternate; animation-delay: calc(var(--i) * 140ms); }
+  }
+  @keyframes vb { from { height: 20%; } to { height: 100%; } }
+</style>

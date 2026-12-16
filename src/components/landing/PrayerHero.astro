@@ -6,6 +6,8 @@ import { Image } from 'astro:assets';
 import { nextUp, upcoming } from '@/lib/schedule/engine';
 import { fmtTime, fmtLongDay } from '@/lib/schedule/format';
 import { site } from '@/config/site';
+import VoicePlayer from '@/components/landing/VoicePlayer.astro';
+import { storyWillChange } from '@/content/voices';
 import held from '@/assets/photos/worship-packed.jpg';
 import c1 from '@/assets/home/programme-prayer-red.jpg';
 import c2 from '@/assets/home/worship-packed-red.jpg';
@@ -73,10 +75,10 @@ const cuts = [c1, c2, c3, c4, c5];
       {sub && <p class="sub">{sub}</p>}
       <div class="acts">
         <a class="btn pray" href="#pray" data-pray><span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>Pray this with us</a>
-        <a class="btn-ghost" href="/watch">
+        <button class="btn-ghost" type="button" data-hear aria-expanded="false" aria-controls="hear">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-          Pray with the Prophet
-        </a>
+          Hear the Prophet pray
+        </button>
         <button class="again" type="button" data-again>Pray it again</button>
       </div>
       <div class="next" aria-live="polite">
@@ -93,6 +95,10 @@ const cuts = [c1, c2, c3, c4, c5];
         <p class="hidden-f" data-f="theme" hidden></p><p class="hidden-f" data-f="scripture" hidden></p>
       </div>
     </div>
+  </div>
+  <div class="hear" id="hear" data-hear-panel hidden>
+    <button class="hx" type="button" data-hear-close aria-label="Close">×</button>
+    <VoicePlayer voice={storyWillChange} />
   </div>
   <button class="skip" type="button" data-skip hidden>Skip</button>
 </section>
@@ -169,6 +175,19 @@ const cuts = [c1, c2, c3, c4, c5];
   skip.addEventListener('click', () => { run++; settle(); });
   q('[data-again]').addEventListener('click', () => { scrollTo({ top: 0 }); play(); });
 
+  // Hear the Prophet pray: his voice from this week's programme, over the photograph.
+  const hearBtn = q<HTMLButtonElement>('[data-hear]'), panel = q('[data-hear-panel]');
+  const openHear = (o: boolean) => {
+    panel.hidden = !o;
+    hearBtn.setAttribute('aria-expanded', String(o));
+    const player = panel.querySelector<HTMLElement>('[data-voice]')!;
+    if (o) { run++; settle(); player.dispatchEvent(new Event('voice:play')); panel.querySelector<HTMLElement>('[data-play]')!.focus(); }
+    else { player.querySelector('audio')!.pause(); hearBtn.focus(); }
+  };
+  hearBtn.addEventListener('click', () => openHear(panel.hasAttribute('hidden')));
+  q('[data-hear-close]').addEventListener('click', () => openHear(false));
+  panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') openHear(false); });
+
   // Pray this with us: rings go out on the beat, then the page goes down to the altar.
   q('[data-pray]').addEventListener('click', () => {
     if (calm()) return;
@@ -201,7 +220,7 @@ const cuts = [c1, c2, c3, c4, c5];
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
   .btn.pray { position: relative; isolation: isolate; min-height: 52px; }
   .ring { position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--seal-red); z-index: -1; opacity: 0; pointer-events: none; }
-  .btn-ghost { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; text-decoration: none; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65); backdrop-filter: blur(8px); }
+  .btn-ghost { border: 0; cursor: pointer; font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; text-decoration: none; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65); backdrop-filter: blur(8px); }
   .btn-ghost:hover { background: rgb(255 255 255 / 0.2); }
   .again { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   .next { margin-top: 22px; display: grid; gap: 4px; color: #f6dcd9; max-width: 60ch; }
@@ -211,6 +230,12 @@ const cuts = [c1, c2, c3, c4, c5];
   .nx-acts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .nx-acts a { color: #fff; font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
   .hidden-f { display: none !important; }
+  .hear { position: absolute; right: max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter))); bottom: clamp(16px, 5vh, 56px); width: min(520px, calc(100% - 2 * var(--gutter))); z-index: 5; }
+  .hear :global(.vp.night) { background: var(--blood); box-shadow: 0 24px 70px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.12); padding-right: 56px; backdrop-filter: none; }
+  @media (max-width: 700px) { .hear { right: var(--gutter); left: var(--gutter); width: auto; bottom: 12px; } }
+  .hx { position: absolute; top: 8px; right: 8px; z-index: 1; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 24px; cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) { .hear:not([hidden]) { animation: rise 420ms cubic-bezier(.2,.8,.2,1); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
   .skip { position: absolute; right: 16px; bottom: 16px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.16); color: #fff; font-weight: 600; cursor: pointer; }
   .ph :focus-visible { outline-color: #fff; }
   @media (prefers-reduced-motion: no-preference) {
