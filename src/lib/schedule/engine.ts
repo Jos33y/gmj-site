@@ -16,7 +16,7 @@ export interface Occurrence {
   start: Date; // first session start
   end: Date; // last session end
   leadIn: Date; // from when it can own Next Up
-  sessions: { label: string; start: Date; end: Date; theme?: string; allDay?: boolean }[];
+  sessions: { label: string; start: Date; end: Date; theme?: string; allDay?: boolean; stream?: Date }[];
   online: boolean;
   inPerson: boolean;
   streamStart?: Date;
@@ -57,7 +57,7 @@ function session(date: string, s: Session, offsetDays = 0) {
   const start = lagos(d, s.start);
   let end = lagos(d, s.end);
   if (end <= start) end = lagos(addDays(d, 1), s.end); // passes midnight
-  return { label: s.label, start, end };
+  return { label: s.label, start, end, ...(s.stream ? { stream: lagos(d, s.stream) } : {}) };
 }
 
 function themeFor(kind: Kind, date: string) {
@@ -96,14 +96,16 @@ export function occurrences(from: Date, to: Date): Occurrence[] {
     if (wd === rules.propheticHour.weekday) {
       const s = session(d, { label: rules.propheticHour.title, start: rules.propheticHour.start, end: rules.propheticHour.end });
       const t = themeFor('prophetic-hour', d);
-      out.push({ id: `prophetic-hour-${d}`, kind: 'prophetic-hour', title: rules.propheticHour.title, theme: t?.theme, scripture: normaliseRefs(t?.scripture),
+      out.push({ id: `prophetic-hour-${d}`, kind: 'prophetic-hour', title: Number(d.slice(8)) <= 7 ? rules.named.firstMonday : rules.propheticHour.title, theme: t?.theme, scripture: normaliseRefs(t?.scripture),
         tagline: rules.propheticHour.tagline, start: s.start, end: s.end, leadIn: lagos(addDays(d, -1), '12:00'),
         sessions: [s], online: true, inPerson: false });
     }
     if (wd === rules.thursday.weekday && !(rules.thursday.skipInProgrammeWeek && programmeThursdays.has(d))) {
       const s = session(d, { label: rules.thursday.title, start: rules.thursday.start, end: rules.thursday.end });
       const t = themeFor('thursday', d);
-      out.push({ id: `thursday-${d}`, kind: 'thursday', title: rules.thursday.title, theme: t?.theme, tagline: t?.tagline, scripture: normaliseRefs(t?.scripture),
+      const day = Number(d.slice(8)), [yy, mm] = d.split('-').map(Number) as [number, number];
+      const title = day <= 7 ? rules.named.firstThursday : addDays(d, 7) > lastDayOfMonth(yy, mm) ? rules.named.lastThursday : rules.thursday.title;
+      out.push({ id: `thursday-${d}`, kind: 'thursday', title, theme: t?.theme, tagline: t?.tagline, scripture: normaliseRefs(t?.scripture),
         start: s.start, end: s.end, leadIn: lagos(addDays(d, -1), '12:00'), sessions: [s], online: true, inPerson: true,
         streamStart: lagos(d, rules.thursday.streamStart) });
     }

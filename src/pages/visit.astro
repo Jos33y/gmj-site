@@ -14,7 +14,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
 const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return `${h % 12 || 12}:${String(m).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
 
 const when = [
-  { title: rules.thursday.title, when: `Every Thursday, ${t(rules.thursday.start)} to ${t(rules.thursday.end)}`, note: 'Come at six or join when you can. Many stay until noon.' },
+  { title: rules.thursday.title, when: `Every Thursday, ${t(rules.thursday.start)} to ${t(rules.thursday.end)}`, note: 'Come at six or join when you can. Many stay until two.' },
   { title: rules.threeDay.title, when: 'Third week of the month, Wednesday to Friday', note: `Wednesday ${t('07:00')}, Thursday ${t('06:00')}, and a vigil from ${t(rules.threeDay.days[2]!.sessions[0]!.start)} on Friday that runs until dawn.` },
   { title: rules.crossOver.title, when: `The last night of every month, from ${t(rules.crossOver.start)}`, note: 'We pray into the new month together.' },
   { title: rules.propheticHour.title, when: `Every Monday, ${t(rules.propheticHour.start)}`, note: 'Online only, so you can join from anywhere.' },

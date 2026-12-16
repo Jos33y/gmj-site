@@ -111,3 +111,20 @@ test('the 3-Day Programme runs to 2pm on Wednesday and Thursday', () => {
   assert.equal(thu.state, 'live');
   assert.notEqual(nextUp(at('2026-12-17', '14:01'))?.state, 'live');
 });
+
+test('named services: first Monday, first and last Thursday', () => {
+  const os = occurrences(lagos('2027-01-01'), lagos('2027-02-01'));
+  const title = (id: string) => os.find((o) => o.id === id)?.title;
+  assert.equal(title('prophetic-hour-2027-01-04'), 'I Must Tell Jesus');
+  assert.equal(title('prophetic-hour-2027-01-11'), 'Prophetic Hour');
+  assert.equal(title('thursday-2027-01-07'), 'Anointing Service');
+  assert.equal(title('thursday-2027-01-14'), 'Thursday Service');
+  assert.equal(title('thursday-2027-01-28'), 'Let My People Go');
+});
+
+test('3-Day Programme sessions carry the live stream start', () => {
+  const o = occurrences(lagos('2027-01-18'), lagos('2027-01-24')).find((x) => x.kind === 'three-day')!;
+  assert.equal(o.sessions[0]!.stream?.toISOString(), lagos('2027-01-20', '08:00').toISOString());
+  assert.equal(o.sessions[1]!.stream?.toISOString(), lagos('2027-01-21', '07:00').toISOString());
+  assert.equal(o.sessions[2]!.stream, undefined);
+});

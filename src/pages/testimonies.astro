@@ -3,6 +3,7 @@ import Page from '@/layouts/Page.astro';
 import { site } from '@/config/site';
 import { passage, verseHtml } from '@/lib/passage';
 import { prayConfigured } from '@/lib/pray/api';
+import { anniversaryTestimonies } from '@/content/testimonies';
 
 const verse = passage('Revelation 12:11')[0]!;
 ---
@@ -62,6 +63,22 @@ const verse = passage('Revelation 12:11')[0]!;
           <button class="btn-quiet" type="button" data-t-again>Share another testimony</button>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="band day sunk" aria-labelledby="anniv-h">
+    <div class="wrap">
+      <h2 id="anniv-h">Told at the 15th Anniversary</h2>
+      <p class="muted sub">From the anniversary brochure, Divine Touch from the God of All Possibilities, November 2026.</p>
+      <ol class="list printed">
+        {anniversaryTestimonies.map((t) => (
+          <li class="t">
+            <h3 class="t-title">{t.title}</h3>
+            <blockquote class="t-text">{t.text}</blockquote>
+            <p class="t-who small muted">{t.who}</p>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -241,6 +258,9 @@ const verse = passage('Revelation 12:11')[0]!;
 
   .list { list-style: none; padding: 0; margin-top: var(--space-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--space-7) clamp(var(--space-6), 5vw, var(--space-9)); }
   .list :global(.t) { display: grid; gap: var(--space-3); align-content: start; padding-top: var(--space-4); border-top: 3px solid var(--day-text); }
+  .sub { margin-top: var(--space-2); max-width: 60ch; }
+  .printed .t-title { font: 600 var(--step-body) / 1.35 var(--font-body); }
+  .printed .t-text { font-size: var(--step-body); line-height: 1.6; }
   .list :global(.t-text) { margin: 0; font: 400 var(--step-lead) / 1.5 var(--font-display); white-space: pre-line; }
   .note { margin-top: var(--space-6); max-width: 52ch; }
   .older { margin-top: var(--space-6); }

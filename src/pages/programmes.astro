@@ -69,6 +69,7 @@ const iso = (d: Date) => d.toISOString();
                           <li data-session-end={iso(s.end)}>
                             <p class="p-day">{s.label}</p>
                             <p class="small">{dayName(s.start)} {dayNum(s.start)}, {fmtTime(s.start)}</p>
+                            {s.stream && <p class="small muted">Live stream {fmtTime(s.stream)}</p>}
                             {s.theme && <p class="small muted">{s.theme}</p>}
                             <p class="caption muted" data-local-start={iso(s.start)} hidden></p>
                           </li>
@@ -84,6 +85,35 @@ const iso = (d: Date) => d.toISOString();
           </ol>
         </section>
       ))}
+    </div>
+  </section>
+
+  <section class="band day sunk" aria-labelledby="year-h">
+    <div class="wrap">
+      <h2 id="year-h">Through the year</h2>
+      <div class="ygrid">
+        <div>
+          <h3 class="y-head">Every month</h3>
+          <dl class="ylist">
+            <div><dt>I Must Tell Jesus</dt><dd>First Monday, the Prophetic Hour online</dd></div>
+            <div><dt>Anointing Service</dt><dd>First Thursday</dd></div>
+            <div><dt>Let My People Go</dt><dd>Last Thursday</dd></div>
+            <div><dt>3-Day Programme</dt><dd>Third week, Wednesday to the Friday vigil. Live stream from 8:00am on Wednesday, 7:00am on Thursday and 9:00pm on Friday</dd></div>
+            <div><dt>Cross Over Service</dt><dd>Last night of the month, from 9:00pm</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3 class="y-head">Every quarter</h3>
+          <dl class="ylist"><div><dt>72 Hours with God</dt><dd>Three days of prayer on the mountain, dates as announced</dd></div></dl>
+          <h3 class="y-head">Every year</h3>
+          <dl class="ylist">
+            <div><dt><a href="/covenant-of-his-mercy">Covenant of His Mercy</a></dt><dd>May</dd></div>
+            <div><dt>You and Your Prophet</dt><dd>Dates as announced</dd></div>
+            <div><dt>It Ought Not to Be So</dt><dd>Dates as announced</dd></div>
+          </dl>
+          <p class="small muted">Upper Room meetings are announced on the mountain and on the live stream.</p>
+        </div>
+      </div>
     </div>
   </section>
 </Page>
@@ -127,6 +157,14 @@ const iso = (d: Date) => d.toISOString();
 </script>
 
 <style>
+  .ygrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) clamp(var(--space-6), 5vw, var(--space-9)); margin-top: var(--space-6); }
+  .y-head { font-size: var(--step-h4); margin: var(--space-5) 0 var(--space-3); }
+  .ygrid > div > .y-head:first-child { margin-top: 0; }
+  .ylist { margin: 0; display: grid; }
+  .ylist div { display: grid; grid-template-columns: 13rem 1fr; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--day-line); }
+  .ylist dt { font-weight: 600; }
+  .ylist dd { margin: 0; color: var(--day-text-muted); }
+  @media (max-width: 900px) { .ygrid { grid-template-columns: 1fr; } .ylist div { grid-template-columns: 1fr; gap: var(--space-1); } }
   .intro { padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter) clamp(var(--space-8), 7vw, var(--space-10)); }
   .intro-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
   .on-now { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--space-3); padding: 2px 10px; border-radius: var(--radius-pill); background: var(--seal-red); color: #fff; font-size: var(--step-small); font-weight: 600; vertical-align: middle; }

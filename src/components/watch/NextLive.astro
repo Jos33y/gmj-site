@@ -32,7 +32,7 @@ import { site } from '@/config/site';
         .filter((o) => o.online)
         .flatMap((o) => o.sessions.filter((s) => !s.allDay).map((s) => ({
           title: o.title,
-          start: o.streamStart && o.streamStart > s.start && o.streamStart < s.end ? o.streamStart : s.start,
+          start: s.stream ?? (o.streamStart && o.streamStart > s.start && o.streamStart < s.end ? o.streamStart : s.start),
           end: s.end,
         })))
         .sort((a, b) => a.start.getTime() - b.start.getTime());

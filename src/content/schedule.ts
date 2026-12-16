@@ -13,7 +13,7 @@ export type Kind =
   | 'special'
   | 'outreach';
 
-export interface Session { label: string; start: string; end: string } // 'HH:MM', end may pass midnight
+export interface Session { label: string; start: string; end: string; stream?: string } // 'HH:MM', end may pass midnight; stream = live stream start
 export interface DaySessions { offsetDays: number; sessions: Session[]; theme?: string }
 
 export const rules = {
@@ -40,12 +40,18 @@ export const rules = {
     title: '3-Day Monthly Programme',
     nthWeekday: { n: 3, weekday: 3 }, // third Wednesday, runs Wednesday to Friday
     days: [
-      { offsetDays: 0, sessions: [{ label: 'Wednesday', start: '07:00', end: '14:00' }] },
-      { offsetDays: 1, sessions: [{ label: 'Thursday', start: '06:00', end: '14:00' }] },
+      { offsetDays: 0, sessions: [{ label: 'Wednesday', start: '07:00', end: '14:00', stream: '08:00' }] },
+      { offsetDays: 1, sessions: [{ label: 'Thursday', start: '06:00', end: '14:00', stream: '07:00' }] },
       { offsetDays: 2, sessions: [{ label: 'Friday vigil', start: '21:00', end: '05:00' }] },
     ] as DaySessions[],
     leadInDays: 2, // shown as Next Up from the Monday of that week
     skipMonths: ['2026-05'] as string[], // CONFIRM: Covenant of His Mercy replaced May's programme
+  },
+  // Named services, from the 15th Anniversary brochure (Nov 2026) and matched against the 2026 themes.
+  named: {
+    firstMonday: 'I Must Tell Jesus', // the Prophetic Hour on the first Monday of the month
+    firstThursday: 'Anointing Service',
+    lastThursday: 'Let My People Go',
   },
   crossOver: {
     title: 'Cross Over Service',
