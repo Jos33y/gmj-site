@@ -1,5 +1,15 @@
 /* Base styles. Tokens come from src/design/tokens.ts via the Base layout. */
 
+/* The loud voice (declarations, prayer points) takes the seal's condensed lettering; the hand is for notes on photos and maps. */
+@font-face { font-family: 'Anton'; src: url('/fonts/anton.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Caveat'; src: url('/fonts/caveat.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+:root {
+  --font-loud: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+  --blood: #140103; --crimson: #7A0710; --royal: #2F40BB; --royal-deep: #1C2784; --gold: #F6B92B; --plum: #2B0A33; --cyan: #6FC3DC;
+  --beat: 500ms; /* 120 beats a minute: the pace of the prayer */
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 80px; }

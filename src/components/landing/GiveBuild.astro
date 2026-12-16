@@ -1,0 +1,45 @@
+---
+// Give: the new building, drawing itself, and the two ways to give. Plum and gold.
+import Edifice from '@/components/building/Edifice.astro';
+import { site } from '@/config/site';
+const b = site.building;
+const naira = (n: number) => (n >= 1e9 ? `₦${n / 1e9} billion` : `₦${n.toLocaleString('en-GB')}`);
+---
+<section class="gb" aria-labelledby="gb-h">
+  <div class="in">
+    <div class="copy">
+      <p class="lbl">The new building</p>
+      <h2 id="gb-h">Put your name<br />on a block</h2>
+      <p class="lead">A new edifice is rising on the mountain, with room for the family that keeps coming. Any gift, of any size, puts a name on a block of the wall.</p>
+      <dl class="figs">
+        <div><dt>Building fund</dt><dd>{naira(b.target)}</dd></div>
+        <div><dt>Dedication</dt><dd>{b.dedication}</dd></div>
+      </dl>
+      <div class="acts">
+        <a class="btn" href="/building">Pledge a brick</a>
+        <a class="btn-line" href="/give">Tithe, offering and seed</a>
+      </div>
+    </div>
+    <div class="draw"><Edifice compact /></div>
+  </div>
+</section>
+
+<style>
+  .gb { background: var(--plum); color: #fff; padding: clamp(72px, 9vw, 140px) var(--gutter); overflow: hidden;
+    /* The drawing was made for night surfaces; here it draws in white and gold. */
+    --night-text: #ffffff; --night-text-muted: #e4cfe8; --night-heading: var(--gold); --night-line: rgb(255 255 255 / 0.12); --sky-gold-200: var(--gold); }
+  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .copy { display: grid; gap: 20px; justify-items: start; }
+  .lbl { font-weight: 600; color: var(--gold); }
+  h2 { font: 400 clamp(3rem, 1.2rem + 6vw, 7rem) / 0.86 var(--font-loud); text-transform: uppercase; color: #fff; letter-spacing: 0; }
+  .lead { max-width: 42ch; color: #f1e3f4; }
+  .figs { display: flex; flex-wrap: wrap; gap: 28px; }
+  .figs dt { font-size: var(--step-small); color: #e4cfe8; }
+  .figs dd { margin: 0; font: 400 clamp(2rem, 1.2rem + 2.4vw, 3.4rem) / 1 var(--font-loud); color: var(--gold); }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .gb .btn { background: var(--gold); color: var(--plum); }
+  .gb .btn:hover { background: #fff; }
+  .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 1.5px #fff; }
+  .gb :focus-visible { outline-color: var(--gold); }
+  @media (max-width: 900px) { .in { grid-template-columns: 1fr; } }
+</style>

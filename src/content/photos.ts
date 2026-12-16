@@ -30,7 +30,3 @@ export const photos = {
   prophetPreaching: { src: prophetPreaching, alt: 'Prophet S.S.A. Oruku preaching at the altar, with sunflowers behind him', caption: 'Early 2026' },
 } as const;
 
-export const homeStrip = [
-  photos.worshipPacked, photos.covenantArms, photos.programmePrayer, photos.anniversaryBanner,
-  photos.covenantWhite, photos.womenLaughing, photos.rallyStreet, photos.saxophone,
-];

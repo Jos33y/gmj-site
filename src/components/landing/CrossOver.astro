@@ -1,0 +1,82 @@
+---
+// The next Cross Over, counting down in the loud face. In December it carries the year: the word
+// for the new year is revealed at Lagos midnight on the team page and the 2026 page.
+import { upcoming } from '@/lib/schedule/engine';
+import { fmtTime } from '@/lib/schedule/format';
+
+const now = new Date();
+const co = upcoming(now, 40).find((o) => o.kind === 'cross-over');
+const start = co?.start ?? null;
+const end = co?.end ?? null;
+const month = (d: Date) => new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'Africa/Lagos' }).format(d);
+const year = (d: Date) => Number(new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'Africa/Lagos' }).format(d));
+const into = start ? new Date(start.getTime() + 2 * 86400e3) : null;
+const yearEnd = start && into && year(into) !== year(start);
+const dayLabel = start ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Lagos' }).format(start) : '';
+---
+{start && end && into && (
+  <section class="co" data-co data-start={start.toISOString()} data-end={end.toISOString()} aria-labelledby="co-h">
+    <div class="in">
+      <p class="lbl">{dayLabel}, from {fmtTime(start)}, on the mountain and online</p>
+      <h2 id="co-h">{yearEnd ? <>Cross over<br />into {year(into)}</> : <>Cross over<br />into {month(into)}</>}</h2>
+      <div class="clock" aria-hidden="true" data-clock>
+        {['days', 'hours', 'minutes', 'seconds'].map((u) => <div><span class="n" data-u={u}>00</span><span class="u">{u}</span></div>)}
+      </div>
+      <p class="status" data-co-status role="status">Cross Over Night begins on {dayLabel} at {fmtTime(start)}.</p>
+      <p class="more">
+        {yearEnd ? 'We end the year together on the mountain. At midnight, the word for the new year.' : 'On the last night of every month the family keeps watch together, and crosses into the new month in prayer.'}
+      </p>
+      <div class="acts">
+        {yearEnd && <a class="btn" href="/2026">2026 on the Mountain</a>}
+        <a class="btn-line" href="/visit">Come to the mountain</a>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-co]');
+  if (root) {
+    const start = new Date(root.dataset.start!).getTime(), end = new Date(root.dataset.end!).getTime();
+    const cells = Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-u]')].map((e) => [e.dataset.u!, e]));
+    const status = root.querySelector<HTMLElement>('[data-co-status]')!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let lastStatus = '';
+    const tick = () => {
+      const now = Date.now();
+      let left = Math.max(0, start - now);
+      const d = Math.floor(left / 86400e3); left -= d * 86400e3;
+      const h = Math.floor(left / 3600e3); left -= h * 3600e3;
+      const m = Math.floor(left / 60e3); const s = Math.floor((left - m * 60e3) / 1000);
+      const v = { days: pad(d), hours: pad(h), minutes: pad(m), seconds: pad(s) } as Record<string, string>;
+      for (const k in v) if (cells[k]!.textContent !== v[k]) {
+        cells[k]!.textContent = v[k]!;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) cells[k]!.animate([{ transform: 'translateY(-0.25em)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.9,.1,1)' });
+      }
+      // Announce only changes of state, not every second.
+      const st = now >= end ? 'Cross Over Night has ended. Watch the replay on YouTube.' : now >= start ? 'Cross Over Night is live now. Join the family on the mountain or online.' : status.textContent!;
+      if (st !== lastStatus) { status.textContent = st; lastStatus = st; }
+      root.classList.toggle('live', now >= start && now < end);
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>
+
+<style>
+  .co { background: #0b0204; color: #fff; padding: clamp(80px, 10vw, 150px) var(--gutter); overflow: hidden; position: relative; }
+  .co::after { content: ''; position: absolute; inset: auto -10% -60% -10%; height: 90%; background: radial-gradient(closest-side, rgb(246 185 43 / 0.28), transparent); pointer-events: none; }
+  .in { position: relative; z-index: 1; max-width: var(--content); margin-inline: auto; display: grid; gap: 20px; }
+  .lbl { font-weight: 600; color: var(--gold); }
+  h2 { font: 400 clamp(3.4rem, 1.4rem + 8vw, 10rem) / 0.86 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: #fff; }
+  .clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 24px); margin-top: 8px; max-width: 980px; }
+  .clock div { display: grid; border-top: 3px solid var(--gold); padding-top: 10px; }
+  .n { font: 400 clamp(2.8rem, 1rem + 7vw, 8rem) / 1 var(--font-loud); color: var(--gold); font-variant-numeric: tabular-nums; display: inline-block; }
+  .u { font-size: var(--step-small); font-weight: 600; color: #f3dcc0; }
+  .status { font-weight: 600; font-size: var(--step-lead); }
+  .more { max-width: 50ch; color: #f3dcc0; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 1.5px #fff; }
+  .co :focus-visible { outline-color: var(--gold); }
+  .live h2 { color: var(--gold); }
+</style>

@@ -1,0 +1,47 @@
+---
+// Brush strokes bursting out from a centre, drawn on the beat when they come into view.
+// Rough edges come from a turbulence filter, so they read as paint, not vector lines.
+interface Props { seed?: number; rays?: number; colors?: string[]; cx?: number; cy?: number; class?: string }
+const { seed = 11, rays = 22, colors = ['#fff', '#F6B92B'], cx = 500, cy = 520, class: cls } = Astro.props;
+let x = seed;
+const rnd = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+const strokes = Array.from({ length: rays }, (_, i) => {
+  const a = (i / rays) * Math.PI * 2 + rnd() * 0.25;
+  const r0 = 150 + rnd() * 120, r1 = 340 + rnd() * 260;
+  const bend = (rnd() - 0.5) * 60;
+  const p = (r: number, b = 0) => [cx + Math.cos(a) * r - Math.sin(a) * b, cy + Math.sin(a) * r + Math.cos(a) * b].map((v) => v.toFixed(1));
+  const [ax, ay] = p(r0), [bx, by] = p((r0 + r1) / 2, bend), [ex, ey] = p(r1);
+  return { d: `M${ax} ${ay}Q${bx} ${by} ${ex} ${ey}`, w: 6 + rnd() * 26, c: colors[i % colors.length], o: 0.55 + rnd() * 0.45, i };
+});
+const fid = `rough${seed}`;
+---
+<svg class:list={['brush', cls]} viewBox="0 0 1000 1040" aria-hidden="true" data-brush>
+  <defs>
+    <filter id={fid} x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed={seed} />
+      <feDisplacementMap in="SourceGraphic" scale="14" />
+    </filter>
+  </defs>
+  <g filter={`url(#${fid})`}>
+    {strokes.map((s) => (
+      <path d={s.d} stroke={s.c} stroke-width={s.w.toFixed(1)} stroke-opacity={s.o.toFixed(2)} pathLength="1" style={`--i:${s.i}`} />
+    ))}
+  </g>
+</svg>
+
+<script>
+  import { onView, calm } from '@/scripts/beat';
+  document.querySelectorAll<SVGSVGElement>('[data-brush]').forEach((svg) => {
+    if (calm()) { svg.classList.add('drawn'); return; }
+    onView(svg, () => svg.classList.add('drawn'), 0.3);
+  });
+</script>
+
+<style>
+  .brush path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .brush path { stroke-dashoffset: 1; }
+    .brush.drawn path { animation: paint 520ms cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * var(--beat) / 4); }
+  }
+  @keyframes paint { to { stroke-dashoffset: 0; } }
+</style>

@@ -58,7 +58,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .site-header.night::before { background: color-mix(in srgb, var(--night-surface) 88%, transparent); }
   .site-header.day { color: var(--day-text); border-bottom: 1px solid var(--day-line); }
   .site-header.day::before { background: color-mix(in srgb, var(--day-surface) 90%, transparent); }
-  .site-header.overlay { position: absolute; inset: 0 0 auto 0; border-bottom-color: transparent; }
+  .site-header.overlay { position: absolute; inset: 0 0 auto 0; border-bottom-color: transparent; background: linear-gradient(180deg, rgb(0 0 0 / 0.38), transparent); }
   .site-header.overlay::before { display: none; }
   .bar { max-width: var(--content); margin-inline: auto; display: flex; align-items: center; gap: var(--space-5); min-height: 72px; }
   .brand { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; margin-inline-end: auto; }

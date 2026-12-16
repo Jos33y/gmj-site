@@ -1,0 +1,56 @@
+---
+// The Prophet, briefly and with dignity: the man, the call, and how it began. The full story is on About.
+import { Image } from 'astro:assets';
+import { site } from '@/config/site';
+import cut from '@/assets/home/cut-portrait.webp';
+---
+<section class="pp" aria-labelledby="pp-h">
+  <div class="in">
+    <div class="copy">
+      <p class="lbl">The founder</p>
+      <h2 id="pp-h">Prophet<br />S.S.A. Oruku</h2>
+      <p class="lead">{site.founder.name} received the call on 11 November 2011. He leads the Prophetic Hour every Monday, the Thursday Service on the mountain, the 3-Day Monthly Programme, and the seasons of prayer through the year. At the start of every month he gives the family a word, with a scripture and a prophecy to hold on to.</p>
+      <p class="began">It began with seven people, every Thursday at 7:00am, in front of his office: his staff, his wife and himself.</p>
+      <a class="more" href="/about">How the mountain began</a>
+    </div>
+    <div class="art" data-pp>
+      <span class="disc" aria-hidden="true"></span>
+      <Image class="cut" src={cut} alt="Prophet S.S.A. Oruku, seated, in a cream suit" widths={[400, 700, 894]} sizes="(max-width: 860px) 90vw, 46vw" loading="lazy" />
+      <p class="hand" aria-hidden="true">called 11.11.2011</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onView, calm } from '@/scripts/beat';
+  const a = document.querySelector<HTMLElement>('[data-pp]');
+  if (a && !calm()) { a.classList.add('wait'); onView(a, () => a.classList.add('shown'), 0.25); }
+</script>
+
+<style>
+  .pp { background: #fff; color: var(--blood); padding: clamp(72px, 9vw, 140px) var(--gutter) 0; overflow: hidden; }
+  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: end; }
+  .copy { display: grid; gap: 20px; justify-items: start; padding-bottom: clamp(72px, 9vw, 140px); }
+  .lbl { font-weight: 600; color: var(--seal-red); }
+  h2 { font: 400 clamp(3.2rem, 1.2rem + 7vw, 8.4rem) / 0.86 var(--font-loud); text-transform: uppercase; color: var(--blood); letter-spacing: 0; }
+  .lead { max-width: 46ch; font-size: var(--step-lead); }
+  .began { padding-left: 20px; border-left: 4px solid var(--seal-red); max-width: 40ch; font: italic 400 clamp(1.3rem, 1rem + 1vw, 1.75rem) / 1.3 var(--font-display); }
+  .more { font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--seal-red); min-height: 44px; display: inline-flex; align-items: center; }
+  .art { position: relative; display: grid; justify-items: center; align-self: end; }
+  .disc { position: absolute; left: 50%; bottom: 8%; width: 92%; aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); background: var(--seal-red); }
+  .art :global(.cut) { position: relative; width: min(100%, 560px); height: auto; }
+  .hand { position: absolute; right: 2%; top: 10%; font: 700 clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem) / 1 var(--font-hand); color: var(--seal-red); transform: rotate(-7deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wait .disc { transform: translateX(-50%) scale(0); }
+    .wait :global(.cut) { transform: translateY(12%); opacity: 0; }
+    .wait .hand { opacity: 0; }
+    .disc, .art :global(.cut), .hand { transition: transform 900ms cubic-bezier(.2,.9,.2,1), opacity 700ms ease-out; }
+    .shown .disc { transform: translateX(-50%) scale(1); }
+    .shown :global(.cut) { transform: none; opacity: 1; transition-delay: var(--beat); }
+    .shown .hand { opacity: 1; transition-delay: calc(var(--beat) * 3); }
+  }
+  @media (max-width: 860px) {
+    .in { grid-template-columns: 1fr; }
+    .copy { padding-bottom: 0; }
+  }
+</style>

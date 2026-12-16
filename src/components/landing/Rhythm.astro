@@ -1,0 +1,92 @@
+---
+// When to come: the regular week as four loud rows, each with what is on now or next, in Lagos
+// time and the visitor's own. Worked out again in the browser every minute.
+import { weekRows } from '@/lib/schedule/week';
+
+const rows = weekRows(new Date());
+const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return { n: `${h % 12 || 12}:${String(m).padStart(2, '0')}`, ap: h >= 12 ? 'pm' : 'am' }; };
+const tone: Record<string, string> = { 'prophetic-hour': 'royal', thursday: 'red', 'three-day': 'gold', 'cross-over': 'blood' };
+---
+<section class="rh" aria-labelledby="rh-h">
+  <div class="in">
+    <div class="head">
+      <h2 id="rh-h">When to come up<br />the mountain</h2>
+      <a class="all" href="/programmes">The next five weeks</a>
+    </div>
+    <ol class="rows">
+      {rows.map((r) => {
+        const x = t(r.time);
+        return (
+          <li class={tone[r.kind]}>
+            <a href="/programmes" class="row">
+              <span class="time">{x.n}<small>{x.ap}</small></span>
+              <span class="what"><span class="when">{r.when}</span><span class="title">{r.title}</span><span class="where">{r.where}</span></span>
+              <span class:list={['next', { live: r.live }]} data-row={r.kind}>
+                <span data-status><span data-status-text>{r.status}</span></span>
+                <span class="local" data-local-start={r.localStart ?? undefined} hidden></span>
+                <span class="note" data-note hidden={!r.note}>{r.note}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initLocalTimes } from '@/scripts/localtime';
+  import { weekRows } from '@/lib/schedule/week';
+  import { lagos } from '@/lib/schedule/engine';
+  const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
+  const offset = at ? lagos(at[1]!, at[2]!).getTime() - Date.now() : 0;
+  function update() {
+    for (const r of weekRows(new Date(Date.now() + offset))) {
+      const box = document.querySelector<HTMLElement>(`[data-row="${r.kind}"]`);
+      if (!box) continue;
+      box.classList.toggle('live', r.live);
+      box.querySelector('[data-status-text]')!.textContent = r.status;
+      const local = box.querySelector<HTMLElement>('.local')!;
+      if (r.localStart) local.dataset.localStart = r.localStart; else { delete local.dataset.localStart; local.hidden = true; }
+      const note = box.querySelector<HTMLElement>('[data-note]')!;
+      note.textContent = r.note ?? ''; note.hidden = !r.note;
+    }
+    initLocalTimes();
+  }
+  update();
+  setInterval(update, 60000);
+</script>
+
+<style>
+  .rh { background: #fff; color: var(--blood); padding: clamp(72px, 9vw, 140px) var(--gutter); }
+  .in { max-width: var(--content); margin-inline: auto; }
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(28px, 4vw, 56px); }
+  h2 { font: 400 clamp(2.6rem, 1.2rem + 5vw, 6rem) / 0.9 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); }
+  .all { font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: var(--seal-red); min-height: 44px; display: inline-flex; align-items: center; }
+  .rows { list-style: none; padding: 0; }
+  .rows li { border-top: 3px solid var(--blood); }
+  .rows li:last-child { border-bottom: 3px solid var(--blood); }
+  .row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 20px; align-items: center; padding: clamp(14px, 2vw, 24px) 0; text-decoration: none; color: inherit; position: relative; isolation: isolate; }
+  .row::before { content: ''; position: absolute; inset: 0 -3vw; z-index: -1; background: var(--c); transform: scaleY(0); transform-origin: bottom; transition: transform 320ms cubic-bezier(.2,.8,.2,1); }
+  .row:hover::before, .row:focus-visible::before { transform: scaleY(1); }
+  .row:hover, .row:focus-visible { color: var(--on); }
+  .royal { --c: var(--royal); --on: #fff; --k: var(--royal); }
+  .red { --c: var(--seal-red); --on: #fff; --k: var(--seal-red); }
+  .gold { --c: var(--gold); --on: var(--blood); --k: #b07500; }
+  .blood { --c: var(--blood); --on: #fff; --k: var(--blood); }
+  .time { font: 400 clamp(3.4rem, 1.6rem + 7vw, 8.5rem) / 0.85 var(--font-loud); color: var(--k); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .row:hover .time, .row:focus-visible .time { color: inherit; }
+  .time small { font-size: 0.4em; margin-left: 0.08em; }
+  .what { display: grid; gap: 2px; }
+  .when { font-weight: 600; }
+  .title { font: 400 clamp(1.6rem, 1.1rem + 1.6vw, 2.5rem) / 1 var(--font-loud); text-transform: uppercase; }
+  .where { font-size: var(--step-small); }
+  .next { display: grid; gap: 2px; font-size: var(--step-small); text-align: end; }
+  .next.live [data-status] { font-weight: 700; }
+  .next.live [data-status]::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--seal-red); margin-right: 8px; }
+  .local, .note { opacity: 0.85; }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr; gap: 6px; }
+    .next { text-align: start; }
+  }
+</style>

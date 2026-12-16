@@ -1,21 +1,29 @@
 ---
+// The homepage, in the mountain's own order: Prayer, then the prophetic Word, then Praise.
 import Page from '@/layouts/Page.astro';
-import NextUpHero from '@/components/home/NextUpHero.astro';
-import WhoWeAre from '@/components/home/WhoWeAre.astro';
-import WordForTheMonth from '@/components/home/WordForTheMonth.astro';
-import WeekAtAGlance from '@/components/home/WeekAtAGlance.astro';
-import PhotoStrip from '@/components/home/PhotoStrip.astro';
-import MorningSection from '@/components/home/MorningSection.astro';
-import VisitMountain from '@/components/home/VisitMountain.astro';
-import YearBand from '@/components/year/YearBand.astro';
+import PrayerHero from '@/components/landing/PrayerHero.astro';
+import PrayWithUs from '@/components/landing/PrayWithUs.astro';
+import Statement from '@/components/landing/Statement.astro';
+import TheWord from '@/components/landing/TheWord.astro';
+import Rhythm from '@/components/landing/Rhythm.astro';
+import CrossOver from '@/components/landing/CrossOver.astro';
+import WatchNow from '@/components/landing/WatchNow.astro';
+import Praise from '@/components/landing/Praise.astro';
+import Prophet from '@/components/landing/Prophet.astro';
+import VisitRoute from '@/components/landing/VisitRoute.astro';
+import GiveBuild from '@/components/landing/GiveBuild.astro';
 ---
-<Page>
-  <NextUpHero />
-  <YearBand />
-  <WhoWeAre />
-  <WordForTheMonth />
-  <WeekAtAGlance />
-  <PhotoStrip />
-  <MorningSection />
-  <VisitMountain />
+<Page overlayHeader>
+  <link slot="head" rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
+  <PrayerHero />
+  <PrayWithUs />
+  <Statement />
+  <TheWord />
+  <Rhythm />
+  <CrossOver />
+  <WatchNow />
+  <Praise />
+  <Prophet />
+  <VisitRoute />
+  <GiveBuild />
 </Page>

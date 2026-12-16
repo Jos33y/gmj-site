@@ -1,0 +1,105 @@
+---
+// Come up the mountain: the real streets of Abule Egba (OpenStreetMap), drawn by hand in the seal's
+// cyan, from the Lagos-Abeokuta Expressway up Adepegba Street to the gate on Shode Street.
+import { streets, buildings, project } from '@/lib/abuleEgba';
+import { rules } from '@/content/schedule';
+import { site } from '@/config/site';
+
+const [gx, gy] = project(site.location.lat, site.location.lon);
+const a = site.address;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [number, number]; return `${h % 12 || 12}:${String(m).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
+const rank = { major: 0, main: 1, street: 2, lane: 3 } as const;
+const sorted = [...streets].sort((x, y) => rank[y.cls] - rank[x.cls]);
+const adepegba = streets.find((s) => s.name === 'Adepegba Street');
+---
+<section class="vr" aria-labelledby="vr-h">
+  <div class="in">
+    <figure class="map" data-map>
+      <svg viewBox="90 40 1110 760" role="img" aria-labelledby="map-cap">
+        <defs>
+          <filter id="hand" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" />
+            <feDisplacementMap in="SourceGraphic" scale="6" />
+          </filter>
+        </defs>
+        <g class="blocks">{buildings.map((b) => <path d={b} />)}</g>
+        <g filter="url(#hand)">
+          {sorted.map((s, i) => <path class:list={['rd', s.cls, { adepegba: s.name === 'Adepegba Street' }]} d={s.d} pathLength="1" style={`--i:${i % 24}`} />)}
+        </g>
+        {adepegba && <path class="route" d={adepegba.d} pathLength="1" filter="url(#hand)" />}
+        <g class="pin" transform={`translate(${gx.toFixed(1)} ${gy.toFixed(1)})`}>
+          <circle class="pulse" r="22" />
+          <circle r="13" class="dot" />
+          <circle r="5" fill="#fff" />
+        </g>
+        <text class="hand-l gate" x={gx + 26} y={gy - 18}>the gate, 6/8 Shode Street</text>
+        <text class="hand-l adep" x="720" y="232" transform="rotate(-52 720 232)">Adepegba Street</text>
+        <text class="hand-l expr" x="170" y="600" transform="rotate(33 170 600)">Lagos-Abeokuta Expressway</text>
+      </svg>
+      <figcaption id="map-cap" class="cap">The streets around the mountain in Abule Egba, with the gate on Shode Street, off Adepegba Street. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</figcaption>
+    </figure>
+    <div class="copy">
+      <h2 id="vr-h">Come up<br />the mountain</h2>
+      <address>{a.street}<br />{a.road}<br />{a.area}, {a.city}</address>
+      <p>Turn off the Lagos-Abeokuta Expressway at Abule Egba into Adepegba Street; Shode Street is off it. The Thursday Service opens at {t(rules.thursday.start)}.</p>
+      <p>Coming for the 3-Day Programme? Chalets on the mountain are open for the three days. There is nothing to book: come and stay.</p>
+      <div class="acts">
+        <a class="btn" href={site.mapsLink} rel="noopener">Open in Google Maps</a>
+        <a class="btn-line" href={tel(site.helplines[0]!)}>Call {site.helplines[0]}</a>
+      </div>
+      <a class="more" href="/visit">What to bring, and staying the night</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onView, calm } from '@/scripts/beat';
+  const m = document.querySelector<HTMLElement>('[data-map]');
+  if (m) { if (calm()) m.classList.add('drawn'); else { m.classList.add('wait'); onView(m, () => m.classList.add('drawn'), 0.25); } }
+</script>
+
+<style>
+  .vr { background: var(--cyan); color: var(--blood); padding: clamp(72px, 9vw, 140px) var(--gutter); overflow: hidden; }
+  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .map { margin: 0; }
+  .map svg { width: 100%; height: auto; overflow: visible; }
+  .blocks path { fill: rgb(20 1 3 / 0.08); }
+  .rd { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .rd.major { stroke: var(--blood); stroke-width: 22; }
+  .rd.main { stroke: var(--blood); stroke-width: 9; }
+  .rd.street { stroke: #fff; stroke-width: 5; }
+  .rd.lane { stroke: #fff; stroke-width: 2.5; opacity: 0.8; }
+  .route { fill: none; stroke: var(--seal-red); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .dot { fill: var(--seal-red); stroke: #fff; stroke-width: 4; }
+  .pulse { fill: none; stroke: var(--seal-red); stroke-width: 3; opacity: 0; }
+  .hand-l { font: 700 30px var(--font-hand); fill: var(--blood); }
+  .hand-l.gate { font-size: 46px; fill: var(--seal-red); paint-order: stroke; stroke: #fff; stroke-width: 6px; }
+  .hand-l.expr { fill: #fff; font-size: 34px; paint-order: stroke; stroke: var(--blood); stroke-width: 6px; }
+  .cap { font-size: var(--step-caption); margin-top: 10px; max-width: 70ch; }
+  .copy { display: grid; gap: 18px; justify-items: start; }
+  h2 { font: 400 clamp(3rem, 1.2rem + 6vw, 7rem) / 0.86 var(--font-loud); text-transform: uppercase; color: var(--blood); letter-spacing: 0; }
+  address { font: 500 var(--step-h3) / 1.3 var(--font-display); font-style: normal; }
+  .copy p { max-width: 44ch; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .vr .btn { background: var(--blood); color: #fff; }
+  .vr .btn:hover { background: var(--seal-red); }
+  .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius-pill); color: var(--blood); font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 2px var(--blood); }
+  .more { font-weight: 600; text-decoration-thickness: 2px; min-height: 44px; display: inline-flex; align-items: center; }
+  .vr :focus-visible { outline-color: var(--blood); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wait .rd, .wait .route { stroke-dashoffset: 1; }
+    .wait .hand-l, .wait .pin { opacity: 0; }
+    .drawn .rd { animation: draw 1400ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: calc(var(--i) * 40ms); }
+    .drawn .route { animation: draw 1600ms cubic-bezier(.4,0,.2,1) 1400ms forwards; }
+    .drawn .pin { animation: pop 500ms cubic-bezier(.2,1.6,.4,1) 2800ms both; transform-box: fill-box; }
+    .drawn .hand-l { animation: fade 600ms ease-out 3100ms both; }
+    .drawn .pulse { animation: ping calc(var(--beat) * 4) ease-out 3300ms infinite; }
+  }
+  .drawn .pulse { transform-origin: center; transform-box: fill-box; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ping { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.2); } }
+  @media (max-width: 900px) { .in { grid-template-columns: 1fr; } }
+</style>

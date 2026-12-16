@@ -1,0 +1,214 @@
+---
+// Praise, after answered prayer: gold and the family's own colours. Numbers roll like a stadium
+// board, the photographs move like a procession, and a tap opens them like a status.
+import { Image, getImage } from 'astro:assets';
+import { photos } from '@/content/photos';
+import { services } from '@/content/watch';
+import { totals } from '@/content/year2026';
+import { anniversaryTestimonies } from '@/content/testimonies';
+import sax from '@/assets/home/cut-sax.webp';
+import women from '@/assets/home/cut-women.webp';
+import gWorship from '@/assets/home/worship-packed-gold.jpg';
+import gArms from '@/assets/home/covenant-arms-raised-gold.jpg';
+import gRally from '@/assets/home/rally-street-gold.jpg';
+import gWhite from '@/assets/home/covenant-white-day-gold.jpg';
+import gPrayer from '@/assets/home/programme-prayer-gold.jpg';
+import gHall from '@/assets/home/hall-hands-raised-gold.jpg';
+
+const years = new Date().getUTCFullYear() - 2011 - (new Date().getUTCMonth() < 10 ? 1 : 0);
+const nums = [
+  { n: years, label: 'Years on the mountain' },
+  { n: services.filter((s) => !s.upcoming).length, label: 'Services streamed since 2020' },
+  { n: totals.hours, label: 'Hours of prayer streamed in 2026' },
+  { n: totals.views, label: 'Times the family watched in 2026' },
+];
+// Each moment: the full colour photo for the story, and a print (gold) or colour tile for the reel.
+const P = photos;
+const moments = [
+  { p: P.worshipPacked, tile: gWorship }, { p: P.saxophone }, { p: P.covenantArms, tile: gArms, tall: true }, { p: P.womenLaughing },
+  { p: P.rallyStreet, tile: gRally }, { p: P.anniversaryBanner }, { p: P.covenantWhite, tile: gWhite, tall: true }, { p: P.hallHands, tile: gHall },
+  { p: P.programmePrayer, tile: gPrayer, tall: true }, { p: P.prophetPreaching },
+];
+const story = await Promise.all(moments.map(async (m) => ({ src: (await getImage({ src: m.p.src, width: 1200, format: 'webp' })).src, alt: m.p.alt, caption: m.p.caption })));
+const words = ['Joy', 'The music', 'Arms raised', 'Laughter', 'On the street', 'Fifteen years', 'In white', 'A full hall', 'Prayer', 'The Word'];
+const quotes = [anniversaryTestimonies[2]!, anniversaryTestimonies[3]!];
+const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2).join(' ');
+---
+<section class="pr" data-praise aria-labelledby="pr-h">
+  <div class="in head">
+    <Image class="sax" src={sax} alt="" widths={[300, 500]} sizes="30vw" loading="lazy" />
+    <h2 id="pr-h">Fifteen years<em>of His faithfulness, since 11 November 2011</em></h2>
+    <Image class="women" src={women} alt="" widths={[300, 560]} sizes="34vw" loading="lazy" />
+  </div>
+  <div class="in">
+    <dl class="nums" data-nums>
+      {nums.map((x) => <div><dt>{x.label}</dt><dd class="odo" data-n={x.n}><span class="visually-hidden">{x.n.toLocaleString('en-GB')}</span><span class="dig" aria-hidden="true">{x.n.toLocaleString('en-GB')}</span></dd></div>)}
+    </dl>
+  </div>
+  <p class="in tip">Tap a photograph to see the moment.</p>
+  <div class="reels" data-reels>
+    {[0, 1].map((row) => (
+      <div class="reel" data-reel={row}>
+        {[0, 1].map((copy) => (row ? [...moments].reverse() : moments).map((m) => {
+          const i = moments.indexOf(m);
+          return (
+            <button type="button" class:list={['tile', { tall: m.tall }]} data-i={i} tabindex={copy ? -1 : undefined} aria-hidden={copy ? 'true' : undefined} aria-label={`${words[i]}: ${m.p.caption}`}>
+              <Image src={m.tile ?? m.p.src} alt="" widths={[320, 560]} sizes="300px" loading="lazy" />
+            </button>
+          );
+        }))}
+      </div>
+    ))}
+  </div>
+  <div class="in testi">
+    {quotes.map((q) => (
+      <figure>
+        <p class="tt">{q.title}</p>
+        <blockquote>“{short(q.text)}”</blockquote>
+        <figcaption>{q.who}, from the 15th Anniversary testimonies</figcaption>
+      </figure>
+    ))}
+    <div class="cta">
+      <p>Did God answer a prayer you brought to the mountain?</p>
+      <a class="btn-plum" href="/testimonies">Tell what God has done</a>
+    </div>
+  </div>
+
+  <dialog class="story" data-story aria-label="Moments on the mountain">
+    <div class="bars" aria-hidden="true">{story.map(() => <i><b></b></i>)}</div>
+    <button class="x" type="button" data-x aria-label="Close">×</button>
+    <div class="stage"><img data-img alt="" /><button class="nav prev" type="button" data-prev aria-label="Previous photograph"></button><button class="nav nxt" type="button" data-next aria-label="Next photograph"></button></div>
+    <p class="cap"><b data-word></b><span data-cap></span></p>
+  </dialog>
+  <script type="application/json" data-moments set:html={JSON.stringify(story.map((s, i) => ({ ...s, word: words[i] })))} />
+</section>
+
+<script>
+  import { calm, onView } from '@/scripts/beat';
+  const root = document.querySelector<HTMLElement>('[data-praise]')!;
+
+  // Numbers roll up like a scoreboard, digit columns sliding into place.
+  const odos = [...root.querySelectorAll<HTMLElement>('.odo')];
+  if (!calm()) {
+    odos.forEach((o) => {
+      const s = Number(o.dataset.n).toLocaleString('en-GB');
+      o.querySelector('.dig')!.innerHTML = [...s].map((ch) => (/\d/.test(ch) ? `<span class="d" aria-hidden="true" data-v="${ch}">${'0123456789'.split('').map((d) => `<span>${d}</span>`).join('')}</span>` : `<span class="c" aria-hidden="true">${ch}</span>`)).join('');
+    });
+    onView(root.querySelector('[data-nums]'), () => root.querySelectorAll<HTMLElement>('.d').forEach((d, i) => { d.style.transitionDelay = `${i * 70}ms`; d.style.transform = `translateY(-${d.dataset.v}em)`; }), 0.4);
+    // The dancers come in from the sides as the section arrives.
+    onView(root.querySelector('.head'), () => root.classList.add('in-view'), 0.2);
+  } else root.classList.add('in-view');
+
+  // The reels move like a procession, faster while the page is scrolling. Paused off screen.
+  const reels = [...root.querySelectorAll<HTMLElement>('[data-reel]')];
+  if (!calm()) {
+    let x = [0, 0], last = scrollY, boost = 0, on = false, raf = 0;
+    const loop = () => {
+      const v = scrollY - last; last = scrollY; boost = boost * 0.9 + Math.abs(v) * 0.1;
+      const sp = 0.5 + boost * 0.5;
+      reels.forEach((r, i) => {
+        const w = r.scrollWidth / 2;
+        x[i] = i ? (x[i]! + sp) % w : (x[i]! - sp) % w;
+        const t = i ? x[i]! - w : x[i]!;
+        r.style.transform = `translate3d(${t}px,0,0)`;
+      });
+      if (on) raf = requestAnimationFrame(loop);
+    };
+    new IntersectionObserver((es) => { on = es[0]!.isIntersecting; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(loop); }).observe(root.querySelector('[data-reels]')!);
+  } else root.querySelector<HTMLElement>('[data-reels]')!.classList.add('still');
+
+  // The story viewer: full screen, one moment after another, like a status.
+  const data: { src: string; alt: string; caption: string; word: string }[] = JSON.parse(root.querySelector('[data-moments]')!.textContent!);
+  const dlg = root.querySelector<HTMLDialogElement>('[data-story]')!;
+  const img = dlg.querySelector<HTMLImageElement>('[data-img]')!;
+  const bars = [...dlg.querySelectorAll<HTMLElement>('.bars b')];
+  let i = 0, timer = 0, opener: HTMLElement | null = null;
+  const show = (k: number) => {
+    i = (k + data.length) % data.length;
+    const d = data[i]!;
+    img.src = d.src; img.alt = d.alt;
+    dlg.querySelector('[data-word]')!.textContent = d.word;
+    dlg.querySelector('[data-cap]')!.textContent = d.caption;
+    bars.forEach((b, n) => { b.style.transition = 'none'; b.style.width = n < i ? '100%' : '0'; });
+    const cur = bars[i]!; void cur.offsetWidth;
+    if (!calm()) { cur.style.transition = 'width 4.5s linear'; img.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }], { duration: 4600, easing: 'ease-out', fill: 'forwards' }); }
+    cur.style.width = '100%';
+    clearTimeout(timer);
+    if (!calm()) timer = window.setTimeout(() => (i === data.length - 1 ? dlg.close() : show(i + 1)), 4500);
+  };
+  root.querySelector('[data-reels]')!.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-i]');
+    if (!b) return;
+    opener = b; dlg.showModal(); show(Number(b.dataset.i));
+  });
+  dlg.querySelector('[data-next]')!.addEventListener('click', () => show(i + 1));
+  dlg.querySelector('[data-prev]')!.addEventListener('click', () => show(i - 1));
+  dlg.querySelector('[data-x]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  dlg.addEventListener('close', () => { clearTimeout(timer); opener?.focus(); });
+</script>
+
+<style>
+  .pr { background: var(--gold); color: var(--plum); padding: clamp(80px, 10vw, 150px) 0 clamp(72px, 9vw, 130px); overflow: hidden; }
+  .in { max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); }
+  .head { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 2fr); align-items: end; gap: 12px; }
+  h2 { grid-column: 2; position: relative; z-index: 1; text-align: center; font: 400 clamp(3.4rem, 1rem + 10vw, 11rem) / 0.84 var(--font-loud); text-transform: uppercase; color: var(--plum); letter-spacing: 0; }
+  h2 em { display: block; margin-top: 0.3em; font: italic 400 clamp(1.3rem, 0.9rem + 1.6vw, 2.4rem) / 1.1 var(--font-display); text-transform: none; }
+  .head :global(.sax), .head :global(.women) { width: 100%; height: auto; align-self: end; }
+  .head :global(.sax) { grid-column: 1; grid-row: 1; }
+  .head :global(.women) { grid-column: 3; grid-row: 1; transform-origin: bottom; }
+  h2 { grid-row: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pr:not(.in-view) .head :global(.sax) { transform: translateX(-120%) rotate(-8deg); }
+    .pr:not(.in-view) .head :global(.women) { transform: translateX(120%) rotate(8deg); }
+    .head :global(.sax), .head :global(.women) { transition: transform 1100ms cubic-bezier(.2,.9,.2,1.1); }
+    .head :global(.women) { transition-delay: var(--beat); }
+  }
+  .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: clamp(48px, 7vw, 96px) 0 clamp(40px, 6vw, 72px); border-top: 4px solid var(--plum); padding-top: 20px; }
+  .nums div { display: flex; flex-direction: column-reverse; justify-content: start; gap: 6px; }
+  .nums dt { font-weight: 600; }
+  .odo { margin: 0; font: 400 clamp(2.6rem, 1rem + 5vw, 6.5rem) / 1 var(--font-loud); height: 1em; overflow: hidden; font-variant-numeric: tabular-nums; }
+  .dig { display: flex; }
+  .odo :global(.d) { display: flex; flex-direction: column; transition: transform 1700ms cubic-bezier(.16,1,.3,1); }
+  .odo :global(.d span), .odo :global(.c) { height: 1em; line-height: 1; }
+  .tip { font-size: var(--step-small); font-weight: 600; margin-bottom: 14px; }
+  .reels { display: grid; gap: 12px; transform: rotate(-2.5deg); margin: 0 -40px clamp(56px, 8vw, 110px); }
+  .reel { display: flex; gap: 12px; width: max-content; will-change: transform; }
+  .reels.still { overflow-x: auto; transform: none; margin-inline: 0; padding-inline: var(--gutter); }
+  .tile { flex: none; border: 0; padding: 0; width: clamp(200px, 24vw, 330px); aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: var(--plum); cursor: pointer; }
+  .tile.tall { aspect-ratio: 3 / 4; width: clamp(150px, 18vw, 250px); }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms; }
+  .tile:hover :global(img) { transform: scale(1.06); }
+  .tile:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+  .testi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+  .testi figure { margin: 0; display: grid; gap: 12px; }
+  .tt { font: 400 1.4rem / 1 var(--font-loud); text-transform: uppercase; }
+  .testi blockquote { margin: 0; font: 500 clamp(1.35rem, 1rem + 1vw, 1.9rem) / 1.2 var(--font-body); letter-spacing: -0.01em; }
+  .testi figcaption { font: italic 400 1.05rem var(--font-display); }
+  .cta { display: grid; gap: 14px; justify-items: start; }
+  .btn-plum { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--plum); color: var(--gold); font-weight: 600; text-decoration: none; }
+  .btn-plum:hover { background: #000; }
+  .pr :focus-visible { outline-color: var(--plum); }
+  .story { padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #000; color: #fff; margin: 0; }
+  .story[open] { display: flex; flex-direction: column; }
+  .story::backdrop { background: #000; }
+  .bars { display: flex; gap: 4px; padding: 12px 12px 0; }
+  .bars i { flex: 1; height: 3px; background: rgb(255 255 255 / 0.3); border-radius: 2px; overflow: hidden; }
+  .bars b { display: block; height: 100%; width: 0; background: #fff; }
+  .stage { flex: 1; position: relative; display: grid; place-items: center; overflow: hidden; min-height: 0; }
+  .stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .nav { position: absolute; top: 0; bottom: 0; width: 40%; border: 0; background: transparent; cursor: pointer; }
+  .prev { left: 0; } .nxt { right: 0; }
+  .x { position: absolute; top: 22px; right: 12px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.18); color: #fff; font-size: 24px; cursor: pointer; }
+  .cap { padding: 14px 18px 24px; }
+  .cap b { display: block; font: 400 1.7rem / 1 var(--font-loud); text-transform: uppercase; margin-bottom: 4px; }
+  .story :focus-visible { outline-color: #fff; }
+  @media (max-width: 900px) {
+    .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+    .testi { grid-template-columns: 1fr; }
+    .head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+    h2 { grid-column: 1 / -1; grid-row: 1; margin-bottom: 20px; }
+    .head :global(.sax) { grid-column: 1; grid-row: 2; }
+    .head :global(.women) { grid-column: 2; grid-row: 2; }
+  }
+</style>

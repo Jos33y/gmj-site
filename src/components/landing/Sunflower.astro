@@ -1,0 +1,50 @@
+---
+// A sunflower from the altar, drawn in one line weight: petals and a seed head set by the golden
+// angle. It draws itself, petal by petal, when it comes into view.
+interface Props { size?: number; color?: string; class?: string; stem?: boolean }
+const { color = '#F6B92B', class: cls, stem = true } = Astro.props;
+const C = 200, R = 46, petals = 26;
+const petal = (i: number) => {
+  const a = (i / petals) * Math.PI * 2 + (i % 2 ? 0.06 : 0);
+  const len = 92 + (i % 3) * 10, w = 15;
+  const tip = [C + Math.cos(a) * (R + len), C + Math.sin(a) * (R + len)];
+  const base = (s: number) => [C + Math.cos(a + s) * R, C + Math.sin(a + s) * R];
+  const ctrl = (s: number) => [C + Math.cos(a) * (R + len * 0.55) - Math.sin(a) * w * s, C + Math.sin(a) * (R + len * 0.55) + Math.cos(a) * w * s];
+  const [b1, b2, c1, c2] = [base(-0.13), base(0.13), ctrl(-1), ctrl(1)];
+  const f = (p: number[]) => `${p[0]!.toFixed(1)} ${p[1]!.toFixed(1)}`;
+  return `M${f(b1)}Q${f(c1)} ${f(tip)}Q${f(c2)} ${f(b2)}`;
+};
+const seeds = Array.from({ length: 140 }, (_, i) => {
+  const r = Math.sqrt(i / 140) * (R - 6), a = i * 2.39996;
+  return [C + Math.cos(a) * r, C + Math.sin(a) * r];
+});
+---
+<svg class:list={['sun', cls]} viewBox={stem ? '0 0 400 760' : '0 0 400 400'} aria-hidden="true" data-sun style={`--c:${color}`}>
+  {stem && <path class="ln stem" d="M200 250 C 196 380, 214 470, 196 760" pathLength="1" />}
+  {stem && <path class="ln leaf" d="M202 470 C 250 430, 300 440, 330 470 C 290 500, 240 500, 202 470" pathLength="1" />}
+  {stem && <path class="ln leaf" d="M198 590 C 150 550, 100 556, 70 586 C 110 616, 160 616, 198 590" pathLength="1" />}
+  {Array.from({ length: petals }, (_, i) => <path class="ln petal" d={petal(i)} pathLength="1" style={`--i:${i}`} />)}
+  <circle class="ln ring" cx={C} cy={C} r={R} pathLength="1" />
+  <g class="seeds">{seeds.map(([x, y], i) => <circle cx={x!.toFixed(1)} cy={y!.toFixed(1)} r="2.2" style={`--i:${i}`} />)}</g>
+</svg>
+
+<script>
+  import { onView, calm } from '@/scripts/beat';
+  document.querySelectorAll<SVGSVGElement>('[data-sun]').forEach((s) => (calm() ? s.classList.add('drawn') : onView(s, () => s.classList.add('drawn'), 0.3)));
+</script>
+
+<style>
+  .sun { overflow: visible; }
+  .ln { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .seeds circle { fill: var(--c); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ln { stroke-dashoffset: 1; }
+    .seeds circle { opacity: 0; }
+    .drawn .stem, .drawn .leaf { animation: draw 1800ms cubic-bezier(.4,0,.2,1) forwards; }
+    .drawn .ring { animation: draw 900ms ease-out 600ms forwards; }
+    .drawn .petal { animation: draw 900ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: calc(1000ms + var(--i) * 70ms); }
+    .drawn .seeds circle { animation: seed 400ms ease-out forwards; animation-delay: calc(1400ms + var(--i) * 9ms); }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes seed { to { opacity: 1; } }
+</style>

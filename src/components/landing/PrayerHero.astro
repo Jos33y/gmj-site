@@ -1,0 +1,226 @@
+---
+// Prayer first. The week's prayer point builds three times on the beat, louder each round, over
+// red prints of the family praying; then everything holds on one photograph. Next Up stays live
+// (src/scripts/nextup.ts fills the data-f fields every 30 seconds).
+import { Image } from 'astro:assets';
+import { nextUp, upcoming } from '@/lib/schedule/engine';
+import { fmtTime, fmtLongDay } from '@/lib/schedule/format';
+import { site } from '@/config/site';
+import held from '@/assets/photos/worship-packed.jpg';
+import c1 from '@/assets/home/programme-prayer-red.jpg';
+import c2 from '@/assets/home/worship-packed-red.jpg';
+import c3 from '@/assets/home/hall-hands-raised-red.jpg';
+import c4 from '@/assets/home/covenant-arms-raised-red.jpg';
+import c5 from '@/assets/home/hall-from-rear-red.jpg';
+
+const now = new Date();
+const n = nextUp(now);
+const o = n?.occurrence;
+const s = n?.session ?? o?.sessions[0];
+const status = n?.state === 'live' ? 'Live now' : n?.state === 'just-ended' ? 'Just ended' : 'Next up';
+
+// The prayer of the week: the theme of what is on or next, else the next programme that has one.
+const withTheme = [o, ...upcoming(now, 12)].find((x) => x?.theme);
+const line = withTheme?.theme ?? 'Good morning, Jesus';
+// The line under it: the programme's tag ("It ought not to be so"), else a short tagline, else the
+// day's own theme, else the scripture.
+const KEEP = /^(God|Jesus|Lord|Christ|Holy|Spirit|His|He|Him)$/;
+const sentence = (t: string) => t.split(' ').map((w, i) => (i === 0 || KEEP.test(w) ? w : w.toLowerCase())).join(' ');
+const tagged = withTheme?.tagline?.match(/Tagged:\s*(.+?)\.?$/)?.[1];
+const dayTheme = withTheme?.sessions.find((x) => x.end > now && x.theme)?.theme;
+const sub = tagged ? `${sentence(tagged)}.`
+  : withTheme?.tagline && withTheme.tagline.length <= 60 ? withTheme.tagline
+  : dayTheme && dayTheme !== line ? dayTheme
+  : withTheme?.scripture.join(', ') ?? '';
+const thisWeek = withTheme && withTheme.start.getTime() - now.getTime() < 6 * 86400e3;
+const kick = thisWeek ? 'This week on the mountain we pray' : 'On the mountain we pray';
+
+// Up to three lines, balanced by length, for the chant.
+const words = line.split(/\s+/);
+const rows = words.length <= 2 ? words : (() => {
+  const total = line.length, out: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (cur && next.length > total / 3 + 2 && out.length < 2) { out.push(cur); cur = w; } else cur = next;
+  }
+  out.push(cur);
+  return out;
+})();
+const cuts = [c1, c2, c3, c4, c5];
+---
+<section class="ph settled" data-nextup data-state={n?.state} data-kind={o?.kind} data-ph aria-labelledby="ph-title">
+  <script is:inline>
+    // Before the first paint: if the chant will play, start from the dark stage, not the photograph.
+    (function () { var s = document.currentScript.parentElement, seen = false;
+      try { seen = sessionStorage.getItem('gmj-chant') === '1'; } catch (e) {}
+      if (!seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) s.classList.remove('settled'); })();
+  </script>
+  <div class="cuts" aria-hidden="true">
+    {cuts.map((c) => <Image src={c} alt="" widths={[480, 900, 1316]} sizes="100vw" loading="eager" decoding="async" />)}
+  </div>
+  <Image class="held" src={held} alt="Worshippers on the mountain with arms raised, a woman in front singing with her eyes closed" widths={[480, 800, 1200, 1316]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <div class="wash" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+  <div class="chant" aria-hidden="true" data-chant>{rows.map((r) => <span>{r}</span>)}</div>
+
+  <div class="frame">
+    <p class="pos">Not a church but an <em>interdenominational</em> prayer mountain, in Abule Egba, Lagos.</p>
+    <div class="locked">
+      <p class="kick">{kick}</p>
+      <h1 id="ph-title">{line}</h1>
+      {sub && <p class="sub">{sub}</p>}
+      <div class="acts">
+        <a class="btn pray" href="#pray" data-pray><span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>Pray this with us</a>
+        <a class="btn-ghost" href="/watch">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          Pray with the Prophet
+        </a>
+        <button class="again" type="button" data-again>Pray it again</button>
+      </div>
+      <div class="next" aria-live="polite">
+        <p class="badge"><span class="dot" aria-hidden="true"></span><span data-f="status">{status}</span></p>
+        <p class="nx"><strong data-f="title">{o?.title}</strong> <span data-f="when">{s ? `${fmtLongDay(s.start)}, ${fmtTime(s.start)}` : ''}</span></p>
+        <p class="nx small" data-f="count"></p>
+        <p class="nx small" data-f="local" hidden></p>
+        <p class="nx-acts small">
+          <a data-a="watch" href={`${site.channels.youtube}/live`} rel="noopener" hidden>Watch live</a>
+          <a data-a="replay" href={`${site.channels.youtube}/streams`} rel="noopener" hidden>Watch the replay</a>
+          <a data-a="remind" href="/programmes">Full schedule</a>
+          <a data-a="visit" href="/visit">Plan your visit</a>
+        </p>
+        <p class="hidden-f" data-f="theme" hidden></p><p class="hidden-f" data-f="scripture" hidden></p>
+      </div>
+    </div>
+  </div>
+  <button class="skip" type="button" data-skip hidden>Skip</button>
+</section>
+
+<script>
+  import { initNextUp } from '@/scripts/nextup';
+  import { BEAT, calm, sleep, fit } from '@/scripts/beat';
+  initNextUp();
+
+  const root = document.querySelector<HTMLElement>('[data-ph]')!;
+  const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const chant = q('[data-chant]'), cuts = [...root.querySelectorAll<HTMLElement>('.cuts img')];
+  const held = q('.held'), wash = q('.wash'), flash = q('.flash');
+  const locked = q('.locked'), pos = q('.pos'), skip = q<HTMLButtonElement>('[data-skip]');
+  const lines = [...chant.children] as HTMLElement[];
+  let run = 0;
+
+  const show = (el: HTMLElement, o: number) => (el.style.opacity = String(o));
+  function settle() {
+    root.classList.remove('playing');
+    root.classList.add('settled');
+    cuts.forEach((c) => show(c, 0));
+    [chant, wash, flash].forEach((e) => show(e, 0));
+    skip.hidden = true;
+  }
+
+  async function play() {
+    const me = ++run;
+    const alive = () => me === run;
+    root.classList.remove('settled');
+    root.classList.add('playing');
+    skip.hidden = false;
+    lines.forEach((l) => show(l, 0));
+    show(chant, 1);
+    // Three rounds, each louder and faster: the way a prayer point is said again and again.
+    const rounds = [
+      { max: 0.13, gap: BEAT, cut: 0.35, per: 1, wash: 0 },
+      { max: 0.2, gap: BEAT * 0.85, cut: 0.72, per: 2, wash: 0.45 },
+      { max: 0.3, gap: BEAT * 0.62, cut: 1, per: 2, wash: 0.8 },
+    ];
+    let ci = 0;
+    for (const [ri, r] of rounds.entries()) {
+      fit(chant, Math.min(innerWidth * r.max * (innerWidth > 900 ? 0.8 : 1), innerHeight * 0.3));
+      show(wash, r.wash);
+      for (const l of lines) {
+        if (!alive()) return;
+        l.animate([{ opacity: 0, transform: `scale(${1.8 + ri * 0.4})` }, { opacity: 1, transform: 'scale(1)' }], { duration: 280, easing: 'cubic-bezier(.2,.9,.1,1)', fill: 'forwards' });
+        if (ri === 2) chant.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 220 });
+        for (let k = 0; k < r.per; k++) {
+          const c = cuts[ci++ % cuts.length]!;
+          cuts.forEach((x) => show(x, 0));
+          show(c, r.cut);
+          c.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: r.gap / r.per + 120, easing: 'linear' });
+          await sleep(r.gap / r.per);
+        }
+      }
+      if (!alive()) return;
+      await sleep(r.gap * 0.6);
+      if (ri < 2) lines.forEach((l) => l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+      await sleep(180);
+    }
+    if (!alive()) return;
+    // The last line lands: a flash of light, then everything holds still.
+    flash.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    settle();
+    held.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 9000, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    [...locked.children, pos].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: BEAT + i * (BEAT / 2), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  }
+
+  // Once per visit: someone coming back to the homepage gets the held photograph at once.
+  let seen = false;
+  try { seen = sessionStorage.getItem('gmj-chant') === '1'; sessionStorage.setItem('gmj-chant', '1'); } catch { /* private mode */ }
+  if (calm() || seen) settle(); else play();
+  skip.addEventListener('click', () => { run++; settle(); });
+  q('[data-again]').addEventListener('click', () => { scrollTo({ top: 0 }); play(); });
+
+  // Pray this with us: rings go out on the beat, then the page goes down to the altar.
+  q('[data-pray]').addEventListener('click', () => {
+    if (calm()) return;
+    root.querySelectorAll<HTMLElement>('.ring').forEach((r, i) => r.animate([{ transform: 'scale(1)', opacity: 0.9 }, { transform: `scale(${2.2 + i * 0.6})`, opacity: 0 }], { duration: 1100, delay: i * (BEAT / 2), easing: 'ease-out' }));
+  });
+</script>
+
+<style>
+  .ph { position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; background: var(--blood); color: #fff; isolation: isolate; }
+  .cuts :global(img), .ph :global(.held) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cuts :global(img) { opacity: 0; object-position: 50% 30%; }
+  .ph :global(.held) { object-position: 36% 30%; transform-origin: 36% 32%; opacity: 0; }
+  .ph.settled :global(.held) { opacity: 1; }
+  .wash { position: absolute; inset: 0; background: var(--seal-red); mix-blend-mode: multiply; opacity: 0; transition: opacity 300ms; }
+  .scrim { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgb(20 1 3 / 0.6) 0%, rgb(20 1 3 / 0) 26%, rgb(20 1 3 / 0.25) 44%, rgb(20 1 3 / 0.92) 74%, var(--blood) 100%); }
+  .settled .scrim { opacity: 1; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .chant { position: absolute; inset: 0 4vw; display: grid; place-content: center; text-align: center; font: 400 13vw / 0.86 var(--font-loud); text-transform: uppercase; pointer-events: none; opacity: 0; }
+  .chant span { display: block; white-space: nowrap; opacity: 0; }
+
+  .frame { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; padding: 96px var(--gutter) clamp(28px, 5vh, 56px); max-width: var(--content); margin-inline: auto; pointer-events: none; }
+  .frame > * { pointer-events: auto; }
+  .pos { font: 500 clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem) / 1.25 var(--font-display); max-width: 30ch; opacity: 0; }
+  .pos em { font-style: italic; }
+  .locked { align-self: end; display: grid; gap: 0; opacity: 0; }
+  .settled .pos, .settled .locked { opacity: 1; }
+  .kick { font-weight: 600; color: #ffd3cf; margin-bottom: 8px; }
+  .locked h1 { font: 400 clamp(3.6rem, 1rem + 11vw, 11rem) / 0.86 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: #fff; max-width: 14ch; text-wrap: balance; }
+  .sub { font: italic 400 clamp(1.35rem, 1rem + 1.4vw, 2.2rem) / 1.15 var(--font-display); margin-top: 12px; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+  .btn.pray { position: relative; isolation: isolate; min-height: 52px; }
+  .ring { position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--seal-red); z-index: -1; opacity: 0; pointer-events: none; }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; text-decoration: none; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65); backdrop-filter: blur(8px); }
+  .btn-ghost:hover { background: rgb(255 255 255 / 0.2); }
+  .again { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .next { margin-top: 22px; display: grid; gap: 4px; color: #f6dcd9; max-width: 60ch; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 5px 12px 5px 10px; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.12); color: #fff; font-weight: 600; font-size: var(--step-small); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--seal-red); }
+  .nx strong { color: #fff; }
+  .nx-acts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .nx-acts a { color: #fff; font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
+  .hidden-f { display: none !important; }
+  .skip { position: absolute; right: 16px; bottom: 16px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.16); color: #fff; font-weight: 600; cursor: pointer; }
+  .ph :focus-visible { outline-color: #fff; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dot { animation: beat var(--beat) infinite; }
+  }
+  @keyframes beat { 0% { transform: scale(1.4); box-shadow: 0 0 0 0 rgb(217 23 28 / 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 9px rgb(217 23 28 / 0); } 100% { transform: scale(1); } }
+  @media (max-width: 700px) {
+    .ph { max-height: none; }
+    .locked h1 { font-size: clamp(3.2rem, 0.6rem + 14vw, 5.5rem); }
+    .frame { padding-top: 84px; }
+  }
+  @media (max-height: 700px) and (max-width: 700px) { .ph { height: auto; min-height: 100svh; } .frame { position: relative; min-height: 100svh; } }
+</style>
