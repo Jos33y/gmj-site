@@ -201,7 +201,7 @@ export function partOf(title: string): number | null {
 
 // ---------- services ----------
 
-export interface Part { id: string; seconds: number; start: string }
+export interface Part { id: string; seconds: number; start: string; live: boolean }
 export interface Service {
   slug: string;
   kind: WatchKind;
@@ -216,6 +216,8 @@ export interface Service {
   part: number | null;
   parts: Part[];
   upcoming: boolean;
+  live: boolean; // a part was still streaming when the list was synced
+  thumb: string | null; // the video's own thumbnail (the media team's artwork), best size available
 }
 
 const LAGOS_MS = 3600e3;
@@ -279,7 +281,9 @@ export function buildServices(videos: RawVideo[]): Service[] {
     const theme = main.theme ?? g.find((r) => r.theme)?.theme ?? null;
     const day = g.find((r) => r.day)?.day ?? null;
     const part = main.part;
-    const parts = g.filter((r) => r.secs >= 30 || g.length === 1).map((r) => ({ id: r.v.id, seconds: r.secs, start: r.start.toISOString() }));
+    // A part still streaming at sync time has no length yet: keep it, marked live, rather than drop it.
+    const isLive = (r: (typeof g)[number]) => r.v.live === 'live';
+    const parts = g.filter((r) => r.secs >= 30 || isLive(r) || g.length === 1).map((r) => ({ id: r.v.id, seconds: r.secs, start: r.start.toISOString(), live: isLive(r) }));
     const p = programmes[kind];
     let label = p.label;
     if (kind === 'cross-over' && main.date.slice(5, 7) === '12') label = 'Cross Over Night';
@@ -295,8 +299,10 @@ export function buildServices(videos: RawVideo[]): Service[] {
       seconds: g.reduce((n, r) => n + r.secs, 0),
       views: g.reduce((n, r) => n + (r.v.views || 0), 0),
       day, part,
-      parts: parts.length ? parts : [{ id: main.v.id, seconds: main.secs, start: main.start.toISOString() }],
+      parts: parts.length ? parts : [{ id: main.v.id, seconds: main.secs, start: main.start.toISOString(), live: isLive(main) }],
       upcoming: g.every((r) => r.v.live === 'upcoming'),
+      live: g.some(isLive),
+      thumb: g.find((r) => r.v.thumb)?.v.thumb ?? null,
     });
   }
 
@@ -309,5 +315,5 @@ export function buildServices(videos: RawVideo[]): Service[] {
     if (n) base += `-${n + 1}`;
     s.slug = base;
   }
-  return out.filter((s) => !s.upcoming && s.seconds > 0);
+  return out.filter((s) => !s.upcoming && (s.seconds > 0 || s.live));
 }

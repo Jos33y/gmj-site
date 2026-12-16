@@ -21,7 +21,7 @@ const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', 
       </div>
     </div>
     <div class="latest">
-      <Player service={latest} />
+      <Player service={latest} eager />
       <p class="l-cap small">Latest: <a href={`/watch/${latest.slug}`}>{latest.title === latest.programme ? latest.programme : latest.title}</a>, {day}</p>
     </div>
   </div>

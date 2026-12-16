@@ -45,7 +45,7 @@ const jsonLd = s ? JSON.stringify({
   '@type': 'VideoObject',
   name: `${label(s)}, ${longDay}`,
   description,
-  thumbnailUrl: [`https://i.ytimg.com/vi/${s.parts[0]!.id}/hqdefault.jpg`],
+  thumbnailUrl: [s.thumb ?? `https://i.ytimg.com/vi/${s.parts[0]!.id}/hqdefault.jpg`],
   uploadDate: s.start,
   duration: iso(s.parts.reduce((a, b) => (b.seconds > a.seconds ? b : a)).seconds),
   embedUrl: embed(s.parts[0]!.id, false),
@@ -67,13 +67,13 @@ const jsonLd = s ? JSON.stringify({
       <div class="wrap">
         <p class="crumb small"><a href="/watch">Watch</a><span aria-hidden="true">/</span><a href={`/watch/${progSlug}`}>{programmes[s.kind].label}</a></p>
         <div class="stage">
-          <Player service={s} heading="h1" />
+          <Player service={s} heading="h1" eager />
           {s.parts.length > 1 && (
             <div class="parts">
               <p class="small muted">This service was streamed in {s.parts.length} parts.</p>
               <ol>
                 {s.parts.map((pt, i) => (
-                  <li><button type="button" class="part" data-part data-src={embed(pt.id)} data-title={`${label(s)}, part ${i + 1}`} aria-pressed={i === 0 ? 'true' : 'false'}>Part {i + 1}<span class="muted">{hoursText(pt.seconds)}</span></button></li>
+                  <li><button type="button" class="part" data-part data-src={embed(pt.id)} data-title={`${label(s)}, part ${i + 1}`} aria-pressed={i === 0 ? 'true' : 'false'}>Part {i + 1}<span class="muted">{pt.live ? 'live when last checked' : hoursText(pt.seconds)}</span></button></li>
                 ))}
               </ol>
             </div>

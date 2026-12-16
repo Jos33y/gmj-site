@@ -1,13 +1,14 @@
 ---
 // A service, ready to play. Shows a typeset poster whose sky matches the hour the service
 // happened, and loads YouTube only when someone presses play (no cookies, no weight before that).
-// YouTube thumbnails are not used: many are the media team's flyers, which stay off the site.
+// Shows the video's own YouTube thumbnail (the media team's artwork; allowed on Watch pages from 16 Dec 2026).
+// The drawn poster underneath is the fallback when a video has no thumbnail or it fails to load.
 import type { Service } from '@/lib/watch/parse';
 import { skyOf, hoursText, embed } from '@/content/watch';
 import { sky as K } from '@/design/tokens';
 
-interface Props { service: Service; heading?: 'h1' | 'h2' | 'p'; href?: string }
-const { service: s, heading = 'p', href } = Astro.props;
+interface Props { service: Service; heading?: 'h1' | 'h2' | 'p'; href?: string; eager?: boolean }
+const { service: s, heading = 'p', href, eager = false } = Astro.props;
 const sky = skyOf(s);
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos' }).format(new Date(`${s.date}T12:00:00Z`));
 const prog = s.day && s.kind === 'three-day' ? `${s.programme}, day ${s.day}` : s.programme;
@@ -38,7 +39,8 @@ const sun = { dawn: { cx: 74, cy: 41, r: 6 }, day: { cx: 80, cy: 13, r: 3.6 }, n
         <path class="ridge far" d="M0 44 C14 41 22 38 33 39 S52 35 63 37 S84 41 100 39 V56.25 H0Z" />
         <path class="ridge near" d="M0 50 C12 49 20 46 31 46.5 C40 47 44 42 50 41.2 C56 42 60 46.5 70 46.8 C80 47 88 49 100 48.6 V56.25 H0Z" />
       </svg>
-      <span class="words" hidden={heading !== 'p'}>
+      {s.thumb && <img class="thumb" src={s.thumb} alt="" width="1280" height="720" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" onerror="this.remove()" />}
+      <span class="words" hidden={heading !== 'p' || Boolean(s.thumb)}>
         {showProg && <span class="p-prog">{prog}</span>}
         <span class="p-title">{s.title}</span>
         <span class="p-date">{day}</span>
@@ -92,6 +94,10 @@ const sun = { dawn: { cx: 74, cy: 41, r: 6 }, day: { cx: 80, cy: 13, r: 3.6 }, n
     background: var(--sky);
   }
   .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .thumb + .words, .poster:has(.thumb)::after { position: relative; }
+  .poster:has(.thumb)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(3 8 32 / 0.55), transparent 40%); pointer-events: none; }
+  .poster:has(.thumb) .play { z-index: 1; }
   .sun { fill: var(--sun); opacity: 0.85; }
   .far { fill: var(--ridge-far); opacity: 0.85; }
   .near { fill: var(--ridge-near); }

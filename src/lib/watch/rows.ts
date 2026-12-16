@@ -1,8 +1,8 @@
 // Archive rows. Used at build time and in the browser, so filtered results look exactly
 // like the first page that arrived with the HTML.
 
-/** Compact record in /watch/index.json: [slug, kind, programme, title, date, seconds, day] */
-export type Row = [string, string, string, string, string, number, number];
+/** Compact record in /watch/index.json: [slug, kind, programme, title, date, seconds, day, video id] */
+export type Row = [string, string, string, string, string, number, number, string];
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const TZ = { timeZone: 'UTC' } as const; // dates are already Lagos calendar dates
@@ -18,7 +18,7 @@ export function monthLabel(date: string): string {
   return new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', ...TZ }).format(new Date(`${date}T12:00:00Z`));
 }
 
-export function rowHtml([slug, kind, programme, title, date, secs, day]: Row): string {
+export function rowHtml([slug, kind, programme, title, date, secs, day, vid]: Row): string {
   const d = new Date(`${date}T12:00:00Z`);
   const dn = d.getUTCDate();
   const wd = new Intl.DateTimeFormat('en-GB', { weekday: 'short', ...TZ }).format(d);
@@ -26,8 +26,9 @@ export function rowHtml([slug, kind, programme, title, date, secs, day]: Row): s
   const sameAsProg = title === programme;
   return `<li class="row k-${kind}"><a href="/watch/${slug}">`
     + `<span class="r-date"><span class="r-dn">${dn}</span><span class="r-wd">${wd}</span></span>`
+    + `<span class="r-thumb">${vid ? `<img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`
     + `<span class="r-text">${sameAsProg ? '' : `<span class="r-prog">${esc(prog)}</span>`}<span class="r-title">${esc(sameAsProg ? prog : title)}</span></span>`
-    + `<span class="r-len">${length(secs)}</span>`
+    + `<span class="r-len">${secs < 0 ? 'Live' : length(secs)}</span>`
     + `</a></li>`;
 }
 

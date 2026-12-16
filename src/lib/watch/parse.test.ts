@@ -82,3 +82,28 @@ test('programme counts read naturally', async () => {
   assert.equal(countOf('special', 55), '55 special services');
   assert.equal(countOf('three-day', 161), '161 3-Day Programme services');
 });
+
+test('a stream that broke into two videos is one service in two parts (16 Dec 2026)', () => {
+  const t = '3 DAYS MONTHLY PROGRAMME (DAY 1) THEME: MY STORY MUST CHANGE';
+  const s = buildServices([
+    v({ title: t, actualStart: '2026-12-16T06:04:00Z', actualEnd: '2026-12-16T06:59:45Z', duration: 'PT55M45S' }),
+    v({ title: t, actualStart: '2026-12-16T07:08:00Z', actualEnd: '2026-12-16T11:56:59Z', duration: 'PT4H48M59S' }),
+  ]);
+  assert.equal(s.length, 1);
+  const w = s[0]!;
+  assert.equal(w.slug, '2026-12-16-3-day-programme-day-1');
+  assert.equal(w.title, 'My Story Must Change');
+  assert.deepEqual(w.parts.map((p) => p.seconds), [3345, 17339]); // earliest first
+  assert.equal(w.seconds, 3345 + 17339);
+});
+
+test('a part still streaming at sync time is kept, marked live', () => {
+  const t = '3 DAYS MONTHLY PROGRAMME (DAY 1) THEME: MY STORY MUST CHANGE';
+  const s = buildServices([
+    v({ title: t, actualStart: '2026-12-16T06:04:00Z', duration: 'PT55M45S' }),
+    v({ title: t, actualStart: '2026-12-16T07:08:00Z', duration: 'P0D', live: 'live' }),
+  ]);
+  assert.equal(s.length, 1);
+  assert.deepEqual(s[0]!.parts.map((p) => p.live), [false, true]);
+  assert.equal(s[0]!.live, true);
+});

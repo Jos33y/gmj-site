@@ -9,7 +9,7 @@ interface Props { kind: WatchKind | null }
 const { kind } = Astro.props;
 const PAGE = 60;
 const list = ofKind(kind);
-const rows: Row[] = list.slice(0, PAGE).map((s) => [s.slug, s.kind, s.programme, s.title, s.date, s.seconds, s.day ?? 0]);
+const rows: Row[] = list.slice(0, PAGE).map((s) => [s.slug, s.kind, s.programme, s.title, s.date, s.live && !s.seconds ? -1 : s.seconds, s.day ?? 0, s.parts[0]!.id]);
 const years = [...new Set(list.map((s) => s.date.slice(0, 4)))];
 const allCount = services.filter((s) => s.kind !== 'declaration').length;
 ---
@@ -137,11 +137,13 @@ const allCount = services.filter((s) => s.kind !== 'declaration').length;
   .list :global(.m-head) { font: 600 var(--step-small) / 1.3 var(--font-body); color: var(--day-text-muted); padding-bottom: var(--space-2); border-bottom: 1px solid var(--day-line); }
   .list :global(.rows) { list-style: none; padding: 0; }
   .list :global(.row a) {
-    display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; gap: var(--space-4); align-items: center;
+    display: grid; grid-template-columns: 6rem 8.5rem minmax(0, 1fr) auto; gap: var(--space-4); align-items: center;
     padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--day-line); text-decoration: none;
   }
   .list :global(.row a:hover) { background: var(--day-surface-sunk); }
   .list :global(.row a:hover .r-title) { text-decoration: underline; text-decoration-thickness: 1px; }
+  .list :global(.r-thumb) { display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; background: var(--day-surface-sunk); }
+  .list :global(.r-thumb img) { width: 100%; height: 100%; object-fit: cover; display: block; }
   .list :global(.r-date) { display: flex; align-items: baseline; gap: var(--space-2); }
   .list :global(.r-dn) { font: 500 var(--step-h3) / 1 var(--font-display); font-variant-numeric: tabular-nums; min-width: 1.4em; }
   .list :global(.r-wd) { font-size: var(--step-small); color: var(--day-text-muted); }
@@ -157,8 +159,8 @@ const allCount = services.filter((s) => s.kind !== 'declaration').length;
     .filters a { white-space: nowrap; }
   }
   @media (max-width: 560px) {
-    .list :global(.row a) { grid-template-columns: 3.4rem minmax(0, 1fr); }
-    .list :global(.r-len) { grid-column: 2; margin-top: calc(-1 * var(--space-2)); }
+    .list :global(.row a) { grid-template-columns: 2.6rem 6.5rem minmax(0, 1fr); gap: var(--space-3); }
+    .list :global(.r-len) { grid-column: 3; margin-top: calc(-1 * var(--space-2)); }
     .list :global(.r-wd) { display: none; }
   }
 </style>
