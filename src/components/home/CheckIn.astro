@@ -4,11 +4,15 @@
 import { site } from '@/config/site';
 import { monthThemes } from '@/content/schedule';
 import { prayConfigured } from '@/lib/pray/api';
+import { normaliseRefs } from '@/lib/scripture';
 
-const months = monthThemes.map((m) => ({ month: m.month, theme: m.theme, scripture: m.scripture }));
+// fallback: what to pray when the team has not set a point for today (the day's programme theme).
+interface Props { fallback?: { text: string; ref?: string } }
+const { fallback } = Astro.props;
+const months = monthThemes.map((m) => ({ month: m.month, theme: m.theme, scripture: normaliseRefs(m.scripture).join(', ') }));
 const cfg = site.checkin;
 ---
-<div class="checkin" data-checkin data-months={JSON.stringify(months)} data-count={String(cfg.personalCount)} data-from={cfg.morningFrom} data-until={cfg.morningUntil}>
+<div class="checkin" data-checkin data-fallback={fallback ? JSON.stringify(fallback) : undefined} data-months={JSON.stringify(months)} data-count={String(cfg.personalCount)} data-from={cfg.morningFrom} data-until={cfg.morningUntil}>
   {prayConfigured ? (
     <>
       <div class="ask" data-ask hidden>
@@ -61,7 +65,8 @@ const cfg = site.checkin;
         const rows: Altar[] = await morningAltar();
         document.dispatchEvent(new CustomEvent('gmj:altar', { detail: rows }));
         const total = rows.reduce((a, r) => a + r.n, 0);
-        if (!total) { altarLine.textContent = 'Be the first in the family to say good morning to Jesus today.'; return; }
+        // A handful is not worth announcing; from ten, the family on the altar is a real encouragement.
+        if (total < 10) { altarLine.textContent = ''; return; }
         const z = await loadZones();
         const countries = new Set(rows.map((r) => z[r.tz]?.[2]).filter(Boolean)).size;
         altarLine.textContent = `${total.toLocaleString('en-GB')} ${total === 1 ? 'person has' : 'people have'} said good morning to Jesus in the last day${countries > 1 ? `, in ${countries} countries` : ''}.`;
@@ -74,6 +79,10 @@ const cfg = site.checkin;
         const p = await prayerPoint();
         if (p) { text = p.point; ref = p.scripture ?? ''; }
       } catch { /* fall back below */ }
+      if (!text && root!.dataset.fallback) {
+        const f = JSON.parse(root!.dataset.fallback) as { text: string; ref?: string };
+        text = f.text; ref = f.ref ?? '';
+      }
       if (!text) {
         const m = months.find((x) => x.month === localDay().slice(0, 7));
         if (!m) return;
