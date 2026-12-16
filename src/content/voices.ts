@@ -13,7 +13,7 @@ export const storyWillChange: Voice = {
   id: 'story-will-change',
   src: '/audio/prayer-story-will-change.mp3',
   title: 'The story will change',
-  when: 'Prophet S.S.A. Oruku, 3-Day Programme, Wednesday 16 December 2026',
+  when: 'Prophet S.S.A. Oruku, 16\u00a0December\u00a02026',
   watch: 'https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6933s',
   lines: [
     { t: 0.4, text: 'I believe God.' },
@@ -29,7 +29,7 @@ export const gloryOfYourFathersHouse: Voice = {
   id: 'glory-fathers-house',
   src: '/audio/prayer-glory-fathers-house.mp3',
   title: 'The glory of your father’s house',
-  when: 'Prophet S.S.A. Oruku, 3-Day Programme, Wednesday 16 December 2026',
+  when: 'Prophet S.S.A. Oruku, 16\u00a0December\u00a02026',
   watch: 'https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7394s',
   lines: [
     { t: 0.2, text: 'Once you are here, and you are online,' },

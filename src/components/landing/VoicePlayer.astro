@@ -10,18 +10,17 @@ const all = voice.lines.map((l) => l.text).join(' ');
   <audio preload="none" src={voice.src}></audio>
   <div class="top">
     <button class="play" type="button" data-play aria-label={`Play: ${voice.title}`}>
-      <svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-      <svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
-      <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" pathLength="1" /></svg>
+      <svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><circle class="track" cx="33" cy="33" r="31.5" /><circle class="prog" cx="33" cy="33" r="31.5" pathLength="1" /></svg>
+      <svg class="i-play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+      <svg class="i-pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg>
     </button>
     <div class="meta">
       <p class="ttl">{voice.title}</p>
       <p class="who">{voice.when}</p>
     </div>
-    <span class="bars" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i style={`--i:${i}`}></i>)}</span>
   </div>
   <blockquote class="said" data-said aria-live="off"><span class="visually-hidden">{all}</span><span aria-hidden="true" data-line>{voice.lines[0]?.text}</span></blockquote>
-  <figcaption><a href={voice.watch} rel="noopener">Watch the moment on YouTube</a></figcaption>
+  <figcaption><a href={voice.watch} rel="noopener">Watch the moment on YouTube</a><span class="bars" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i style={`--i:${i}`}></i>)}</span></figcaption>
 </figure>
 
 <script>
@@ -29,7 +28,7 @@ const all = voice.lines.map((l) => l.text).join(' ');
     const audio = root.querySelector('audio')!;
     const btn = root.querySelector<HTMLButtonElement>('[data-play]')!;
     const lineEl = root.querySelector<HTMLElement>('[data-line]')!;
-    const ring = root.querySelector<SVGCircleElement>('.ring circle')!;
+    const ring = root.querySelector<SVGCircleElement>('.ring .prog')!;
     const lines: { t: number; text: string }[] = JSON.parse(root.dataset.lines!);
     let cur = -1;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,25 +60,34 @@ const all = voice.lines.map((l) => l.text).join(' ');
 </script>
 
 <style>
-  .vp { margin: 0; display: grid; gap: 14px; padding: 18px 20px 16px; border-radius: 18px; }
+  .vp { margin: 0; display: grid; gap: 10px; padding: 16px 18px 10px; border-radius: 18px; }
   .vp.night { background: rgb(0 0 0 / 0.28); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .vp.day { background: var(--blood); color: #fff; }
-  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
-  .play { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #fff; color: var(--seal-red); display: grid; place-items: center; cursor: pointer; }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+  /* The ring sits exactly 5px outside the 56px button: one centre for ring, circle and icon. */
+  .play { position: relative; flex: none; width: 56px; height: 56px; margin: 5px; border-radius: 50%; border: 0; padding: 0; background: #fff; color: var(--seal-red); display: grid; place-items: center; cursor: pointer; }
+  .play > svg { grid-area: 1 / 1; }
+  .i-play { transform: translateX(1px); }
   .play .i-pause, .playing .play .i-play { display: none; }
   .playing .play .i-pause { display: block; }
-  .ring { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); transform: rotate(-90deg); pointer-events: none; }
-  .ring circle { fill: none; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .ttl { font: 400 1.35rem / 1 var(--font-loud); text-transform: uppercase; }
-  .who { font-size: var(--step-caption); opacity: 0.9; }
-  .bars { display: flex; gap: 3px; align-items: center; height: 26px; }
-  .bars i { width: 4px; height: 30%; border-radius: 2px; background: currentColor; opacity: 0.7; }
-  .said { margin: 0; min-height: 2.3em; font: italic 400 clamp(1.35rem, 1rem + 1.3vw, 2rem) / 1.15 var(--font-display); }
-  .compact .said { font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); }
-  .vp figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--step-small); font-weight: 600; color: inherit; }
+  .ring { position: absolute; left: -5px; top: -5px; width: 66px; height: 66px; max-width: none; transform: rotate(-90deg); pointer-events: none; overflow: visible; }
+  .ring circle { fill: none; stroke-width: 3; }
+  .ring .track { stroke: rgb(255 255 255 / 0); }
+  .playing .ring .track { stroke: rgb(255 255 255 / 0.18); }
+  .ring .prog { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .meta { display: grid; gap: 2px; }
+  .ttl { font: 400 1.3rem / 1 var(--font-loud); text-transform: uppercase; }
+  .who { font-size: var(--step-caption); line-height: 1.35; opacity: 0.9; }
+  .said { margin: 0; min-height: 2.3em; font: italic 400 clamp(1.3rem, 1rem + 1vw, 1.8rem) / 1.15 var(--font-display); }
+  .compact .said { font-size: clamp(1.2rem, 1rem + 0.7vw, 1.5rem); }
+  .vp figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .vp figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--step-small); font-weight: 600; color: inherit; text-underline-offset: 4px; }
+  .bars { display: flex; gap: 3px; align-items: center; height: 22px; }
+  .bars i { width: 3px; height: 25%; border-radius: 2px; background: currentColor; opacity: 0.6; }
   .vp :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
     .playing .bars i { animation: vb 900ms ease-in-out infinite alternate; animation-delay: calc(var(--i) * 140ms); }
+    .ring .prog { transition: stroke-dashoffset 250ms linear; }
   }
   @keyframes vb { from { height: 20%; } to { height: 100%; } }
 </style>

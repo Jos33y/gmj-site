@@ -1,11 +1,10 @@
 ---
 // Prayer first. The week's prayer point builds three times on the beat, louder each round, over
-// red prints of the family praying; then everything holds on one photograph. Next Up stays live
-// (src/scripts/nextup.ts fills the data-f fields every 30 seconds).
+// red prints of the family praying, then lands as the headline over one photograph. Beside it,
+// the Next Up card (live countdown) or, when asked, the Prophet's own voice in the same place.
 import { Image } from 'astro:assets';
-import { nextUp, upcoming } from '@/lib/schedule/engine';
-import { fmtTime, fmtLongDay } from '@/lib/schedule/format';
-import { site } from '@/config/site';
+import { upcoming } from '@/lib/schedule/engine';
+import { nextCard } from '@/lib/schedule/card';
 import VoicePlayer from '@/components/landing/VoicePlayer.astro';
 import { storyWillChange } from '@/content/voices';
 import held from '@/assets/photos/worship-packed.jpg';
@@ -16,13 +15,10 @@ import c4 from '@/assets/home/covenant-arms-raised-red.jpg';
 import c5 from '@/assets/home/hall-from-rear-red.jpg';
 
 const now = new Date();
-const n = nextUp(now);
-const o = n?.occurrence;
-const s = n?.session ?? o?.sessions[0];
-const status = n?.state === 'live' ? 'Live now' : n?.state === 'just-ended' ? 'Just ended' : 'Next up';
+const card = nextCard(now);
 
 // The prayer of the week: the theme of what is on or next, else the next programme that has one.
-const withTheme = [o, ...upcoming(now, 12)].find((x) => x?.theme);
+const withTheme = upcoming(now, 12).find((x) => x.theme);
 const line = withTheme?.theme ?? 'Good morning, Jesus';
 // The line under it: the programme's tag ("It ought not to be so"), else a short tagline, else the
 // day's own theme, else the scripture.
@@ -50,8 +46,9 @@ const rows = words.length <= 2 ? words : (() => {
   return out;
 })();
 const cuts = [c1, c2, c3, c4, c5];
+const showTheme = card?.theme && card.theme.toLowerCase() !== line.toLowerCase() ? card.theme : '';
 ---
-<section class="ph settled" data-nextup data-state={n?.state} data-kind={o?.kind} data-ph aria-labelledby="ph-title">
+<section class="ph settled" data-ph data-line={line} aria-labelledby="ph-title">
   <script is:inline>
     // Before the first paint: if the chant will play, start from the dark stage, not the photograph.
     (function () { var s = document.currentScript.parentElement, seen = false;
@@ -61,7 +58,7 @@ const cuts = [c1, c2, c3, c4, c5];
   <div class="cuts" aria-hidden="true">
     {cuts.map((c) => <Image src={c} alt="" widths={[480, 900, 1316]} sizes="100vw" loading="eager" decoding="async" />)}
   </div>
-  <Image class="held" src={held} alt="Worshippers on the mountain with arms raised, a woman in front singing with her eyes closed" widths={[480, 800, 1200, 1316]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <Image class="held" src={held} alt="Worshippers on the mountain with arms raised, a woman in front singing with her eyes closed" widths={[480, 800, 1200, 1316]} sizes="(min-width: 900px) 66vw, 100vw" loading="eager" fetchpriority="high" />
   <div class="wash" aria-hidden="true"></div>
   <div class="scrim" aria-hidden="true"></div>
   <div class="flash" aria-hidden="true"></div>
@@ -69,59 +66,120 @@ const cuts = [c1, c2, c3, c4, c5];
 
   <div class="frame">
     <p class="pos">Not a church but an <em>interdenominational</em> prayer mountain, in Abule Egba, Lagos.</p>
-    <div class="locked">
-      <p class="kick">{kick}</p>
-      <h1 id="ph-title">{line}</h1>
-      {sub && <p class="sub">{sub}</p>}
-      <div class="acts">
-        <a class="btn pray" href="#pray" data-pray><span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>Pray this with us</a>
-        <button class="btn-ghost" type="button" data-hear aria-expanded="false" aria-controls="hear">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-          Hear the Prophet pray
-        </button>
-        <button class="again" type="button" data-again>Pray it again</button>
+    <div class="main">
+      <div class="lead">
+        <p class="kick">{kick}</p>
+        <h1 id="ph-title" data-h1>{line}</h1>
+        {sub && <p class="sub">{sub}</p>}
+        <div class="acts">
+          <a class="btn pray" href="#pray" data-pray><span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>Pray this with us</a>
+          <button class="btn-ghost" type="button" data-hear aria-expanded="false" aria-controls="hear">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            Hear the Prophet pray
+          </button>
+          <button class="again" type="button" data-again>Pray it again</button>
+        </div>
       </div>
-      <div class="next" aria-live="polite">
-        <p class="badge"><span class="dot" aria-hidden="true"></span><span data-f="status">{status}</span></p>
-        <p class="nx"><strong data-f="title">{o?.title}</strong> <span data-f="when">{s ? `${fmtLongDay(s.start)}, ${fmtTime(s.start)}` : ''}</span></p>
-        <p class="nx small" data-f="count"></p>
-        <p class="nx small" data-f="local" hidden></p>
-        <p class="nx-acts small">
-          <a data-a="watch" href={`${site.channels.youtube}/live`} rel="noopener" hidden>Watch live</a>
-          <a data-a="replay" href={`${site.channels.youtube}/streams`} rel="noopener" hidden>Watch the replay</a>
-          <a data-a="remind" href="/programmes">Full schedule</a>
-          <a data-a="visit" href="/visit">Plan your visit</a>
-        </p>
-        <p class="hidden-f" data-f="theme" hidden></p><p class="hidden-f" data-f="scripture" hidden></p>
+
+      <div class="slot">
+        {card && (
+          <div class="nu" data-nu data-state={card.state} aria-live="polite">
+            <p class="nu-label"><span class="dot" aria-hidden="true"></span><span data-k="label">{card.label}</span></p>
+            <p class="nu-title" data-k="title">{card.title}</p>
+            <ol class="dots" data-k="dots" hidden={!card.dots.length} aria-hidden="true">
+              {card.dots.map((d) => <li class={d.state}><i></i><span>{d.label}</span></li>)}
+            </ol>
+            <p class="nu-when" data-k="when">{card.when}</p>
+            <p class="nu-time" data-k="time">{card.time}</p>
+            <p class="nu-theme" data-k="theme" hidden={!showTheme}>{showTheme}</p>
+            <p class="nu-count" data-k="countrow" hidden={!card.counting}><span data-k="countlabel">{card.counting === 'ends' ? 'Ends in' : 'Starts in'}</span> <strong data-k="count" role="timer">--:--:--</strong></p>
+            <p class="nu-local" data-k="local" hidden></p>
+            <p class="nu-acts">
+              <a class="nu-watch" data-k="watch" href="https://www.youtube.com/@goodmorningjesusministry/live" rel="noopener" hidden={!(card.state === 'live' && card.online)}>Watch live</a>
+              <a class="nu-replay" data-k="replay" href="https://www.youtube.com/@goodmorningjesusministry/streams" rel="noopener" hidden={card.state !== 'just-ended'}>Watch the replay</a>
+              <a href="/programmes">Full schedule</a>
+            </p>
+          </div>
+        )}
+        <div class="hear" id="hear" data-hear-panel hidden>
+          <button class="hx" type="button" data-hear-close aria-label="Close the Prophet's prayer">×</button>
+          <VoicePlayer voice={storyWillChange} />
+        </div>
       </div>
     </div>
-  </div>
-  <div class="hear" id="hear" data-hear-panel hidden>
-    <button class="hx" type="button" data-hear-close aria-label="Close">×</button>
-    <VoicePlayer voice={storyWillChange} />
   </div>
   <button class="skip" type="button" data-skip hidden>Skip</button>
 </section>
 
 <script>
-  import { initNextUp } from '@/scripts/nextup';
   import { BEAT, calm, sleep, fit } from '@/scripts/beat';
-  initNextUp();
+  import { nextCard, countdown, type Card } from '@/lib/schedule/card';
+  import { lagos } from '@/lib/schedule/engine';
+  import { fmtTime } from '@/lib/schedule/format';
 
   const root = document.querySelector<HTMLElement>('[data-ph]')!;
   const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const chant = q('[data-chant]'), cuts = [...root.querySelectorAll<HTMLElement>('.cuts img')];
-  const held = q('.held'), wash = q('.wash'), flash = q('.flash');
-  const locked = q('.locked'), pos = q('.pos'), skip = q<HTMLButtonElement>('[data-skip]');
-  const lines = [...chant.children] as HTMLElement[];
-  let run = 0;
 
+  // ---------- Next Up: the card, worked out again every minute, the countdown every second.
+  // Preview any moment with ?at=2026-12-18T21:30 (Lagos time).
+  const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/);
+  const offset = at ? lagos(at[1]!, at[2] ?? '12:00').getTime() - Date.now() : 0;
+  const clock = () => new Date(Date.now() + offset);
+  const nu = root.querySelector<HTMLElement>('[data-nu]');
+  const k = (name: string) => nu!.querySelector<HTMLElement>(`[data-k="${name}"]`)!;
+  let card: Card | null = null;
+  const zone = (() => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; return z && z.includes('/') && !z.startsWith('Etc/') ? z : 'Africa/Lagos'; } catch { return 'Africa/Lagos'; } })();
+  function paint() {
+    if (!nu) return;
+    card = nextCard(clock());
+    if (!card) return;
+    nu.dataset.state = card.state;
+    k('label').textContent = card.label;
+    k('title').textContent = card.title;
+    k('when').textContent = card.when;
+    k('time').textContent = card.time;
+    const dots = k('dots');
+    dots.hidden = !card.dots.length;
+    dots.innerHTML = card.dots.map((d) => `<li class="${d.state}"><i></i><span>${d.label}</span></li>`).join('');
+    const line = root.dataset.line!.toLowerCase();
+    const th = card.theme && card.theme.toLowerCase() !== line ? card.theme : '';
+    k('theme').textContent = th; k('theme').hidden = !th;
+    k('countrow').hidden = !card.counting;
+    k('countlabel').textContent = card.counting === 'ends' ? 'Ends in' : 'Starts in';
+    k('watch').hidden = !(card.state === 'live' && card.online);
+    k('replay').hidden = card.state !== 'just-ended';
+    // The visitor's own time, when they are not on Lagos time.
+    const local = k('local');
+    if (card.startISO && card.state !== 'just-ended' && zone !== 'Africa/Lagos') {
+      const d = new Date(card.startISO);
+      const mine = fmtTime(d, zone), lag = fmtTime(d);
+      local.textContent = mine === lag ? '' : `${mine} where you are (${zone.split('/').pop()!.replace(/_/g, ' ')})`;
+      local.hidden = mine === lag;
+    } else local.hidden = true;
+    tick();
+  }
+  function tick() {
+    if (!card?.target) return;
+    const left = new Date(card.target).getTime() - clock().getTime();
+    if (left <= 0) { paint(); return; }
+    k('count').textContent = countdown(left);
+  }
+  if (nu) { paint(); setInterval(tick, 1000); setInterval(paint, 60000); }
+
+  // ---------- The chant
+  const chant = q('[data-chant]'), cuts = [...root.querySelectorAll<HTMLElement>('.cuts img')];
+  const held = q('.held'), wash = q('.wash'), flash = q('.flash'), h1 = q('[data-h1]');
+  const skip = q<HTMLButtonElement>('[data-skip]');
+  const lines = [...chant.children] as HTMLElement[];
+  const reveal = [q('.pos'), q('.kick'), ...root.querySelectorAll<HTMLElement>('.sub, .acts, .slot')];
+  let run = 0;
   const show = (el: HTMLElement, o: number) => (el.style.opacity = String(o));
+
   function settle() {
     root.classList.remove('playing');
     root.classList.add('settled');
     cuts.forEach((c) => show(c, 0));
-    [chant, wash, flash].forEach((e) => show(e, 0));
+    [chant, wash].forEach((e) => show(e, 0));
     skip.hidden = true;
   }
 
@@ -141,13 +199,13 @@ const cuts = [c1, c2, c3, c4, c5];
     ];
     let ci = 0;
     for (const [ri, r] of rounds.entries()) {
-      fit(chant, Math.min(innerWidth * r.max * (innerWidth > 900 ? 0.8 : 1), innerHeight * 0.3));
+      fit(chant, Math.min(innerWidth * r.max * (innerWidth > 900 ? 0.8 : 1), innerHeight * 0.26));
       show(wash, r.wash);
       for (const l of lines) {
         if (!alive()) return;
         l.animate([{ opacity: 0, transform: `scale(${1.8 + ri * 0.4})` }, { opacity: 1, transform: 'scale(1)' }], { duration: 280, easing: 'cubic-bezier(.2,.9,.1,1)', fill: 'forwards' });
         if (ri === 2) chant.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 220 });
-        for (let k = 0; k < r.per; k++) {
+        for (let n = 0; n < r.per; n++) {
           const c = cuts[ci++ % cuts.length]!;
           cuts.forEach((x) => show(x, 0));
           show(c, r.cut);
@@ -161,11 +219,22 @@ const cuts = [c1, c2, c3, c4, c5];
       await sleep(180);
     }
     if (!alive()) return;
-    // The last line lands: a flash of light, then everything holds still.
-    flash.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    // The last round lands: the chant travels into its place as the headline, then all holds still.
+    const from = chant.getBoundingClientRect();
+    const words = lines.map((l) => l.getBoundingClientRect());
+    const box = { left: Math.min(...words.map((w) => w.left)), top: Math.min(...words.map((w) => w.top)), width: Math.max(...words.map((w) => w.right)) - Math.min(...words.map((w) => w.left)) };
+    flash.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
     settle();
-    held.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 9000, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
-    [...locked.children, pos].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: BEAT + i * (BEAT / 2), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+    const to = h1.getBoundingClientRect();
+    if (from.width && to.width) {
+      const s = box.width / to.width;
+      h1.animate([
+        { transformOrigin: '0 0', transform: `translate(${box.left - to.left}px, ${box.top - to.top}px) scale(${s})` },
+        { transformOrigin: '0 0', transform: 'none' },
+      ], { duration: 760, easing: 'cubic-bezier(.7,0,.2,1)' });
+    }
+    held.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 9000, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    reveal.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 600 + i * (BEAT / 2), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
   }
 
   // Once per visit: someone coming back to the homepage gets the held photograph at once.
@@ -173,17 +242,18 @@ const cuts = [c1, c2, c3, c4, c5];
   try { seen = sessionStorage.getItem('gmj-chant') === '1'; sessionStorage.setItem('gmj-chant', '1'); } catch { /* private mode */ }
   if (calm() || seen) settle(); else play();
   skip.addEventListener('click', () => { run++; settle(); });
-  q('[data-again]').addEventListener('click', () => { scrollTo({ top: 0 }); play(); });
+  q('[data-again]').addEventListener('click', () => { scrollTo({ top: 0 }); openHear(false, false); play(); });
 
-  // Hear the Prophet pray: his voice from this week's programme, over the photograph.
+  // ---------- Hear the Prophet pray: his voice takes the Next Up card's place, never the headline's.
   const hearBtn = q<HTMLButtonElement>('[data-hear]'), panel = q('[data-hear-panel]');
-  const openHear = (o: boolean) => {
+  function openHear(o: boolean, focus = true) {
     panel.hidden = !o;
+    if (nu) nu.hidden = o;
     hearBtn.setAttribute('aria-expanded', String(o));
     const player = panel.querySelector<HTMLElement>('[data-voice]')!;
-    if (o) { run++; settle(); player.dispatchEvent(new Event('voice:play')); panel.querySelector<HTMLElement>('[data-play]')!.focus(); }
-    else { player.querySelector('audio')!.pause(); hearBtn.focus(); }
-  };
+    if (o) { run++; settle(); player.dispatchEvent(new Event('voice:play')); if (focus) panel.querySelector<HTMLElement>('[data-play]')!.focus(); }
+    else { player.querySelector('audio')!.pause(); if (focus) hearBtn.focus(); }
+  }
   hearBtn.addEventListener('click', () => openHear(panel.hasAttribute('hidden')));
   q('[data-hear-close]').addEventListener('click', () => openHear(false));
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') openHear(false); });
@@ -196,56 +266,93 @@ const cuts = [c1, c2, c3, c4, c5];
 </script>
 
 <style>
-  .ph { position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; background: var(--blood); color: #fff; isolation: isolate; }
+  .ph { position: relative; min-height: 100svh; overflow: hidden; background: var(--blood); color: #fff; isolation: isolate; }
   .cuts :global(img), .ph :global(.held) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .cuts :global(img) { opacity: 0; object-position: 50% 30%; }
-  .ph :global(.held) { object-position: 36% 30%; transform-origin: 36% 32%; opacity: 0; }
+  .ph :global(.held) { object-position: 36% 28%; transform-origin: 40% 30%; opacity: 0; }
   .ph.settled :global(.held) { opacity: 1; }
   .wash { position: absolute; inset: 0; background: var(--seal-red); mix-blend-mode: multiply; opacity: 0; transition: opacity 300ms; }
-  .scrim { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgb(20 1 3 / 0.6) 0%, rgb(20 1 3 / 0) 26%, rgb(20 1 3 / 0.25) 44%, rgb(20 1 3 / 0.92) 74%, var(--blood) 100%); }
+  /* Phones: the faces at the top, the words over a deep fade at the bottom. */
+  .scrim { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgb(20 1 3 / 0.55) 0%, rgb(20 1 3 / 0) 22%, rgb(20 1 3 / 0.2) 40%, rgb(20 1 3 / 0.88) 66%, var(--blood) 100%); }
   .settled .scrim { opacity: 1; }
   .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   .chant { position: absolute; inset: 0 4vw; display: grid; place-content: center; text-align: center; font: 400 13vw / 0.86 var(--font-loud); text-transform: uppercase; pointer-events: none; opacity: 0; }
   .chant span { display: block; white-space: nowrap; opacity: 0; }
 
-  .frame { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; padding: 96px var(--gutter) clamp(28px, 5vh, 56px); max-width: var(--content); margin-inline: auto; pointer-events: none; }
-  .frame > * { pointer-events: auto; }
-  .pos { font: 500 clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem) / 1.25 var(--font-display); max-width: 30ch; opacity: 0; }
+  .frame { position: relative; z-index: 1; min-height: 100svh; max-width: var(--content); margin-inline: auto; padding: 92px var(--gutter) clamp(20px, 4svh, 44px); display: grid; grid-template-rows: auto 1fr; gap: clamp(28px, 5svh, 56px); }
+  .pos { font: 500 clamp(1.05rem, 0.85rem + 0.7vw, 1.35rem) / 1.25 var(--font-display); max-width: 32ch; opacity: 0; }
   .pos em { font-style: italic; }
-  .locked { align-self: end; display: grid; gap: 0; opacity: 0; }
-  .settled .pos, .settled .locked { opacity: 1; }
-  .kick { font-weight: 600; color: #ffd3cf; margin-bottom: 8px; }
-  .locked h1 { font: 400 clamp(3.6rem, 1rem + 11vw, 11rem) / 0.86 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: #fff; max-width: 14ch; text-wrap: balance; }
-  .sub { font: italic 400 clamp(1.35rem, 1rem + 1.4vw, 2.2rem) / 1.15 var(--font-display); margin-top: 12px; }
-  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+  .main { align-self: end; display: grid; gap: 22px; }
+  .lead { display: grid; justify-items: start; container-type: inline-size; }
+  .lead > *, .slot { opacity: 0; }
+  .settled .pos, .settled .lead > *, .settled .slot { opacity: 1; }
+  .kick { font-weight: 600; color: #fff; font-size: var(--step-small); letter-spacing: 0.01em; margin-bottom: clamp(8px, 1.4svh, 14px); }
+  /* Sized by the screen's height as well as its width, so it never pushes the rest off a short laptop screen. */
+  /* Sized by the column's width and the screen's height: two lines for a usual theme, never off a short laptop screen. */
+  .lead h1 { font: 400 min(17cqi, 12svh, 6rem) / 0.86 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: #fff; text-wrap: balance; margin-left: -0.035em; }
+  .sub { font: italic 400 clamp(1.3rem, 1rem + 1.2vw, 2rem) / 1.15 var(--font-display); margin-top: clamp(8px, 1.4svh, 14px); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(16px, 3svh, 28px); }
   .btn.pray { position: relative; isolation: isolate; min-height: 52px; }
   .ring { position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--seal-red); z-index: -1; opacity: 0; pointer-events: none; }
-  .btn-ghost { border: 0; cursor: pointer; font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; text-decoration: none; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65); backdrop-filter: blur(8px); }
-  .btn-ghost:hover { background: rgb(255 255 255 / 0.2); }
-  .again { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-  .next { margin-top: 22px; display: grid; gap: 4px; color: #f6dcd9; max-width: 60ch; }
-  .badge { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 5px 12px 5px 10px; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.12); color: #fff; font-weight: 600; font-size: var(--step-small); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--seal-red); }
-  .nx strong { color: #fff; }
-  .nx-acts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .nx-acts a { color: #fff; font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
-  .hidden-f { display: none !important; }
-  .hear { position: absolute; right: max(var(--gutter), calc((100% - var(--content)) / 2 + var(--gutter))); bottom: clamp(16px, 5vh, 56px); width: min(520px, calc(100% - 2 * var(--gutter))); z-index: 5; }
-  .hear :global(.vp.night) { background: var(--blood); box-shadow: 0 24px 70px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.12); padding-right: 56px; backdrop-filter: none; }
-  @media (max-width: 700px) { .hear { right: var(--gutter); left: var(--gutter); width: auto; bottom: 12px; } }
-  .hx { position: absolute; top: 8px; right: 8px; z-index: 1; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 24px; cursor: pointer; }
-  @media (prefers-reduced-motion: no-preference) { .hear:not([hidden]) { animation: rise 420ms cubic-bezier(.2,.8,.2,1); } }
-  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-  .skip { position: absolute; right: 16px; bottom: 16px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.16); color: #fff; font-weight: 600; cursor: pointer; }
-  .ph :focus-visible { outline-color: #fff; }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); color: #fff; font: inherit; font-weight: 600; cursor: pointer; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .btn-ghost:hover, .btn-ghost[aria-expanded='true'] { background: rgb(255 255 255 / 0.22); }
+  .again { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #fff; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+  /* ---- Next Up card */
+  .slot { position: relative; width: 100%; }
+  .nu { display: grid; gap: 4px; padding: 18px 20px 14px; border-radius: 18px; background: rgb(20 1 3 / 0.72); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .nu-label { display: inline-flex; align-items: center; gap: 8px; font-size: var(--step-small); font-weight: 600; color: #ffd9d6; }
+  .nu .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+  .nu[data-state='live'] .dot { background: var(--seal-red); box-shadow: 0 0 0 0 rgb(217 23 28 / 0.7); }
+  .nu[data-state='live'] .nu-label { color: #fff; }
+  .nu[data-state='just-ended'] .dot { background: rgb(255 255 255 / 0.5); }
+  .nu-title { font: 400 1.5rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; margin-top: 4px; }
+  .dots { list-style: none; padding: 0; margin: 10px 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .dots :global(li) { display: grid; gap: 5px; font-size: var(--step-caption); font-weight: 600; color: rgb(255 255 255 / 0.7); }
+  .dots :global(i) { display: block; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.22); }
+  .dots :global(.done i) { background: var(--gold); }
+  .dots :global(.done) { color: rgb(255 255 255 / 0.85); }
+  .dots :global(.next i) { background: #fff; }
+  .dots :global(.next), .dots :global(.live) { color: #fff; }
+  .dots :global(.live i) { background: var(--seal-red); }
+  .nu-when { font-weight: 600; margin-top: 4px; }
+  .nu-time { font: 400 clamp(2.2rem, 1.6rem + 1.6vw, 3rem) / 1 var(--font-loud); letter-spacing: 0.01em; }
+  .nu[data-state='live'] .nu-time { font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); }
+  .nu-theme { font: italic 400 1.05rem / 1.25 var(--font-display); color: #ffe7e4; }
+  .nu-count { font-size: var(--step-small); color: #ffd9d6; margin-top: 2px; }
+  .nu-count strong { color: #fff; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0.02em; }
+  .nu-local { font-size: var(--step-caption); color: var(--gold); }
+  .nu-acts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; border-top: 1px solid rgb(255 255 255 / 0.14); padding-top: 6px; }
+  .nu-acts a { display: inline-flex; align-items: center; min-height: 40px; color: #fff; font-weight: 600; font-size: var(--step-small); text-underline-offset: 4px; }
+  .nu-watch { color: #fff; background: var(--seal-red); padding: 0 14px; border-radius: var(--radius-pill); text-decoration: none; }
+
+  .hear { position: relative; }
+  .hear :global(.vp.night) { background: rgb(20 1 3 / 0.9); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 70px rgb(0 0 0 / 0.5); padding-right: 56px; }
+  .hx { position: absolute; top: 10px; right: 10px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+  .hx:hover { background: rgb(255 255 255 / 0.25); }
   @media (prefers-reduced-motion: no-preference) {
-    .dot { animation: beat var(--beat) infinite; }
+    .hear:not([hidden]) { animation: rise 420ms cubic-bezier(.2,.8,.2,1); }
+    .nu[data-state='live'] .dot { animation: beat var(--beat) infinite; }
+    .nu[data-state='upcoming'] .dot { animation: glow calc(var(--beat) * 4) ease-in-out infinite; }
   }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
   @keyframes beat { 0% { transform: scale(1.4); box-shadow: 0 0 0 0 rgb(217 23 28 / 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 9px rgb(217 23 28 / 0); } 100% { transform: scale(1); } }
-  @media (max-width: 700px) {
-    .ph { max-height: none; }
-    .locked h1 { font-size: clamp(3.2rem, 0.6rem + 14vw, 5.5rem); }
-    .frame { padding-top: 84px; }
+  @keyframes glow { 50% { opacity: 0.45; } }
+
+  .skip { position: absolute; right: 16px; bottom: 16px; z-index: 2; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.16); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .ph :focus-visible { outline-color: #fff; }
+
+  /* Desktop: the photograph moves right so the faces sit beside the words, not behind them. */
+  @media (min-width: 900px) {
+    .ph :global(.held) { left: 34%; width: 66%; object-position: 40% 30%; }
+    .scrim { background:
+      linear-gradient(90deg, var(--blood) 0%, var(--blood) 33%, rgb(20 1 3 / 0.7) 42%, rgb(20 1 3 / 0.15) 60%, rgb(20 1 3 / 0) 72%),
+      linear-gradient(180deg, rgb(20 1 3 / 0.5) 0%, rgb(20 1 3 / 0) 20%, rgb(20 1 3 / 0) 62%, rgb(20 1 3 / 0.65) 100%); }
+    .main { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); align-items: end; gap: clamp(24px, 4vw, 64px); }
+    .lead h1 { font-size: min(17cqi, 17svh, 11rem); }
   }
-  @media (max-height: 700px) and (max-width: 700px) { .ph { height: auto; min-height: 100svh; } .frame { position: relative; min-height: 100svh; } }
+  @media (max-width: 899px) {
+    .frame { padding-top: 84px; }
+    .slot { max-width: 520px; }
+  }
 </style>
