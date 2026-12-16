@@ -98,7 +98,7 @@ test('Next Up: Shiloh midday session is live', () => {
 });
 
 test('Next Up: just ended shows replay when nothing is in its lead-in', () => {
-  const n = nextUp(at('2026-12-03', '13:30'))!;
+  const n = nextUp(at('2026-12-03', '15:30'))!; // the service ends at 2pm
   assert.equal(n.state, 'just-ended');
   assert.equal(n.occurrence.kind, 'thursday');
 });

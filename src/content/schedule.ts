@@ -30,7 +30,7 @@ export const rules = {
     title: 'Thursday Service',
     weekday: 4,
     start: '06:00',
-    end: '12:00',
+    end: '14:00', // to 2pm (changed 16 Dec 2026)
     streamStart: '08:00', // official stream start (confirmed 1 Dec 2026)
     online: true,
     inPerson: true,

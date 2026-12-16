@@ -24,3 +24,7 @@ test('rows outside programme week', () => {
   assert.equal(row('2026-12-21', '07:30', 'prophetic-hour').status, 'Live now, until 8:30am');
   assert.equal(row('2026-12-22', '09:00', 'cross-over').status, 'Next: Thu 31 Dec');
 });
+
+test('the Thursday Service runs to 2pm', () => {
+  assert.equal(row('2026-12-24', '13:00', 'thursday').status, 'Live now, until 2:00pm');
+});

@@ -6,6 +6,7 @@ import { contourMountain } from '@/lib/contours';
 import { sky } from '@/design/tokens';
 import { streets, project, STREETS_W, STREETS_H } from '@/lib/abuleEgba';
 import { site } from '@/config/site';
+import { rules } from '@/content/schedule';
 
 // The summit sits on the ministry's real position among the streets of Abule Egba
 const [px, py] = project(site.location.lat, site.location.lon);
@@ -17,11 +18,12 @@ const W = m.width, H = m.height;
 const COMPOSED: [number, number] = project(6.65468, 3.30438);
 const vx = Math.round(sx - COMPOSED[0]), vy = Math.round(sy - COMPOSED[1]);
 
-// Thursday ring: six hours, 6am at the top, clockwise
+// Thursday ring: one mark per hour of the service, 6am at the top, clockwise
 const ringR = 168;
-const hours = [6, 7, 8, 9, 10, 11];
+const [h0, h1] = [rules.thursday.start, rules.thursday.end].map((t) => Number(t.slice(0, 2))) as [number, number];
+const hours = Array.from({ length: h1 - h0 }, (_, i) => h0 + i);
 const hourPos = hours.map((h, i) => {
-  const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+  const a = (i / hours.length) * Math.PI * 2 - Math.PI / 2;
   return { h, x: sx + Math.cos(a) * (ringR + 26), y: sy + Math.sin(a) * (ringR + 26) + 5 };
 });
 const ringPath = `M${sx} ${sy - ringR}A${ringR} ${ringR} 0 1 1 ${sx - 0.01} ${sy - ringR}`;
@@ -85,7 +87,7 @@ const shiloh = Array.from({ length: 21 }, (_, i) => {
     <g class="scene" data-for="thursday">
       <circle cx={sx} cy={sy} r={ringR} class="ring-track" />
       <path d={ringPath} pathLength="1" class="ring-fill" data-ring />
-      {hourPos.map((p) => <text x={p.x} y={p.y} class="ring-hour" text-anchor="middle">{p.h === 6 ? '6am' : p.h}</text>)}
+      {hourPos.map((p) => <text x={p.x} y={p.y} class="ring-hour" text-anchor="middle">{p.h === h0 ? `${h0}am` : ((p.h - 1) % 12) + 1}</text>)}
     </g>
 
     <!-- 3-Day Programme: three pillars, one lit per day -->
