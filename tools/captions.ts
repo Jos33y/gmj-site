@@ -8,7 +8,7 @@
 //   npx tsx tools/captions.ts                                       the last 8 weeks of services
 //   npx tsx tools/captions.ts --since 2026-07-01 --until 2026-07-31 one month
 //   npx tsx tools/captions.ts --kinds thursday,three-day,cross-over
-//   npx tsx tools/captions.ts --ids VIDEOID1,VIDEOID2
+//   npx tsx tools/captions.ts --ids VIDEOID1,VIDEOID2   (spaces work too)
 //   npx tsx tools/captions.ts --cookies       if YouTube asks you to sign in (uses Chrome's sign-in)
 //
 // Safe to stop and run again: videos already downloaded are skipped.
@@ -35,7 +35,11 @@ mkdirSync(out, { recursive: true });
 
 let ids: string[];
 if (arg('ids')) {
-  ids = arg('ids')!.split(',').map((s) => s.trim()).filter(Boolean);
+  // Commas or spaces both work, as one argument or several: --ids A,B C
+  const i = process.argv.indexOf('--ids');
+  const rest: string[] = [];
+  for (const a of process.argv.slice(i + 1)) { if (a.startsWith('--')) break; rest.push(a); }
+  ids = rest.join(' ').split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
 } else {
   const raw = JSON.parse(readFileSync(join(process.cwd(), 'data/youtube/videos.json'), 'utf8')) as { videos: RawVideo[] };
   const since = arg('since') ?? new Date(Date.now() - 56 * 86400e3).toISOString().slice(0, 10);

@@ -66,6 +66,8 @@ const jsonLd = JSON.stringify({
   .prose { font-size: 1.0625rem; line-height: 1.7; }
   .prose :global(> * + *) { margin-top: var(--space-4); }
   .prose :global(h2) { font: 500 var(--step-h3) / 1.25 var(--font-display); margin-top: var(--space-8); }
+  .prose :global(h3) { font: 600 var(--step-body) / 1.4 var(--font-body); margin-top: var(--space-6); color: var(--day-text-muted); }
+  .prose :global(h2 + h3) { margin-top: var(--space-4); }
   .prose :global(ul), .prose :global(ol) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
   .prose :global(a) { text-underline-offset: 0.18em; text-decoration-color: var(--seal-red); }
   .prose :global(strong) { font-weight: 650; }

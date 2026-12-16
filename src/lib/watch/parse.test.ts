@@ -107,3 +107,11 @@ test('a part still streaming at sync time is kept, marked live', () => {
   assert.deepEqual(s[0]!.parts.map((p) => p.live), [false, true]);
   assert.equal(s[0]!.live, true);
 });
+
+test('a daytime live stream keeps its own date when the description was copied from the day before', () => {
+  const day2 = v({ title: '3 DAYS MONTHLY PROGRAMME (DAY 2) THEME: DIVINE TOUCH FROM THE GOD OF ALL POSSIBILITIES', description: 'MINISTERING: PROPHET S.S.A ORUKU | 18TH NOVEMBER, 2026.', actualStart: '2026-11-19T07:38:20Z', duration: 'PT5H14M55S' });
+  assert.equal(serviceDate(day2), '2026-11-19');
+  // A night service that carries on after 5am still belongs to the night before.
+  const tail = v({ title: 'CROSS OVER NIGHT | 30th September, 2022', actualStart: '2022-10-01T04:13:27Z', duration: 'PT1H44M' });
+  assert.equal(serviceDate(tail), '2022-09-30');
+});

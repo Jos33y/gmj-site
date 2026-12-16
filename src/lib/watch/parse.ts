@@ -225,12 +225,16 @@ function startOf(v: RawVideo): Date {
   return new Date(v.actualStart ?? v.scheduledStart ?? v.publishedAt);
 }
 
-/** The date a service belongs to: the date written in the title when it is believable, else the Lagos date (a night service that crosses midnight belongs to the evening before). */
+/** The date a service belongs to. A daytime live stream's own start is the truth (descriptions are often copied from the day before:
+ * 3-Day Day 2 of Nov 2026 says "18th November"). Otherwise the date written in the title when it is believable, else the Lagos date.
+ * A night service that crosses midnight belongs to the evening before. */
 export function serviceDate(v: RawVideo): string {
   const start = startOf(v);
   const local = new Date(start.getTime() + LAGOS_MS);
   let own = lagosDate(start);
   if (local.getUTCHours() < 5) own = addDays(own, -1);
+  // A live stream that started in daylight is dated by its own start. Early-morning streams may be a night service carrying on.
+  if (v.actualStart && local.getUTCHours() >= 7) return own;
   const written = dateInText(v.title) ?? dateInText(v.description);
   if (written && written <= addDays(own, 1) && written >= addDays(own, -60)) return written;
   return own;
