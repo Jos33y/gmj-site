@@ -46,6 +46,17 @@ export const site = {
     { label: 'About', href: '/about' },
   ],
   navAction: { label: 'Give', href: '/give' },
+  // Read off the ministry's own on-screen graphics in the July 2026 streams. CONFIRM both before launch.
+  giving: {
+    general: { label: 'Tithe, offering and seed', bank: 'First City Monument Bank (FCMB)', number: '3746613010', name: 'Goodmorning Jesus Ministry' },
+    building: { label: 'The new building', bank: 'Zenith Bank', number: '1229812047', name: 'Goodmorning Jesus Global Prayer Ministries' },
+  },
+  building: {
+    target: 5_000_000_000, // naira, from the 30 Jul 2026 appeal
+    dedication: 'December 2027', // the date the Prophet gave (9 Jul 2026)
+    raised: null as number | null, // no progress line until there is a real figure from the ministry
+    designVideo: 'https://www.youtube.com/watch?v=p3yCLCGkgAE&t=19688s', // the 3D design presented, 9 Jul 2026
+  },
   checkin: {
     // Show "This is your 12th morning with us" after checking in. CONFIRM with the Prophet; set false to drop it.
     personalCount: true,

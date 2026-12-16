@@ -1,0 +1,57 @@
+---
+import Page from '@/layouts/Page.astro';
+import Account from '@/components/give/Account.astro';
+import Edifice from '@/components/building/Edifice.astro';
+import { site } from '@/config/site';
+
+const g = site.giving;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+---
+<Page title="Give" header="day" description={`Give to ${site.name}: tithe, offering and seed, and the new building at ${site.place}. Bank details to transfer from anywhere in Nigeria.`}>
+  <section class="intro day">
+    <div class="wrap">
+      <h1>Give</h1>
+      <p class="lead muted">Every gift is received with thanks and prayed over. Transfer from any Nigerian bank to the account for what you are giving towards.</p>
+    </div>
+  </section>
+
+  <section class="band day tight" aria-label="Accounts">
+    <div class="wrap accounts">
+      <Account {...g.general} />
+      <Account {...g.building} tone="night" />
+      <a class="b-link" href="/building">
+        <span class="b-text">
+          <span class="b-head">Put your name on a block of the new building</span>
+          <span class="b-go">Pledge a brick and see the wall</span>
+        </span>
+        <Edifice compact />
+      </a>
+    </div>
+  </section>
+
+  <section class="band day sunk" aria-labelledby="help-h">
+    <div class="wrap help">
+      <h2 id="help-h">Before you send</h2>
+      <ul class="notes">
+        <li>Check the account name on your banking app matches the one above before you confirm.</li>
+        <li>For the building, pledge on the <a href="/building">building page</a> first. You get a short reference to put in the transfer narration, so the team can put your name on the wall.</li>
+        <li>Giving from outside Nigeria, or need a receipt? Call <a href={tel(site.helplines[0])}>{site.helplines[0]}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</li>
+      </ul>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .intro { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter) var(--space-6); }
+  .intro .lead { max-width: 52ch; margin-top: var(--space-4); }
+  .tight { padding-top: 0; }
+  .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: stretch; }
+  .b-link { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-6); align-items: center; background: var(--night-surface); border-radius: var(--radius-md); padding: var(--space-5) var(--space-6); color: var(--night-text); text-decoration: none; }
+  .b-text { display: grid; gap: var(--space-3); }
+  .b-head { font: 500 var(--step-h3) / 1.2 var(--font-display); color: var(--night-heading); max-width: 18ch; }
+  .b-go { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--sky-gold-300); }
+  .b-link:hover .b-go { color: var(--sky-gold-200); }
+  .help h2 { font-size: var(--step-h3); }
+  .notes { margin-top: var(--space-5); display: grid; gap: var(--space-3); max-width: 64ch; padding-left: 1.1em; }
+  @media (max-width: 760px) { .accounts, .b-link { grid-template-columns: 1fr; } }
+</style>

@@ -10,6 +10,7 @@ import womenLaughing from '@/assets/photos/women-laughing.jpg';
 import saxophone from '@/assets/photos/saxophone.jpg';
 import programmePrayer from '@/assets/photos/programme-prayer.jpg';
 import hallRear from '@/assets/photos/hall-from-rear.jpg';
+import buildingModel from '@/assets/photos/building-model.jpg'; // still from the 9 Jul 2026 stream
 import prophetPortrait from '@/assets/photos/prophet-portrait.jpg';
 import prophetPreaching from '@/assets/photos/prophet-preaching.jpg';
 
@@ -18,6 +19,7 @@ export const photos = {
   worshipPacked: { src: worshipPacked, alt: 'Worshippers standing with arms raised, singing', caption: '15th Anniversary, November 2026' },
   covenantArms: { src: covenantArms, alt: 'Women in bright prints with arms raised in prayer', caption: 'Covenant of His Mercy, May 2026' },
   covenantWhite: { src: covenantWhite, alt: 'Ministers in white dancing at the altar', caption: 'Covenant of His Mercy, May 2026' },
+  buildingModel: { src: buildingModel, alt: 'The glass-cased scale model of the new building carried before the Prophet, with sunflowers behind', caption: 'The scale model of the new building, Covenant of His Mercy 2026' },
   anniversaryBanner: { src: anniversaryBanner, alt: 'Men in purple agbada praising beneath the 11.11.2011 anniversary banner', caption: '15th Anniversary, November 2026' },
   rallyStreet: { src: rallyStreet, alt: 'A crowd gathered on the street in Abule Egba during the anniversary rally', caption: '15th Anniversary Rally, Abule Egba' },
   womenLaughing: { src: womenLaughing, alt: 'Three women in lavender lace laughing together during a service', caption: 'Early 2026' },

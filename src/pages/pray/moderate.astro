@@ -34,6 +34,7 @@ import Page from '@/layouts/Page.astro';
           <button role="tab" type="button" data-tab="hidden" aria-selected="false">Hidden <span data-n="hidden"></span></button>
           <button role="tab" type="button" data-tab="points" aria-selected="false">Prayer points</button>
           <button role="tab" type="button" data-tab="testimonies" aria-selected="false">Testimonies <span data-n="t-new"></span></button>
+          <button role="tab" type="button" data-tab="bricks" aria-selected="false">Bricks <span data-n="b-new"></span></button>
         </div>
         <p class="small muted guide" data-guide></p>
         <ol class="queue" data-queue role="tabpanel"></ol>
@@ -56,6 +57,17 @@ import Page from '@/layouts/Page.astro';
           </label>
         </div>
         <ol class="queue" data-tlist hidden></ol>
+        <div class="t-tools" data-b-tools hidden>
+          <label class="small">Show
+            <select data-b-status>
+              <option value="pending">Waiting for the transfer</option>
+              <option value="confirmed">On the wall</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </label>
+          <input type="search" class="b-find" data-b-find placeholder="Find a reference, for example GMJ-7K3QF" aria-label="Find a reference" />
+        </div>
+        <ol class="queue" data-blist hidden></ol>
         <p class="muted" data-empty hidden></p>
       </div>
 
@@ -69,13 +81,15 @@ import Page from '@/layouts/Page.astro';
   import { SUPABASE_URL, SUPABASE_KEY, prayConfigured } from '@/lib/pray/api';
 
   type Status = 'new' | 'read' | 'approved' | 'hidden';
-  type Tab = Status | 'points' | 'testimonies';
+  type Tab = Status | 'points' | 'testimonies' | 'bricks';
+  interface Brk { id: string; created_at: string; wall_name: string; place: string | null; amount: number | null; frequency: string; contact: string | null; reference: string; status: string; confirmed_at: string | null }
   interface Tst { id: string; created_at: string; name: string | null; place: string | null; body: string | null; audio_path: string | null; audio_seconds: number | null; share: 'site' | 'ministry'; status: string; public_text: string | null }
   interface Req { id: string; created_at: string; name: string | null; place: string | null; body: string; wants_public: boolean; status: Status; public_text: string | null; prayed: number }
 
   const views = document.querySelectorAll<HTMLElement>('[data-view]');
   const show = (v: string) => views.forEach((el) => { el.hidden = el.dataset.view !== v; });
   const guides: Record<Tab, string> = {
+    bricks: 'Pledges for the new building. When a transfer with the reference reaches the Zenith building fund account, confirm it and the name goes on the wall. Any amount puts a name on a block. Correct the spelling of the name first if needed.',
     testimonies: 'Read or listen to each testimony. Publish the ones people agreed to share, written so nobody else is identified. Keep the rest for the ministry, for example to read in a service. Hide anything that is not a real testimony.',
     points: 'The prayer point people receive when they say good morning to Jesus. Write a week or two ahead. Leave a day empty and they get the month\'s word instead.',
     new: 'Read each request and pray over it. Then mark it as prayed over. If the person asked the family to pray, you can put a short version on the wall instead. Write it so nobody can be identified from it.',
@@ -109,6 +123,56 @@ import Page from '@/layouts/Page.astro';
     const tTools = document.querySelector<HTMLElement>('[data-t-tools]')!;
     const tStatus = document.querySelector<HTMLSelectElement>('[data-t-status]')!;
     tStatus.addEventListener('change', () => load());
+
+    const bList = document.querySelector<HTMLOListElement>('[data-blist]')!;
+    const bTools = document.querySelector<HTMLElement>('[data-b-tools]')!;
+    const bStatus = document.querySelector<HTMLSelectElement>('[data-b-status]')!;
+    const bFind = document.querySelector<HTMLInputElement>('[data-b-find]')!;
+    bStatus.addEventListener('change', () => load());
+    bFind.addEventListener('input', () => {
+      const q = bFind.value.trim().toUpperCase();
+      bList.querySelectorAll<HTMLElement>('li').forEach((li) => { li.hidden = Boolean(q) && !(li.dataset.ref ?? '').includes(q); });
+    });
+    const naira = (n: number) => '\u20a6' + n.toLocaleString('en-NG');
+    async function bCounts() {
+      const { data } = await sb.rpc('team_bricks', { p_status: 'pending' });
+      const n = (data as unknown[] | null ?? []).length;
+      document.querySelector<HTMLElement>('[data-n="b-new"]')!.textContent = n ? `(${n})` : '';
+    }
+    async function loadBricks() {
+      const { data, error } = await sb.rpc('team_bricks', { p_status: bStatus.value });
+      bList.replaceChildren();
+      if (error) { empty.textContent = 'Pledges could not load. Refresh the page.'; empty.hidden = false; return; }
+      const rows = (data ?? []) as Brk[];
+      const fmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Lagos' });
+      for (const b of rows) {
+        const li = el('li', 'card'); li.dataset.ref = b.reference;
+        const head = el('p', 'meta small muted', `${fmt.format(new Date(b.created_at))}${b.place ? `, ${b.place}` : ''}`);
+        const ref = el('p', 'b-ref', b.reference);
+        const pledge = el('p', '', [b.amount ? naira(b.amount) : 'No amount given', b.frequency === 'once' ? 'once' : b.frequency].join(', '));
+        const contact = el('p', 'small', `Contact: ${b.contact ?? 'none'}`);
+        const name = el('input', 'b-name') as HTMLInputElement;
+        name.value = b.wall_name; name.maxLength = 60; name.setAttribute('aria-label', `Name on the wall for ${b.reference}`);
+        const row = el('div', 'pt-row');
+        const note = el('span', 'small muted'); note.setAttribute('role', 'status');
+        const act = async (action: 'confirm' | 'hide', btn: HTMLButtonElement) => {
+          btn.disabled = true;
+          const { error: e } = await sb.rpc('team_review_brick', { p_id: b.id, p_action: action, p_wall_name: name.value });
+          btn.disabled = false;
+          if (e) { note.textContent = 'Not saved. Try again.'; return; }
+          li.remove(); bCounts();
+        };
+        if (b.status !== 'confirmed') { const c = el('button', 'btn', b.status === 'hidden' ? 'Put on the wall' : 'Transfer received, put on the wall') as HTMLButtonElement; c.type = 'button'; c.addEventListener('click', () => act('confirm', c)); row.append(c); }
+        else { const c = el('button', 'btn-quiet', 'Save name') as HTMLButtonElement; c.type = 'button'; c.addEventListener('click', async () => { c.disabled = true; const { error: e } = await sb.rpc('team_review_brick', { p_id: b.id, p_action: 'confirm', p_wall_name: name.value }); c.disabled = false; note.textContent = e ? 'Not saved. Try again.' : 'Saved'; }); row.append(c); }
+        if (b.status !== 'hidden') { const h = el('button', 'btn-quiet', 'Hide') as HTMLButtonElement; h.type = 'button'; h.addEventListener('click', () => act('hide', h)); row.append(h); }
+        row.append(note);
+        li.append(head, ref, pledge, contact, name, row);
+        bList.append(li);
+      }
+      empty.hidden = rows.length > 0;
+      empty.textContent = bStatus.value === 'pending' ? 'No pledges waiting.' : 'Nothing here.';
+      bFind.dispatchEvent(new Event('input'));
+    }
 
     async function tCounts() {
       const { data } = await sb.rpc('team_testimony_counts');
@@ -255,8 +319,9 @@ import Page from '@/layouts/Page.astro';
 
     async function load() {
       guide.textContent = guides[tab];
-      const pts = tab === 'points', tst = tab === 'testimonies';
-      pointsList.hidden = !pts; yw.hidden = !pts; tList.hidden = !tst; tTools.hidden = !tst; queue.hidden = pts || tst;
+      const pts = tab === 'points', tst = tab === 'testimonies', brk = tab === 'bricks';
+      pointsList.hidden = !pts; yw.hidden = !pts; tList.hidden = !tst; tTools.hidden = !tst; bList.hidden = !brk; bTools.hidden = !brk; queue.hidden = pts || tst || brk;
+      if (brk) { queue.replaceChildren(); await loadBricks(); return; }
       if (pts) { queue.replaceChildren(); await Promise.all([loadPoints(), loadYearWord()]); return; }
       if (tst) { queue.replaceChildren(); await loadTestimonies(); return; }
       const { data, error } = await sb.rpc('team_queue', { p_status: tab });
@@ -280,7 +345,7 @@ import Page from '@/layouts/Page.astro';
       const { data: team } = await sb.rpc('is_prayer_team');
       if (!team) { show('notteam'); return; }
       show('team');
-      await Promise.all([load(), counts(), tCounts()]);
+      await Promise.all([load(), counts(), tCounts(), bCounts()]);
     }
 
     document.querySelector<HTMLFormElement>('[data-signin]')!.addEventListener('submit', async (e) => {
@@ -314,6 +379,9 @@ import Page from '@/layouts/Page.astro';
   .tabs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-6); border-bottom: 1px solid var(--day-line); }
   .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: var(--space-3) 0; font-weight: 600; cursor: pointer; margin-bottom: -1px; }
   .tabs button[aria-selected='true'] { border-bottom-color: var(--seal-red); }
+  .b-ref { font: 600 var(--step-h4) / 1.2 var(--font-display); letter-spacing: 0.04em; }
+  .b-name { width: 100%; max-width: 28rem; }
+  .b-find { min-width: 16rem; }
   .tabs span { font-weight: 400; color: var(--day-text-muted); }
   .guide { margin-top: var(--space-4); max-width: 70ch; }
   .queue { list-style: none; padding: 0; margin-top: var(--space-5); display: grid; gap: var(--space-5); max-width: 52rem; }

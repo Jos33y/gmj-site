@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "sync:youtube": "node tools/youtube-sync.mjs"
+    "sync:youtube": "node tools/youtube-sync.mjs",
+    "captions": "tsx tools/captions.ts"
   },
   "license": "UNLICENSED",
   "dependencies": {

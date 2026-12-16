@@ -1,0 +1,104 @@
+---
+// The proposed edifice as an architect's front elevation, traced from the ministry's conceptual design
+// (glass gable, entrance with three doors under the name band, navy block, low wing, flags of the nations).
+// It draws itself line by line the first time it comes into view.
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+
+const G = 500; // ground
+// glass gable
+const gx0 = 330, gx1 = 590, gTop = 230, peak = [460, 110] as const;
+const inner = { x0: 345, x1: 575, top: 236, peak: [460, 130] as const };
+const roofY = (x: number) => x <= 460
+  ? inner.top - ((x - inner.x0) * (inner.top - inner.peak[1])) / (460 - inner.x0)
+  : inner.top - ((inner.x1 - x) * (inner.top - inner.peak[1])) / (inner.x1 - 460);
+const mullions = [388, 431, 474, 517, 553].map((x) => ({ x, y: roofY(x) }));
+const transoms = [300, 345];
+const flags = [92, 124, 156, 188, 220, 252];
+const courses = Array.from({ length: 17 }, (_, i) => 262 + i * 12);
+const louvres = Array.from({ length: 8 }, (_, i) => 352 + i * 13);
+let n = 0;
+const d = () => `--i:${n++}`;
+---
+<figure class:list={['edifice', { compact }]} data-edifice>
+  <svg viewBox="0 0 1000 560" role="img" aria-labelledby="edifice-t">
+    <title id="edifice-t">Front elevation of the proposed edifice: a tall glass gable over the main entrance, a navy block to its right, a long low wing, and flags of the nations along the forecourt.</title>
+    <defs>
+      <pattern id="ed-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" class="grid" />
+      </pattern>
+    </defs>
+    <rect width="1000" height="560" fill="url(#ed-grid)" class="sheet" />
+
+    <g class="lines">
+      <!-- ground and steps -->
+      <path style={d()} pathLength="1" d={`M40 ${G}H960`} class="ground" />
+      <path style={d()} pathLength="1" d={`M300 ${G}V488H620V${G}M314 488V476H606V488M328 476V470H592V476`} />
+      <!-- left low wing with flags -->
+      <path style={d()} pathLength="1" d={`M72 470V372H280`} />
+      {flags.map((x) => <path style={d()} pathLength="1" d={`M${x} ${G}V388M${x} 388h20v12h-20`} class="thin" />)}
+      <!-- brick pier -->
+      <path style={d()} pathLength="1" d={`M280 470V250H318V470`} />
+      {courses.map((y) => <path style={d()} pathLength="1" d={`M281 ${y}H317`} class="hair" />)}
+      <!-- glass gable -->
+      <path style={d()} pathLength="1" d={`M${gx0} 470V${gTop}L${peak[0]} ${peak[1]}L${gx1} ${gTop}V470`} class="bold" />
+      <path style={d()} pathLength="1" d={`M${inner.x0} 360V${inner.top}L${inner.peak[0]} ${inner.peak[1]}L${inner.x1} ${inner.top}V360`} />
+      {mullions.map((m) => <path style={d()} pathLength="1" d={`M${m.x} ${m.y.toFixed(1)}V360`} class="thin" />)}
+      {transoms.map((y) => <path style={d()} pathLength="1" d={`M${inner.x0} ${y}H${inner.x1}`} class="thin" />)}
+      <!-- name band and doors -->
+      <path style={d()} pathLength="1" d="M318 360H602V382H318Z" />
+      <path style={d()} pathLength="1" d="M360 470V396H400V470M440 470V396H480V470M520 470V396H560V470" />
+      <!-- navy block -->
+      <path style={d()} pathLength="1" d={`M602 470V200H702V470`} class="bold" />
+      <path style={d()} pathLength="1" d="M628 228V444H644V228ZM658 228V444H674V228Z" class="thin" />
+      <!-- long low wing with louvres -->
+      <path style={d()} pathLength="1" d={`M702 330H940V470`} />
+      {louvres.map((y) => <path style={d()} pathLength="1" d={`M722 ${y}H920`} class="hair" />)}
+      <path style={d()} pathLength="1" d={`M40 470H960`} class="thin" />
+    </g>
+
+    <text x="324" y="374" class="band" textLength="272" lengthAdjust="spacingAndGlyphs">GOOD MORNING JESUS GLOBAL PRAYER MINISTRIES</text>
+
+    {!compact && (
+      <g class="notes">
+        <path d="M460 96V60H520" class="leader" /><text x="526" y="64">Glass gable</text>
+        <path d="M460 430V532H520" class="leader" /><text x="526" y="536">Main entrance</text>
+        <path d="M156 386V330" class="leader" /><text x="72" y="320">Flags of the nations</text>
+        <path d="M652 200V164H712" class="leader" /><text x="718" y="168">Navy block</text>
+        <text x="960" y="530" text-anchor="end" class="title">Proposed edifice, Mountain in the City</text>
+        <text x="960" y="548" text-anchor="end" class="sub">Front elevation, drawn from the ministry's conceptual design</text>
+      </g>
+    )}
+  </svg>
+</figure>
+
+<script>
+  const figs = document.querySelectorAll<HTMLElement>('[data-edifice]');
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); } }), { threshold: 0.3 });
+  figs.forEach((f) => io.observe(f));
+</script>
+
+<style>
+  .edifice { margin: 0; }
+  .edifice svg { width: 100%; height: auto; display: block; }
+  .sheet { opacity: 1; }
+  .grid { stroke: var(--night-line); stroke-width: 0.6; opacity: 0.55; }
+  .lines path { fill: none; stroke: var(--night-text); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .lines .bold { stroke: var(--sky-gold-200); stroke-width: 2.4; }
+  .lines .ground { stroke: var(--night-text-muted); stroke-width: 1.2; }
+  .lines .thin { stroke-width: 1.1; opacity: 0.85; }
+  .lines .hair { stroke-width: 0.8; opacity: 0.5; }
+  .band { font: 600 8.6px var(--font-body); letter-spacing: 0.06em; fill: var(--sky-gold-200); }
+  .notes text { font: 500 15px var(--font-body); fill: var(--night-text-muted); }
+  .notes .title { font: 500 15px var(--font-display); fill: var(--night-heading); }
+  .notes .sub { font-size: 12.5px; }
+  .leader { fill: none; stroke: var(--night-text-muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lines path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .drawn .lines path { animation: draw 900ms var(--ease-light) forwards; animation-delay: calc(var(--i) * 45ms); }
+    .band, .notes { opacity: 0; transition: opacity 900ms var(--ease-light) 2.2s; }
+    .drawn .band, .drawn .notes { opacity: 1; }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (max-width: 560px) { .notes { display: none; } }
+</style>

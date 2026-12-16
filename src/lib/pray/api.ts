@@ -113,3 +113,9 @@ export const testimonies = (before?: string) => rpc<Testimony[]>('testimonies', 
 // ---------- the word for the new year (hidden by the database until the reveal) ----------
 export const yearWord = (year: number) =>
   rpc<{ theme: string; scripture: string | null }[]>('year_word', { p_year: year }).then((r) => r[0] ?? null);
+
+// ---------- Buy a Brick ----------
+export interface Brick { id: string; wall_name: string; place: string | null; confirmed_at: string }
+export const pledgeBrick = (a: { name: string; place: string; amount: number | null; frequency: string; contact: string }) =>
+  rpc<string>('pledge_brick', { p_name: a.name, p_place: a.place, p_amount: a.amount, p_frequency: a.frequency, p_contact: a.contact, p_client: clientId() });
+export const brickWall = () => rpc<Brick[]>('brick_wall', { p_limit: 500, p_before: null });

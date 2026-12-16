@@ -2,7 +2,7 @@
 import type { APIRoute } from 'astro';
 import { services, programmeList } from '@/content/watch';
 
-const fixed = ['/', '/programmes', '/watch', '/pray', '/testimonies', '/visit', '/about', '/2026', '/covenant-of-his-mercy', '/anniversary'];
+const fixed = ['/', '/programmes', '/watch', '/pray', '/testimonies', '/visit', '/about', '/2026', '/covenant-of-his-mercy', '/anniversary', '/give', '/building'];
 
 export const GET: APIRoute = ({ site }) => {
   const url = (path: string, lastmod?: string) =>
