@@ -104,6 +104,7 @@ const cfg = site.checkin;
         mine.hidden = false;
       }
       if (justNow) said.focus();
+      document.dispatchEvent(new CustomEvent('gmj:said', { detail: { justNow } }));
     }
 
     gm.addEventListener('click', async () => {
