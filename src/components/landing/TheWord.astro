@@ -1,14 +1,14 @@
 ---
 // Prophetic: the beat stops. Royal blue, the month's word set slowly in the serif, signed by the
-// Prophet, with the scripture beneath. He stands on his own deep-blue block, so the scene reads at
-// once and fits one screen. The word is sized by its length: the word changes every month.
+// Prophet, with the scripture beneath. His photograph, whole and uncut, fills its own block beside
+// the word, with the altar's sunflowers either side of him, so the scene reads at once and fits one screen. The word is sized by its length: the word changes every month.
 import { Image } from 'astro:assets';
 import { monthThemes, yearTheme } from '@/content/schedule';
 import { lagosDate } from '@/lib/schedule/engine';
 import { normaliseRefs } from '@/lib/scripture';
 import { passage, verseHtml } from '@/lib/passage';
 import { site } from '@/config/site';
-import cut from '@/assets/home/cut-prophet.webp';
+import photo from '@/assets/photos/prophet-preaching.jpg';
 
 const month = lagosDate(new Date()).slice(0, 7);
 const m = monthThemes.find((x) => x.month === month);
@@ -30,7 +30,7 @@ const first = refs[0] ? { ref: refs[0], verses: passage(refs[0]).slice(0, 2) } :
 <section class="wd" data-word aria-labelledby="wd-h">
   <div class="in">
     <div class="art">
-      <Image class="cut" src={cut} alt="Prophet S.S.A. Oruku preaching with a microphone, pointing upward" widths={[360, 590]} sizes="(max-width: 860px) 80vw, 32vw" loading="lazy" />
+      <Image class="ph" src={photo} alt="Prophet S.S.A. Oruku preaching from his chair with a microphone, pointing to the congregation, sunflowers from the altar behind him" widths={[640, 1000, 1317]} sizes="(max-width: 860px) 130vw, 62vw" loading="lazy" />
     </div>
     <div class="copy">
       <p class="lbl">{m ? `The word for ${label}` : `The word for ${yearTheme?.year}`}</p>
@@ -99,11 +99,9 @@ const first = refs[0] ? { ref: refs[0], verses: passage(refs[0]).slice(0, 2) } :
   .wd { background: var(--royal); color: #fff; padding: 0 var(--gutter); overflow: clip; }
   .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 88px); min-height: min(calc(100svh - 72px), 1000px); }
 
-  /* His block: deep royal, from the top of the section to the bottom and off the left edge. */
-  .art { position: relative; display: grid; align-items: end; justify-items: center; padding-top: clamp(48px, 6vw, 96px); margin-left: calc(-1 * max(var(--gutter), (100vw - var(--content)) / 2)); }
-  .art::before { content: ''; position: absolute; inset: 0; background: var(--royal-deep); }
-  .art :global(.cut) { position: absolute; bottom: 0; left: 50%; translate: -50% 0; height: calc(100% - clamp(32px, 6vh, 72px)); width: auto; max-width: 86%; object-fit: contain; object-position: bottom; }
-
+  /* His block: the photograph, from the top of the section to the bottom and off the left edge. */
+  .art { position: relative; margin-left: calc(-1 * max(var(--gutter), (100vw - var(--content)) / 2)); background: var(--royal-deep); overflow: hidden; }
+  .art :global(.ph) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 40%; }
   .copy { align-self: center; display: grid; gap: clamp(16px, 2vh, 24px); padding-block: clamp(32px, 4.5vh, 96px); }
   .lbl { font-weight: 600; color: #cdd3ff; }
   h2 { font: italic 500 clamp(1.4rem, 1rem + 1.2vw, 2.1rem) / 1.15 var(--font-display); color: var(--gold); max-width: 32ch; text-wrap: balance; }
@@ -140,8 +138,7 @@ const first = refs[0] ? { ref: refs[0], verses: passage(refs[0]).slice(0, 2) } :
   /* Phones: the word first, then he stands on his block to close the section. */
   @media (max-width: 860px) {
     .in { grid-template-columns: 1fr; min-height: 0; gap: 0; }
-    .art { order: 2; margin-inline: calc(var(--gutter) * -1); padding-top: 32px; }
-    .art :global(.cut) { position: relative; left: auto; translate: none; width: 82%; height: auto; max-width: none; }
+    .art { order: 2; margin-inline: calc(var(--gutter) * -1); aspect-ratio: 4 / 5; }
     .copy { padding-block: clamp(64px, 16vw, 96px) 48px; }
     .pro.xl { --fs: clamp(2.4rem, 11vw, 3.6rem); }
     .pro.l { --fs: clamp(2rem, 9vw, 3rem); }
