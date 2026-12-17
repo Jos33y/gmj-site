@@ -5,7 +5,7 @@ export const site = {
   name: 'Good Morning Jesus Global Prayer Ministries',
   shortName: 'GMJM',
   place: 'Mountain in the City',
-  altName: 'Mount of Solution', // CONFIRM: Solution or Solutions
+  altName: 'Mount of Solution', // confirmed by Joseey, 17 Dec 2026 (not "Solutions")
   positioning: 'Not a church but an interdenominational prayer mountain.',
   founded: '2011-11-11',
   founder: {
