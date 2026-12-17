@@ -13,6 +13,8 @@ import hallRear from '@/assets/photos/hall-from-rear.jpg';
 import buildingModel from '@/assets/photos/building-model.jpg'; // still from the 9 Jul 2026 stream
 import prophetPortrait from '@/assets/photos/prophet-portrait.jpg';
 import prophetPreaching from '@/assets/photos/prophet-preaching.jpg';
+import hallHandsHigh from '@/assets/photos/hall-hands-high.jpg';
+import programmeBibles from '@/assets/photos/programme-bibles.jpg';
 
 export const photos = {
   hallHands: { src: hallHands, alt: 'A full hall on the mountain, hands raised in worship down the length of the aisle', caption: '15th Anniversary, November 2026' },
@@ -27,6 +29,8 @@ export const photos = {
   programmePrayer: { src: programmePrayer, alt: 'A woman praying with both hands on her head', caption: '3-Day Programme, June 2026' },
   hallRear: { src: hallRear, alt: 'The hall on the mountain seen from the back, full of worshippers', caption: '3-Day Programme, June 2026' },
   prophetPortrait: { src: prophetPortrait, alt: 'Prophet S.S.A. Oruku, seated, in a cream suit', caption: 'Prophet S.S.A. Oruku' },
+  hallHandsHigh: { src: hallHandsHigh, alt: 'Worshippers in the hall with both hands lifted high in prayer', caption: '15th Anniversary, November 2026' },
+  programmeBibles: { src: programmeBibles, alt: 'Men in the hall with their Bibles open on their laps, following the word', caption: '3-Day Programme, June 2026' },
   prophetPreaching: { src: prophetPreaching, alt: 'Prophet S.S.A. Oruku preaching at the altar, with sunflowers behind him', caption: 'Early 2026' },
 } as const;
 

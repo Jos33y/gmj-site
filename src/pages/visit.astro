@@ -98,7 +98,7 @@ const board = cities.map(([name, tz]) => {
 });
 // CONFIRM with the ministry: practical list for first-time visitors
 const bring = [['book', 'Your Bible'], ['pencil', 'A notebook and pen for the prayer points'], ['bottle', 'Water'], ['wrap', 'A light wrap for the Friday vigil'], ['note', 'Your prayer requests, written down']] as const;
-const ph = photos.hallRear;
+const ph = photos.programmeBibles;
 
 const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 5.4 2.6-3.6 6.3 9.5z" /><path d="M7.6 10.6 9 12.1l1.4-1.6" />`, "moon": `<path d="M19.8 14.6A8.2 8.2 0 1 1 9.4 4.2a6.6 6.6 0 0 0 10.4 10.4z" />`, "book": `<path d="M3.5 5.5c3-1.3 6-1.1 8.5.9 2.5-2 5.5-2.2 8.5-.9v13c-3-1.3-6-1.1-8.5.9-2.5-2-5.5-2.2-8.5-.9z" /><path d="M12 6.4v13" />`, "pencil": `<path d="M4 20.2l.9-3.6L16.4 5.1a1.9 1.9 0 0 1 2.7 2.7L7.6 19.3z" /><path d="M14.6 6.9l2.6 2.6" />`, "bottle": `<path d="M9.8 2.8h4.4v3l1.3 2.3v12.6H8.5V8.1l1.3-2.3z" /><path d="M8.6 12.5h6.8" />`, "wrap": `<path d="M3.5 8.2c2.8-2.1 5.6 1.9 8.5-.1s5.6 2 8.5-.1v8.2c-2.9 2.1-5.7-1.9-8.5.1s-5.7-2-8.5.1z" />`, "note": `<path d="M6 3.2h8.6l3.4 3.4v14.2H6z" /><path d="M9 10h6.2M9 13.6h6.2M9 17.2h4" />`, "play": `<path d="M8 5.2 18.8 12 8 18.8z" fill="currentColor" />`, "sun": `<circle cx="12" cy="12" r="4.2" /><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8" />`};
 ---
@@ -202,7 +202,7 @@ const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 
         </div>
       </div>
       <div class="glass">
-      <div class="bg"><Picture src={photos.worshipPacked.src} alt="" widths={[640, 1000, 1400]} sizes="(max-width: 899px) 100vw, 60vw" formats={['avif', 'webp']} loading="lazy" /></div>
+      <div class="bg"><Picture src={photos.hallHandsHigh.src} alt="" widths={[640, 1000, 1400]} sizes="(max-width: 899px) 100vw, 60vw" formats={['avif', 'webp']} loading="lazy" /></div>
       <div class="board" data-at={online[0]!.s}>
         <p class="bh"><span>{rules.propheticHour.title}</span><span>Every Monday</span></p>
         <ul>
@@ -361,7 +361,7 @@ const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 
   .bring .ic { color: var(--gold); margin: 0; width: 1.05em; height: 1.05em; translate: 0 0.12em; }
   .v3 .art { position: absolute; top: 0; right: 0; bottom: 0; width: 52%; margin: 0; }
   .v3 .frame { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
-  .v3 .frame :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; }
+  .v3 .frame :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 45% 40%; }
   .v3 figcaption { position: absolute; right: max(var(--gutter), (100vw - var(--content)) / 2); bottom: 14px; font-size: var(--step-small); font-weight: 600; text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); }
 
   /* ---- 04 Too far to come? Morning, white, so the page ends in light before the footer's night. */
