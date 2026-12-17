@@ -1,5 +1,33 @@
+# Only what the build needs goes to Coolify. The served image holds dist/ alone (see Dockerfile).
 node_modules
 dist
 .astro
 .git
+.github
 media
+supabase
+data/captions
+data/clips
+
+# Secrets, as a second lock (Coolify passes values as build arguments instead)
+.env
+.env.*
+!.env.example
+
+# Patch files and downloads
+*.zip
+payload
+*.ps1
+*.mp3
+!public/audio/*.mp3
+*.m4a
+*.webm
+*.wav
+*.mp4
+*.vtt
+*.srt
+*.json3
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store

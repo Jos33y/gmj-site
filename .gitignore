@@ -1,11 +1,36 @@
+# Dependencies and builds
 node_modules/
 dist/
 .astro/
+
+# Secrets: never commit. .env.example (no values) is the template.
 .env
 .env.*
 !.env.example
-.DS_Store
+
+# Working data that stays on this machine (caption pulls, audio clips being cut)
 data/captions/
 data/clips/
 
-/*.zip
+# Patch files: zips and their install leftovers, wherever they land
+*.zip
+payload/
+/install-*.ps1
+/cleanup-*.ps1
+
+# Downloads in the project folder (yt-dlp audio, video, captions). The site's own clips live in public/audio.
+/*.mp3
+/*.m4a
+/*.webm
+/*.wav
+/*.mp4
+/*.opus
+*.vtt
+*.srt
+*.json3
+
+# System and editor clutter, logs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
