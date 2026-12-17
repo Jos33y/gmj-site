@@ -1,11 +1,16 @@
 ---
-// Give: the new building, drawing itself, and the two ways to give. Plum and gold.
-import Edifice from '@/components/building/Edifice.astro';
+// Give: Buy a Brick, the ministry's own idea ("make sure that your name is written on a block of
+// this building"). The wall itself, laid course by course on the beat: confirmed names on their
+// blocks, and one gold block waiting, "Your name here". The drawing of the building lives on /building.
 import { site } from '@/config/site';
 const b = site.building;
 const naira = (n: number) => (n >= 1e9 ? `₦${n / 1e9} billion` : `₦${n.toLocaleString('en-GB')}`);
+
+// Running bond: eight courses, the odd ones starting and ending on a half block.
+const COURSES = 8, PER = 5;
+const courses = Array.from({ length: COURSES }, (_, c) => ({ half: c % 2 === 1, n: c % 2 === 1 ? PER - 1 : PER }));
 ---
-<section class="gb" aria-labelledby="gb-h">
+<section class="gb" data-gb aria-labelledby="gb-h">
   <div class="in">
     <div class="copy">
       <p class="lbl">The new building</p>
@@ -20,26 +25,122 @@ const naira = (n: number) => (n >= 1e9 ? `₦${n / 1e9} billion` : `₦${n.toLoc
         <a class="btn-line" href="/give">Tithe, offering and seed</a>
       </div>
     </div>
-    <div class="draw"><Edifice compact /></div>
+
+    <figure class="wallbox">
+      <div class="wall" data-wall aria-hidden="true">
+        {courses.map((c, i) => (
+          <div class="course" style={`--c:${COURSES - 1 - i}`}>
+            {c.half && <span class="blk half"></span>}
+            {Array.from({ length: c.n }, () => <span class="blk" data-slot></span>)}
+            {c.half && <span class="blk half"></span>}
+          </div>
+        ))}
+      </div>
+      <a class="mine" href="/building" data-mine>Your name here</a>
+      <figcaption class="cap" data-wall-cap>Every confirmed gift puts a name on a block. The first names go up as transfers are confirmed.</figcaption>
+      <ul class="visually-hidden" data-wall-names></ul>
+    </figure>
   </div>
 </section>
 
+<script>
+  import { brickWall, prayConfigured } from '@/lib/pray/api';
+  import { onView, calm } from '@/scripts/beat';
+
+  const root = document.querySelector<HTMLElement>('[data-gb]')!;
+  const slots = [...root.querySelectorAll<HTMLElement>('[data-slot]')];
+  // Fill from the bottom course up, the way a wall is built.
+  const order = slots.slice().sort((a, b) => {
+    const ca = Number(a.parentElement!.style.getPropertyValue('--c')), cb = Number(b.parentElement!.style.getPropertyValue('--c'));
+    return ca - cb || slots.indexOf(a) - slots.indexOf(b);
+  });
+  const mine = root.querySelector<HTMLElement>('[data-mine]')!;
+
+  // The gold block sits on the next block to be laid; on an empty wall, in the middle of the bottom course.
+  // It takes two blocks side by side, so "Your name here" always reads on one line.
+  function placeMine(i: number) {
+    root.querySelectorAll('.under').forEach((x) => x.classList.remove('under'));
+    let a = order[i] ?? order[order.length - 2]!;
+    let b2 = a.nextElementSibling as HTMLElement | null;
+    if (!b2 || !b2.hasAttribute('data-slot')) { b2 = a; a = a.previousElementSibling as HTMLElement; }
+    const wall = root.querySelector<HTMLElement>('[data-wall]')!;
+    const w = wall.getBoundingClientRect(), r1 = a.getBoundingClientRect(), r2 = b2.getBoundingClientRect();
+    mine.style.left = `${r1.left - w.left}px`; mine.style.top = `${r1.top - w.top}px`;
+    mine.style.width = `${r2.right - r1.left}px`; mine.style.height = `${r1.height}px`;
+    a.classList.add('under'); b2.classList.add('under');
+  }
+  let next = 1;
+  placeMine(next);
+  addEventListener('resize', () => placeMine(next));
+
+  async function fill() {
+    if (!prayConfigured) return;
+    try {
+      const rows = await brickWall();
+      if (!rows.length) return;
+      const shown = rows.slice(0, order.length - 2);
+      shown.forEach((r, i) => {
+        const el = order[i]!;
+        el.classList.add('named');
+        el.innerHTML = '';
+        const n = document.createElement('b'); n.textContent = r.wall_name; el.append(n);
+        if (r.place) { const p = document.createElement('small'); p.textContent = r.place; el.append(p); }
+      });
+      root.querySelector('[data-wall-names]')!.append(...rows.map((r) => { const li = document.createElement('li'); li.textContent = r.place ? `${r.wall_name}, ${r.place}` : r.wall_name; return li; }));
+      root.querySelector('[data-wall-cap]')!.textContent = `${rows.length.toLocaleString('en-GB')} ${rows.length === 1 ? 'name' : 'names'} on the wall so far. Every confirmed gift puts a name on a block.`;
+      next = shown.length;
+      placeMine(next);
+    } catch { /* the bare wall stays */ }
+  }
+  fill();
+
+  // Laid on the beat, bottom course first.
+  if (!calm()) { root.classList.add('wait'); onView(root.querySelector('[data-wall]'), () => root.classList.add('laid'), 0.3); }
+</script>
+
 <style>
-  .gb { background: var(--plum); color: #fff; padding: clamp(72px, 9vw, 140px) var(--gutter); overflow: hidden;
-    /* The drawing was made for night surfaces; here it draws in white and gold. */
-    --night-text: #ffffff; --night-text-muted: #e4cfe8; --night-heading: var(--gold); --night-line: rgb(255 255 255 / 0.12); --sky-gold-200: var(--gold); }
-  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .copy { display: grid; gap: 20px; justify-items: start; }
+  .gb { background: var(--plum); color: #fff; padding: clamp(64px, 7vw, 110px) var(--gutter); overflow: hidden; }
+  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .copy { display: grid; gap: clamp(16px, 2vw, 22px); justify-items: start; }
   .lbl { font-weight: 600; color: var(--gold); }
-  h2 { font: 400 clamp(3rem, 1.2rem + 6vw, 7rem) / 0.86 var(--font-loud); text-transform: uppercase; color: #fff; letter-spacing: 0; }
+  h2 { font: 400 clamp(2.8rem, 1.2rem + 4.4vw, 5.6rem) / 0.88 var(--font-loud); text-transform: uppercase; color: #fff; letter-spacing: 0; }
   .lead { max-width: 42ch; color: #f1e3f4; }
-  .figs { display: flex; flex-wrap: wrap; gap: 28px; }
+  .figs { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 0; }
   .figs dt { font-size: var(--step-small); color: #e4cfe8; }
-  .figs dd { margin: 0; font: 400 clamp(2rem, 1.2rem + 2.4vw, 3.4rem) / 1 var(--font-loud); color: var(--gold); }
+  .figs dd { margin: 0; font: 400 clamp(1.9rem, 1.2rem + 2vw, 3rem) / 1 var(--font-loud); color: var(--gold); }
   .acts { display: flex; flex-wrap: wrap; gap: 12px; }
   .gb .btn { background: var(--gold); color: var(--plum); }
   .gb .btn:hover { background: #fff; }
   .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 1.5px #fff; }
   .gb :focus-visible { outline-color: var(--gold); }
+
+  /* ---- The wall */
+  .wallbox { position: relative; margin: 0; display: grid; gap: 12px; container-type: inline-size; }
+  .wall { position: relative; display: grid; gap: 6px; padding: 6px; border-radius: 6px; background: #1c0621; }
+  .course { display: flex; gap: 6px; }
+  .blk { flex: 2; min-width: 0; height: clamp(40px, 9cqi, 66px); border-radius: 3px; background: #4a1a55; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25), inset 0 2px 0 rgb(255 255 255 / 0.06); display: grid; align-content: center; padding: 0 10px; overflow: hidden; }
+  .blk.half { flex: 1; }
+  /* Laid by hand: no two blocks quite the same. */
+  .course:nth-child(odd) .blk:nth-child(3n) { background: #521d5e; }
+  .course:nth-child(even) .blk:nth-child(4n + 1) { background: #43174e; }
+  .course:nth-child(3n) .blk:nth-child(2n) { background: #4f1c5a; }
+  .blk.named { background: #5e2468; }
+  .blk b { font: 600 clamp(0.72rem, 2.4cqi, 1rem) / 1.1 var(--font-body); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blk small { font-size: clamp(0.6rem, 1.8cqi, 0.78rem); color: #e4cfe8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blk.under { visibility: hidden; }
+  /* The gold block: yours, waiting. */
+  .mine { position: absolute; z-index: 1; display: grid; place-items: center; border-radius: 3px; background: var(--gold); color: var(--plum); font: 400 clamp(0.95rem, 3.4cqi, 1.5rem) / 1 var(--font-loud); text-transform: uppercase; white-space: nowrap; text-decoration: none; text-align: center; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2); }
+  .mine:hover { background: #fff; }
+  .cap { font-size: var(--step-small); color: #e4cfe8; max-width: 52ch; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wait .course { opacity: 0; transform: translateY(-40px); }
+    .course { transition: opacity 260ms ease-out, transform 420ms cubic-bezier(.3,1.5,.5,1); }
+    .laid .course { opacity: 1; transform: none; transition-delay: calc(var(--c) * var(--beat) / 4); }
+    .wait .mine { opacity: 0; scale: 1.4; }
+    .mine { transition: opacity 300ms, scale 500ms cubic-bezier(.2,1.6,.4,1); }
+    .laid .mine { opacity: 1; scale: 1; transition-delay: calc(var(--beat) * 2.5); animation: givebuild-beat calc(var(--beat) * 2) ease-in-out calc(var(--beat) * 4) infinite; }
+  }
+  @keyframes givebuild-beat { 0%, 100% { box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2), 0 0 0 0 rgb(246 185 43 / 0.6); } 50% { box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2), 0 0 0 10px rgb(246 185 43 / 0); } }
   @media (max-width: 900px) { .in { grid-template-columns: 1fr; } }
 </style>

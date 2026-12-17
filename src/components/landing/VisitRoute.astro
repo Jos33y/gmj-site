@@ -1,6 +1,7 @@
 ---
 // Come up the mountain: the real streets of Abule Egba (OpenStreetMap), drawn by hand in the seal's
-// cyan, from the Lagos-Abeokuta Expressway up Adepegba Street to the gate on Shode Street.
+// cyan, framed tight on the way in. Beside it the directions as Lagos road signs, one per turn:
+// the expressway, Adepegba Street, the gate. Point at a sign and its stretch of the map lights up.
 import { streets, buildings, project } from '@/lib/abuleEgba';
 import { rules } from '@/content/schedule';
 import { site } from '@/config/site';
@@ -13,10 +14,10 @@ const rank = { major: 0, main: 1, street: 2, lane: 3 } as const;
 const sorted = [...streets].sort((x, y) => rank[y.cls] - rank[x.cls]);
 const adepegba = streets.find((s) => s.name === 'Adepegba Street');
 ---
-<section class="vr" aria-labelledby="vr-h">
+<section class="vr" data-vr aria-labelledby="vr-h">
   <div class="in">
     <figure class="map" data-map>
-      <svg viewBox="90 40 1110 760" role="img" aria-labelledby="map-cap">
+      <svg viewBox="330 130 620 700" role="img" aria-labelledby="map-cap">
         <defs>
           <filter id="hand" x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" />
@@ -33,17 +34,28 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
           <circle r="13" class="dot" />
           <circle r="5" fill="#fff" />
         </g>
-        <text class="hand-l gate" x={gx + 26} y={gy - 18}>the gate, 6/8 Shode Street</text>
-        <text class="hand-l adep" x="720" y="232" transform="rotate(-52 720 232)">Adepegba Street</text>
-        <text class="hand-l expr" x="170" y="600" transform="rotate(33 170 600)">Lagos-Abeokuta Expressway</text>
+        <text class="hand-l gate" x={gx + 24} y={gy - 16}>the gate</text>
       </svg>
-      <figcaption id="map-cap" class="cap">The streets around the mountain in Abule Egba, with the gate on Shode Street, off Adepegba Street. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</figcaption>
+      <figcaption id="map-cap" class="cap">The way in: off the Lagos-Abeokuta Expressway at Abule Egba, up Adepegba Street, to the gate on Shode Street. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</figcaption>
     </figure>
+
     <div class="copy">
-      <h2 id="vr-h">Come up<br />the mountain</h2>
-      <address>{a.street}<br />{a.road}<br />{a.area}, {a.city}</address>
-      <p>Turn off the Lagos-Abeokuta Expressway at Abule Egba into Adepegba Street; Shode Street is off it. The Thursday Service opens at {t(rules.thursday.start)}.</p>
-      <p>Coming for the 3-Day Programme? Chalets on the mountain are open for the three days. There is nothing to book: come and stay.</p>
+      <h2 id="vr-h">Come up the mountain</h2>
+      <ol class="signs" aria-label="Directions">
+        <li class="sign" data-leg="expr">
+          <svg class="arw" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 42V20H14l8-8M14 20l8 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span><small>Lagos-Abeokuta Expressway</small><b>Abule Egba</b></span>
+        </li>
+        <li class="sign" data-leg="adep">
+          <svg class="arw" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V8M12 20l12-12 12 12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span><small>Turn into</small><b>Adepegba Street</b></span>
+        </li>
+        <li class="sign end" data-leg="gate">
+          <span class="seal" aria-hidden="true"></span>
+          <span><small>{a.street.split(',')[0]}</small><b>Mountain in the City</b></span>
+        </li>
+      </ol>
+      <p class="note">The Thursday Service opens at {t(rules.thursday.start)}. For the 3-Day Programme the chalets are open: nothing to book, come and stay.</p>
       <div class="acts">
         <a class="btn" href={site.mapsLink} rel="noopener">Open in Google Maps</a>
         <a class="btn-line" href={tel(site.helplines[0]!)}>Call {site.helplines[0]}</a>
@@ -57,30 +69,55 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
   import { onView, calm } from '@/scripts/beat';
   const m = document.querySelector<HTMLElement>('[data-map]');
   if (m) { if (calm()) m.classList.add('drawn'); else { m.classList.add('wait'); onView(m, () => m.classList.add('drawn'), 0.25); } }
+  // A sign and its stretch of the road answer each other.
+  const vr = document.querySelector<HTMLElement>('[data-vr]');
+  vr?.querySelectorAll<HTMLElement>('[data-leg]').forEach((sg) => {
+    const on = () => { vr.dataset.leg = sg.dataset.leg; };
+    const off = () => { delete vr.dataset.leg; };
+    sg.addEventListener('pointerenter', on); sg.addEventListener('pointerleave', off);
+  });
 </script>
 
 <style>
-  .vr { background: var(--cyan); color: var(--blood); padding: clamp(72px, 9vw, 140px) var(--gutter); overflow: hidden; }
-  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .map { margin: 0; }
-  .map svg { width: 100%; height: auto; overflow: visible; }
+  .vr { background: var(--cyan); color: var(--blood); padding: clamp(64px, 7vw, 110px) var(--gutter); overflow: hidden; }
+  .in { max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+
+  /* The map, framed tight on the way in. */
+  .map { margin: 0; display: grid; gap: 10px; }
+  .map svg { display: block; width: 100%; height: auto; max-height: min(72svh, 680px); border-radius: 18px; background: #5fb6d0; box-shadow: inset 0 0 0 3px var(--blood); }
   .blocks path { fill: rgb(20 1 3 / 0.08); }
-  .rd { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .rd { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: opacity 250ms; }
   .rd.major { stroke: var(--blood); stroke-width: 22; }
   .rd.main { stroke: var(--blood); stroke-width: 9; }
   .rd.street { stroke: #fff; stroke-width: 5; }
   .rd.lane { stroke: #fff; stroke-width: 2.5; opacity: 0.8; }
-  .route { fill: none; stroke: var(--seal-red); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .route { fill: none; stroke: var(--seal-red); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-width 250ms; }
   .dot { fill: var(--seal-red); stroke: #fff; stroke-width: 4; }
   .pulse { fill: none; stroke: var(--seal-red); stroke-width: 3; opacity: 0; }
-  .hand-l { font: 700 30px var(--font-hand); fill: var(--blood); }
-  .hand-l.gate { font-size: 46px; fill: var(--seal-red); paint-order: stroke; stroke: #fff; stroke-width: 6px; }
-  .hand-l.expr { fill: #fff; font-size: 34px; paint-order: stroke; stroke: var(--blood); stroke-width: 6px; }
-  .cap { font-size: var(--step-caption); margin-top: 10px; max-width: 70ch; }
-  .copy { display: grid; gap: 18px; justify-items: start; }
-  h2 { font: 400 clamp(3rem, 1.2rem + 6vw, 7rem) / 0.86 var(--font-loud); text-transform: uppercase; color: var(--blood); letter-spacing: 0; }
-  address { font: 500 var(--step-h3) / 1.3 var(--font-display); font-style: normal; }
-  .copy p { max-width: 44ch; }
+  .hand-l { font: 700 44px var(--font-hand); fill: var(--seal-red); paint-order: stroke; stroke: #fff; stroke-width: 7px; }
+  .cap { font-size: var(--step-caption); max-width: 62ch; }
+  /* Pointing at a sign: its stretch stays, the rest steps back. */
+  [data-leg] .rd.street, [data-leg] .rd.lane, [data-leg] .blocks { opacity: 0.35; }
+  [data-leg='expr'] .rd.main:not(.adepegba), [data-leg='gate'] .rd.major, [data-leg='gate'] .rd.main:not(.adepegba) { opacity: 0.35; }
+  [data-leg='adep'] .route { stroke-width: 18; }
+  [data-leg='expr'] .route { opacity: 0.4; }
+
+  .copy { display: grid; gap: clamp(16px, 2vw, 22px); justify-items: start; }
+  h2 { font: 400 clamp(2.8rem, 1.2rem + 4.4vw, 5.6rem) / 0.88 var(--font-loud); text-transform: uppercase; color: var(--blood); letter-spacing: 0; max-width: 10ch; }
+
+  /* ---- The signs: Nigerian road green, white border, white lettering. */
+  .signs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: 100%; max-width: 520px; }
+  .sign { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 18px 12px 14px; border-radius: 10px; background: #0B6B3A; color: #fff; box-shadow: inset 0 0 0 3px #0B6B3A, inset 0 0 0 5px #fff, 0 10px 20px -12px rgb(20 1 3 / 0.5); transition: transform 250ms cubic-bezier(.2,1.4,.4,1); }
+  .sign:nth-child(2) { margin-left: clamp(12px, 3vw, 36px); }
+  .sign:nth-child(3) { margin-left: clamp(24px, 6vw, 72px); }
+  .sign:hover { transform: translateX(6px); }
+  .arw { width: 44px; height: 44px; }
+  .sign small { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
+  .sign b { display: block; font: 700 clamp(1.25rem, 1rem + 0.8vw, 1.7rem) / 1.1 var(--font-body); letter-spacing: -0.01em; }
+  .sign.end { background: var(--seal-red); box-shadow: inset 0 0 0 3px var(--seal-red), inset 0 0 0 5px #fff, 0 10px 20px -12px rgb(20 1 3 / 0.5); }
+  .seal { width: 44px; height: 44px; border-radius: 50%; background: #fff url('/brand/seal.svg') center / 86% no-repeat; }
+
+  .note { max-width: 46ch; }
   .acts { display: flex; flex-wrap: wrap; gap: 12px; }
   .vr .btn { background: var(--blood); color: #fff; }
   .vr .btn:hover { background: var(--seal-red); }
@@ -101,5 +138,5 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
   @keyframes vr-fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes vr-pop { from { opacity: 0; } to { opacity: 1; } }
   @keyframes vr-ping { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.2); } }
-  @media (max-width: 900px) { .in { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .in { grid-template-columns: 1fr; } .copy { order: -1; } .map svg { max-height: none; } }
 </style>
