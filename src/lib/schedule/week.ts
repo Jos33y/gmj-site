@@ -24,7 +24,7 @@ export function weekRows(now: Date): WeekRow[] {
   const base = [
     { kind: 'prophetic-hour', when: 'Every Monday', time: rules.propheticHour.start, title: rules.propheticHour.title, where: 'Online' },
     { kind: 'thursday', when: 'Every Thursday', time: rules.thursday.start, title: rules.thursday.title, where: 'On the mountain, streamed from 8:00am' },
-    { kind: 'three-day', when: 'Third week of the month', time: '07:00', title: rules.threeDay.title, where: 'Wednesday to Friday, with a Friday vigil' },
+    { kind: 'three-day', when: 'Third week of the month', time: '07:00', title: rules.threeDay.title, where: 'Wednesday from 7:00am, Thursday from 6:00am, Friday vigil from 9:00pm' },
     { kind: 'cross-over', when: 'Last night of the month', time: rules.crossOver.start, title: rules.crossOver.title, where: 'On the mountain and online' },
   ] as const;
 

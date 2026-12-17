@@ -55,7 +55,7 @@ const cfg = site.checkin;
     const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
     const hour = new Date().getHours();
     const isMorning = hour >= from && hour < until;
-    const part = hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
+    const part = hour < from || hour >= 21 ? 'night' : hour < 17 ? 'afternoon' : 'evening';
 
     let zones: Record<string, [number, number, string]> | null = null;
     const loadZones = async () => (zones ??= await fetch('/map/zones.json').then((r) => r.json()).catch(() => ({})));

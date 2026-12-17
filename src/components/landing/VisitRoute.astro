@@ -13,6 +13,16 @@ const t = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number) as [num
 const rank = { major: 0, main: 1, street: 2, lane: 3 } as const;
 const sorted = [...streets].sort((x, y) => rank[y.cls] - rank[x.cls]);
 const adepegba = streets.find((s) => s.name === 'Adepegba Street');
+// Shode Street is not in the OpenStreetMap data, so the last stretch, from Adepegba Street to the
+// gate, is drawn as a dashed line from the nearest point on Adepegba Street: honest about being drawn.
+const pts = (adepegba?.d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+let foot: [number, number] | null = null, best = Infinity;
+for (let i = 0; i + 3 < pts.length; i += 2) {
+  const [ax, ay, bx, by] = [pts[i]!, pts[i + 1]!, pts[i + 2]!, pts[i + 3]!];
+  const t = Math.max(0, Math.min(1, ((gx - ax) * (bx - ax) + (gy - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+  const fx = ax + t * (bx - ax), fy = ay + t * (by - ay), dd = (fx - gx) ** 2 + (fy - gy) ** 2;
+  if (dd < best) { best = dd; foot = [fx, fy]; }
+}
 ---
 <section class="vr" data-vr aria-labelledby="vr-h">
   <div class="in">
@@ -29,6 +39,7 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
           {sorted.map((s, i) => <path class:list={['rd', s.cls, { adepegba: s.name === 'Adepegba Street' }]} d={s.d} pathLength="1" style={`--i:${i % 24}`} />)}
         </g>
         {adepegba && <path class="route" d={adepegba.d} pathLength="1" filter="url(#hand)" />}
+        {foot && <path class="last" d={`M${foot[0].toFixed(1)} ${foot[1].toFixed(1)}L${gx.toFixed(1)} ${gy.toFixed(1)}`} />}
         <g class="pin" transform={`translate(${gx.toFixed(1)} ${gy.toFixed(1)})`}>
           <circle class="pulse" r="22" />
           <circle r="13" class="dot" />
@@ -43,7 +54,7 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
       <h2 id="vr-h">Come up the mountain</h2>
       <ol class="signs" aria-label="Directions">
         <li class="sign" data-leg="expr">
-          <svg class="arw" viewBox="0 0 48 48" aria-hidden="true"><path d="M30 42V20H14l8-8M14 20l8 8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg class="arw" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V8M12 20l12-12 12 12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
           <span><small>Lagos-Abeokuta Expressway</small><b>Abule Egba</b></span>
         </li>
         <li class="sign" data-leg="adep">
@@ -92,6 +103,8 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
   .rd.street { stroke: #fff; stroke-width: 5; }
   .rd.lane { stroke: #fff; stroke-width: 2.5; opacity: 0.8; }
   .route { fill: none; stroke: var(--seal-red); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-width 250ms; }
+  /* The last stretch, along Shode Street, drawn dashed: not in the map data, so not drawn as exact. */
+  .last { fill: none; stroke: var(--seal-red); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 16; }
   .dot { fill: var(--seal-red); stroke: #fff; stroke-width: 4; }
   .pulse { fill: none; stroke: var(--seal-red); stroke-width: 3; opacity: 0; }
   .hand-l { font: 700 44px var(--font-hand); fill: var(--seal-red); paint-order: stroke; stroke: #fff; stroke-width: 7px; }
@@ -126,7 +139,8 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
   .vr :focus-visible { outline-color: var(--blood); }
   @media (prefers-reduced-motion: no-preference) {
     .wait .rd, .wait .route { stroke-dashoffset: 1; }
-    .wait .hand-l, .wait .pin { opacity: 0; }
+    .wait .hand-l, .wait .pin, .wait .last { opacity: 0; }
+    .drawn .last { animation: vr-fade 400ms ease-out 2800ms both; }
     .drawn .rd { animation: vr-draw 1400ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: calc(var(--i) * 40ms); }
     .drawn .route { animation: vr-draw 1600ms cubic-bezier(.4,0,.2,1) 1400ms forwards; }
     .drawn .pin { animation: vr-pop 500ms cubic-bezier(.2,1.6,.4,1) 2800ms both; transform-box: fill-box; }

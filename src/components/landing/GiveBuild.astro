@@ -63,10 +63,11 @@ const courses = Array.from({ length: COURSES }, (_, c) => ({ half: c % 2 === 1, 
     let a = order[i] ?? order[order.length - 2]!;
     let b2 = a.nextElementSibling as HTMLElement | null;
     if (!b2 || !b2.hasAttribute('data-slot')) { b2 = a; a = a.previousElementSibling as HTMLElement; }
-    const wall = root.querySelector<HTMLElement>('[data-wall]')!;
-    const w = wall.getBoundingClientRect(), r1 = a.getBoundingClientRect(), r2 = b2.getBoundingClientRect();
-    mine.style.left = `${r1.left - w.left}px`; mine.style.top = `${r1.top - w.top}px`;
-    mine.style.width = `${r2.right - r1.left}px`; mine.style.height = `${r1.height}px`;
+    // Layout positions (offsets), which ignore the drop-in animation: measuring the screen while a
+    // course is still falling put the block half a course too high.
+    const course = a.parentElement!;
+    mine.style.left = `${course.offsetLeft + a.offsetLeft}px`; mine.style.top = `${course.offsetTop + a.offsetTop}px`;
+    mine.style.width = `${b2.offsetLeft + b2.offsetWidth - a.offsetLeft}px`; mine.style.height = `${a.offsetHeight}px`;
     a.classList.add('under'); b2.classList.add('under');
   }
   let next = 1;
@@ -117,7 +118,7 @@ const courses = Array.from({ length: COURSES }, (_, c) => ({ half: c % 2 === 1, 
   /* ---- The wall */
   .wallbox { position: relative; margin: 0; display: grid; gap: 12px; container-type: inline-size; }
   .wall { position: relative; display: grid; gap: 6px; padding: 6px; border-radius: 6px; background: #1c0621; }
-  .course { display: flex; gap: 6px; }
+  .course { position: relative; display: flex; gap: 6px; }
   .blk { flex: 2; min-width: 0; height: clamp(40px, 9cqi, 66px); border-radius: 3px; background: #4a1a55; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25), inset 0 2px 0 rgb(255 255 255 / 0.06); display: grid; align-content: center; padding: 0 10px; overflow: hidden; }
   .blk.half { flex: 1; }
   /* Laid by hand: no two blocks quite the same. */
