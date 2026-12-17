@@ -22,8 +22,8 @@ const ph = photos.hallRear;
 ---
 <section class="hib" aria-labelledby="began-h" data-hib data-c={turns[0]!.c} style={`--n:${n}`}>
   <div class="stage">
-    <div class="print" aria-hidden="true">
-      <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" />
+    <div class="print">
+      <Picture src={ph.src} alt={ph.alt} widths={[640, 1000, 1316]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" />
     </div>
     <div class="in">
       <h2 id="began-h" class="h">How it began, <span>in his own account</span> <span class="count" aria-hidden="true" data-count>01 / {pad(n - 1)}</span></h2>
