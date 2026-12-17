@@ -1,17 +1,22 @@
 ---
-// About: the year on the mountain. Three seasons as three tall colour panels, edge to edge; the one
-// pointed at or tapped opens wide. Shiloh has no photograph, so its picture is its own rhythm:
-// 21 days, four sessions a day. Covenant and Anniversary open on whole photographs of 2026.
+// About: the year on the mountain. Three seasons as three tall colour panels, edge to edge. Closed,
+// each panel already shows its season: Covenant and Anniversary their photographs printed two-tone
+// in the panel's colour, Shiloh its 21. The one pointed at or tapped opens wide: the words arrive
+// and the photograph turns full colour. Shiloh has no photograph, so its picture is its rhythm:
+// 21 days, and the four sessions of every day on a 24-hour line.
 // Without script: the three seasons stacked, all open.
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { seasons } from '@/content/schedule';
+import { fmtTime } from '@/lib/schedule/format';
+import { lagos } from '@/lib/schedule/engine';
 
 const find = (id: string) => seasons.find((s) => s.id === id)!;
 const fmt = (d: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 const range = (a: string, b: string) => `${fmt(a, { day: 'numeric' })} to ${fmt(b, { day: 'numeric', month: 'long' })}`;
 const sh = find('shiloh-2026'), cv = find('covenant-2026'), an = find('anniversary-2026');
 const hours = (t: string) => Number(t.slice(0, 2)) + Number(t.slice(3)) / 60;
+const sessions = sh.dailySessions!.map((s) => ({ a: hours(s.start) / 24, w: (hours(s.end) - hours(s.start)) / 24, label: fmtTime(lagos('2026-01-05', s.start)) }));
 
 // Open by default: the next season to come (or the one running), by month, from the build date.
 const now = new Date();
@@ -19,28 +24,37 @@ const m = now.getUTCMonth() + 1, day = now.getUTCDate();
 const next = m === 12 || m === 1 ? 'shiloh' : m <= 5 ? 'covenant' : m < 11 || (m === 11 && day <= 12) ? 'anniversary' : 'shiloh';
 
 const panels = [
-  { id: 'shiloh', month: 'January', name: 'Shiloh Experience', c: 'navy' },
-  { id: 'covenant', month: 'May', name: 'Covenant of His Mercy', c: 'crimson' },
-  { id: 'anniversary', month: 'November', name: 'Anniversary', c: 'gold' },
+  { id: 'shiloh', month: 'January', name: 'Shiloh Experience', c: 'navy', photo: null, mark: '21' },
+  { id: 'covenant', month: 'May', name: 'Covenant of His Mercy', c: 'crimson', photo: photos.covenantArms, mark: null },
+  { id: 'anniversary', month: 'November', name: 'Anniversary', c: 'gold', photo: photos.anniversaryBanner, mark: '15' },
 ];
 ---
 <section class="ayr" aria-labelledby="ayr-h" data-ayr>
-  <h2 id="ayr-h" class="h">The year on the mountain <span>Three seasons of prayer</span></h2>
+  <div class="hd">
+    <h2 id="ayr-h" class="h">The year on the mountain</h2>
+    <p class="sub">Three seasons of prayer</p>
+  </div>
   <div class="panels">
     {panels.map((p) => (
       <article class:list={['pn', `c-${p.c}`, { open: p.id === next }]} data-pn={p.id} aria-labelledby={`ayr-${p.id}`}>
+        {p.photo && (
+          <div class="duo" aria-hidden="true">
+            <Picture src={p.photo.src} alt="" widths={[640, 1000]} sizes="(max-width: 799px) 100vw, 20vw" formats={['avif', 'webp']} loading="lazy" />
+          </div>
+        )}
+        {p.mark && <span class="mark" aria-hidden="true">{p.mark}</span>}
         <div class="inner">
           <div class="copy">
             <button class="head" type="button" aria-expanded={p.id === next ? 'true' : 'false'} aria-controls={`ayr-d-${p.id}`} data-head>
               <span class="mo">{p.month}</span>
               <span class="nm" id={`ayr-${p.id}`}>{p.name}</span>
-              <span class="plus" aria-hidden="true"></span>
+              <span class="tog" aria-hidden="true"></span>
             </button>
             <div class="det" id={`ayr-d-${p.id}`} data-det>
               {p.id === 'shiloh' && (
                 <>
                   <p class="big">21 days of prayer and fasting.</p>
-                  <p>Four sessions on the mountain every day: 7 to 9am, 12 noon to 3pm, 6 to 9pm and midnight to 3am. It ends with January’s 3‑Day Programme.</p>
+                  <p>Four sessions on the mountain every day, and it ends with January’s 3‑Day Programme.</p>
                   <p class="sm">2027 dates to be announced. In 2026: {range(sh.start, sh.end)}.</p>
                 </>
               )}
@@ -62,25 +76,18 @@ const panels = [
               )}
             </div>
           </div>
-          <div class="art" aria-hidden={p.id === 'shiloh' ? 'true' : undefined}>
+          <div class="art">
             {p.id === 'shiloh' && (
-              <div class="rhythm">
-                <div class="days">{Array.from({ length: 21 }, () => <i />)}</div>
-                <p class="cap">21 days</p>
-                <div class="clock">
-                  {sh.dailySessions!.map((s) => <b style={`--a:${hours(s.start) / 24};--w:${(hours(s.end) - hours(s.start)) / 24}`} />)}
+              <div class="rhythm" aria-hidden="true">
+                <p class="n21"><b>21</b><span>days</span></p>
+                <div class="line">
+                  {sessions.map((s) => <i style={`--a:${s.a};--w:${s.w}`}><em>{s.label}</em></i>)}
                 </div>
-                <p class="ticks"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></p>
-                <p class="cap">Four sessions a day</p>
+                <p class="ticks"><span>Midnight</span><span>6am</span><span>Noon</span><span>6pm</span><span>Midnight</span></p>
               </div>
             )}
-            {p.id === 'covenant' && <Picture src={photos.covenantArms.src} alt={photos.covenantArms.alt} widths={[640, 1000, 1316]} sizes="(max-width: 799px) 100vw, 40vw" formats={['avif', 'webp']} loading="lazy" />}
-            {p.id === 'anniversary' && (
-              <>
-                <Picture src={photos.anniversaryBanner.src} alt={photos.anniversaryBanner.alt} widths={[640, 1000, 1316]} sizes="(max-width: 799px) 100vw, 40vw" formats={['avif', 'webp']} loading="lazy" />
-                <span class="fifteen" aria-hidden="true">15</span>
-              </>
-            )}
+            {p.photo && <Picture src={p.photo.src} alt={p.photo.alt} widths={[640, 1000, 1316]} sizes="(max-width: 799px) 100vw, 40vw" formats={['avif', 'webp']} loading="lazy" />}
+            {p.id === 'anniversary' && <span class="fifteen" aria-hidden="true">15</span>}
           </div>
         </div>
       </article>
@@ -112,21 +119,26 @@ const panels = [
 
 <style>
   .ayr { --frame: max(calc(100svh - 72px), 460px); background: var(--blood); color: #fff; }
-  .h { padding: clamp(20px, 4vh, 40px) max(var(--gutter), (100% - var(--content)) / 2) clamp(14px, 2.4vh, 24px); font: 600 var(--step-body) / 1.3 var(--font-body); color: var(--gold); letter-spacing: 0; display: flex; flex-wrap: wrap; gap: 0 0.5em; }
-  .h span { color: #fff; font-weight: 500; }
+  .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: clamp(18px, 3.6vh, 36px) max(var(--gutter), (100% - var(--content)) / 2) clamp(14px, 2.6vh, 24px); }
+  .h { font: 400 clamp(1.9rem, 1.2rem + 2vw, 3.2rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: #fff; }
+  .sub { font-weight: 600; color: var(--gold); }
 
-  .pn { --bg: #020824; --fg: #fff; --hi: var(--gold); --soft: #DCE1F5; background: var(--bg); color: var(--fg); }
+  .pn { --bg: #020824; --fg: #fff; --hi: var(--gold); --soft: #DCE1F5; position: relative; background: var(--bg); color: var(--fg); isolation: isolate; }
   .c-crimson { --bg: var(--crimson); --fg: #fff; --hi: #fff; --soft: #FBE3E4; }
   .c-gold { --bg: var(--gold); --fg: var(--blood); --hi: var(--blood); --soft: #3A1A0E; }
 
+  /* Closed: the photograph printed two-tone in the panel's colour, the words kept clear by a wash
+     of the colour from the top. */
+  .duo, .mark { display: none; }
+
   /* ---- Without script: stacked, every season open. */
-  .inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .copy { padding: clamp(28px, 5vw, 56px) max(var(--gutter), 4vw); display: grid; gap: 18px; align-content: start; }
+  .inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .copy { padding: clamp(28px, 5vw, 56px) max(var(--gutter), 4vw); display: grid; gap: 16px; align-content: start; }
   .head { all: unset; display: grid; gap: 6px; cursor: pointer; }
   .head:focus-visible { outline: 3px solid var(--fg); outline-offset: 6px; }
   .mo { font-weight: 600; color: var(--soft); }
   .nm { font: 400 clamp(2rem, 1.2rem + 2.4vw, 3.4rem) / 0.92 var(--font-loud); text-transform: uppercase; color: var(--hi); max-width: 9ch; }
-  .plus { display: none; }
+  .tog { display: none; }
   .det { display: grid; gap: 12px; max-width: 34ch; }
   .det p { color: var(--soft); }
   .det .big { font: 400 clamp(1.3rem, 1rem + 0.9vw, 1.8rem) / 1.2 var(--font-display); color: var(--fg); }
@@ -137,59 +149,69 @@ const panels = [
   .c-gold .art :global(img) { object-position: 45% 30%; }
   .fifteen { position: absolute; right: 0.06em; bottom: -0.12em; font: 400 clamp(8rem, 4rem + 12vw, 17rem) / 1 var(--font-loud); color: var(--gold); text-shadow: 0 8px 40px rgb(20 1 3 / 0.45); }
 
-  /* Shiloh's picture: 21 days, and the 24 hours with its four sessions lit. */
-  .rhythm { position: absolute; inset: 0; display: grid; align-content: center; gap: 10px; padding: clamp(20px, 3vw, 40px); }
-  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 300px; }
-  .days i { aspect-ratio: 1; background: var(--gold); border-radius: 2px; }
-  .clock { position: relative; height: 28px; max-width: 300px; width: 100%; margin-top: 18px; background: rgb(255 255 255 / 0.12); }
-  .clock b { position: absolute; top: 0; bottom: 0; left: calc(var(--a) * 100%); width: calc(var(--w) * 100%); background: var(--gold); }
-  .ticks { display: flex; justify-content: space-between; max-width: 300px; font-size: 0.75rem; color: var(--soft); }
-  .cap { font-weight: 600; font-size: var(--step-small); color: var(--soft); }
+  /* Shiloh's picture: 21 days, and the four sessions of every day on a 24-hour line. */
+  .rhythm { position: absolute; inset: 0; display: grid; align-content: center; gap: 12px; padding: clamp(20px, 3vw, 44px); }
+  .n21 { display: flex; align-items: flex-end; gap: 12px; color: var(--gold); }
+  .n21 b { font: 400 clamp(7rem, 3rem + 10vw, 14rem) / 0.8 var(--font-loud); font-weight: 400; }
+  .n21 span { font: 400 clamp(2rem, 1rem + 2.4vw, 3.6rem) / 0.9 var(--font-loud); text-transform: uppercase; color: #fff; padding-bottom: 0.05em; }
+  .line { position: relative; height: 3px; margin-top: 44px; background: rgb(255 255 255 / 0.25); }
+  .line i { position: absolute; top: -5px; height: 13px; left: calc(var(--a) * 100%); width: calc(var(--w) * 100%); background: var(--gold); }
+  .line em { position: absolute; bottom: calc(100% + 8px); left: 0; font: 600 0.8rem / 1 var(--font-body); font-style: normal; color: #fff; white-space: nowrap; }
+  .ticks { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--soft); margin-top: 4px; }
 
   /* ---- With script, wide screens: three tall panels; the open one takes most of the width.
      Inside, everything is laid out at the open width, so opening reveals rather than reflows. */
   @media (min-width: 800px) {
-    .js .panels { display: flex; height: min(calc(var(--frame) - 64px), 720px); container-type: inline-size; }
-    .js .pn { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow 700ms cubic-bezier(.2,.8,.2,1); }
-    .js .pn.open { flex-grow: 3.4; }
+    .js .panels { display: flex; height: min(calc(var(--frame) - 84px), 720px); container-type: inline-size; }
+    .js .pn { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow 700ms cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+    .js .pn.open { flex-grow: 3.4; cursor: auto; }
+    .js .duo { display: block; position: absolute; inset: 0; z-index: -1; transition: opacity 500ms; }
+    .js .duo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(1.05); mix-blend-mode: multiply; opacity: 0.7; }
+    .js .duo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 26%, transparent 62%); }
+    .js .open .duo { opacity: 0; }
+    .js .mark { display: block; position: absolute; left: clamp(20px, 2.4vw, 36px); bottom: -0.1em; z-index: 1; font: 400 min(calc(100cqi / 5.4 * 0.95), 46svh) / 1 var(--font-loud); color: var(--gold); transition: opacity 400ms; pointer-events: none; }
+    .js .c-gold .mark { color: #fff; text-shadow: 0 6px 30px rgb(20 1 3 / 0.4); }
+    .js .open .mark { opacity: 0; }
     .js .inner { height: 100%; width: calc(100cqi * 3.4 / 5.4); grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); }
-    .js .copy { padding: clamp(20px, 4vh, 44px) clamp(20px, 2.4vw, 36px); grid-template-rows: auto minmax(0, 1fr); }
+    .js .copy { padding: clamp(18px, 3.6vh, 40px) clamp(20px, 2.4vw, 36px); gap: clamp(14px, 3vh, 28px); }
     .js .head { width: calc(100cqi / 5.4 - 2 * clamp(20px, 2.4vw, 36px)); }
     /* The name fits the closed strip: ANNIVERSARY, the longest word, is about 4.7em of Anton. */
     .js .nm { max-width: none; font-size: min(calc((100cqi / 5.4 - 2 * clamp(20px, 2.4vw, 36px)) / 4.9), 3.4rem); }
+    .js .det { opacity: 0; translate: 0 12px; transition: opacity 250ms, translate 250ms; gap: min(12px, 1.6svh); }
+    .js .open .det { opacity: 1; translate: 0 0; transition: opacity 600ms ease 300ms, translate 700ms cubic-bezier(.2,.8,.2,1) 300ms; }
     .js .det .big { font-size: min(clamp(1.3rem, 1rem + 0.9vw, 1.8rem), 4.4svh); }
-    .js .det { gap: min(12px, 1.6svh); }
     .js .det p:not(.big) { font-size: min(1rem, 2.9svh); }
     .js .det .sm { font-size: min(var(--step-small), 2.6svh); }
-    .js .plus { display: block; position: relative; width: 36px; height: 36px; margin-top: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fg); transition: opacity 300ms; }
-    .js .plus::before, .js .plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; background: var(--fg); translate: -50% -50%; }
-    .js .plus::after { rotate: 90deg; }
-    .js .open .plus { opacity: 0; }
-    .js .det { align-self: end; opacity: 0; translate: 0 12px; transition: opacity 250ms, translate 250ms; }
-    .js .open .det { opacity: 1; translate: 0 0; transition: opacity 600ms ease 300ms, translate 700ms cubic-bezier(.2,.8,.2,1) 300ms; }
-    .js .art { min-height: 0; opacity: 0; clip-path: inset(0 0 0 100%); transition: clip-path 700ms cubic-bezier(.7,0,.2,1), opacity 0ms 700ms; }
-    .js .open .art { opacity: 1; clip-path: inset(0 0 0 0); transition: clip-path 900ms cubic-bezier(.7,0,.2,1) 150ms, opacity 0ms; }
+    .js .art { min-height: 0; clip-path: inset(0 0 0 100%); transition: clip-path 700ms cubic-bezier(.7,0,.2,1); }
+    .js .open .art { clip-path: inset(0 0 0 0); transition: clip-path 900ms cubic-bezier(.7,0,.2,1) 150ms; }
+    .js .n21 b { font-size: min(clamp(7rem, 3rem + 10vw, 14rem), 30svh); }
   }
 
-  /* ---- With script, phones: an accordion; the heads stay, one season open below its head. */
+  /* ---- With script, phones: an accordion. Closed rows show their photograph two-tone behind the
+     name; the open season shows its words and its picture. */
   @media (max-width: 799px) {
     .inner { grid-template-columns: 1fr; }
     .art { min-height: 0; aspect-ratio: 4 / 3; }
+    .c-navy .art { aspect-ratio: auto; }
+    .rhythm { position: relative; padding-block: 8px 32px; }
+    .js .duo { display: block; position: absolute; inset: 0; z-index: -1; }
+    .js .duo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; opacity: 0.55; }
+    .js .duo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 40%, transparent 100%); }
+    .js .open .duo { display: none; }
     .js .copy { padding-block: 22px; gap: 0; }
     .js .head { grid-template-columns: 1fr auto; align-items: end; }
     .js .mo { grid-column: 1; }
     .js .nm { grid-column: 1; max-width: none; font-size: 2rem; }
-    .js .plus { display: block; grid-column: 2; grid-row: 1 / span 2; position: relative; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fg); }
-    .js .plus::before, .js .plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; background: var(--fg); translate: -50% -50%; }
-    .js .plus::after { rotate: 90deg; transition: rotate 300ms; }
-    .js .open .plus::after { rotate: 0deg; }
+    /* A plain plus that turns to a minus: two strokes, no ring. */
+    .js .tog { display: block; grid-column: 2; grid-row: 1 / span 2; position: relative; width: 22px; height: 22px; align-self: center; }
+    .js .tog::before, .js .tog::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--fg); translate: 0 -50%; }
+    .js .tog::after { rotate: 90deg; transition: rotate 300ms; }
+    .js .open .tog::after { rotate: 0deg; }
     .js .pn:not(.open) .det, .js .pn:not(.open) .art { display: none; }
     .js .open .det { margin-top: 16px; }
-    .rhythm { position: relative; }
-    .c-navy .art { aspect-ratio: auto; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .js .pn, .js .det, .js .art { transition: none !important; }
+    .js .pn, .js .det, .js .art, .js .duo, .js .mark { transition: none !important; }
   }
 </style>
