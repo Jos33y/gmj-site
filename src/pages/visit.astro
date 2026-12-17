@@ -1,8 +1,8 @@
 ---
 // Visit: the day you come. The page runs from morning to night, the way a day on the mountain does
 // (About runs night to morning; Visit picks up where it ends): 01 Find us on white, 02 When to come
-// in the dawn gold, 03 Stay the night in the evening crimson, 04 Too far to come? in the night,
-// which hands straight on to the footer.
+// in the dawn gold, 03 Stay the night in the evening crimson, 04 Too far to come? back in white
+// morning, so the page never ends in the footer's own dark.
 import Page from '@/layouts/Page.astro';
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
@@ -33,68 +33,115 @@ for (let i = 0; i + 3 < ap.length; i += 2) {
   if (dd < best) { best = dd; foot = [fx, fy]; }
 }
 
+// The marker line a member would draw: from the expressway up Adepegba Street to the point
+// nearest the gate, then across to the gate.
+const apPairs: [number, number][] = []; for (let i = 0; i + 1 < ap.length; i += 2) apPairs.push([ap[i]!, ap[i + 1]!]);
+const fromExp = apPairs[0]![1] > apPairs[apPairs.length - 1]![1] ? apPairs : [...apPairs].reverse(); // start at the bottom (the expressway)
+const drawn: [number, number][] = [fromExp[0]!];
+for (let i = 1; i < fromExp.length; i++) {
+  const [ax, ay] = fromExp[i - 1]!, [bx, by] = fromExp[i]!;
+  if (foot) {
+    const cross = Math.abs((bx - ax) * (foot[1] - ay) - (by - ay) * (foot[0] - ax));
+    const within = (foot[0] - ax) * (foot[0] - bx) <= 0.5 && (foot[1] - ay) * (foot[1] - by) <= 0.5;
+    if (cross < 1 && within) { drawn.push(foot); break; }
+  }
+  drawn.push([bx, by]);
+}
+drawn.push([gx, gy]);
+const marker = 'M' + drawn.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+// Two loose rings round the gate, as a pen circles a place on paper.
+const ring = (r: number, rot: number, open: number) => {
+  const pts: string[] = [];
+  for (let k = 0; k <= 40; k++) {
+    const t = (k / 40) * (Math.PI * 2 + open) + rot;
+    const rr = r * (1 + 0.06 * Math.sin(t * 3 + rot));
+    pts.push(`${(gx + rr * 1.25 * Math.cos(t)).toFixed(1)} ${(gy + rr * Math.sin(t)).toFixed(1)}`);
+  }
+  return 'M' + pts.join('L');
+};
+const rings = [ring(34, 0.4, 0.5), ring(40, 2.2, 0.3)];
+// A point a share of the way along the drawn line, for the notes in the margin.
+const along = (f: number): [number, number] => {
+  const seg = drawn.slice(1).map((b, i) => Math.hypot(b[0] - drawn[i]![0], b[1] - drawn[i]![1]));
+  let left = seg.reduce((x, y) => x + y, 0) * f;
+  for (let i = 0; i < seg.length; i++) {
+    if (left <= seg[i]!) { const a = drawn[i]!, b = drawn[i + 1]!, k = left / seg[i]!; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+    left -= seg[i]!;
+  }
+  return drawn[drawn.length - 1]!;
+};
+const mid = along(0.5), low = along(0.12);
+const localPhone = '0' + site.helplines[0]!.replace(/^\+234\s?/, '');
+
 // ---- 02 the week, and 04 the online times in the visitor's own time where they are abroad.
 const today = lagosDate(new Date());
 const nextDow = (dow: number) => { for (let i = 0; i < 7; i++) { const d = addDays(today, i); if (new Date(`${d}T12:00:00Z`).getUTCDay() === dow) return d; } return today; };
 const mon = nextDow(1), thu = nextDow(4);
 const when = [
-  { k: 'Every Thursday', big: `${t(rules.thursday.start)} to ${t(rules.thursday.end)}`, name: rules.thursday.title, note: 'The doors open at six. Come when you can; many stay until two.', s: lagos(thu, rules.thursday.start).toISOString() },
-  { k: 'Third week of the month', big: 'Wednesday to Friday', name: rules.threeDay.title, note: `Wednesday from ${t('07:00')}, Thursday from ${t('06:00')}, and the Friday vigil from ${t(rules.threeDay.days[2]!.sessions[0]!.start)} until dawn.`, s: null },
-  { k: 'Last night of every month', big: `From ${t(rules.crossOver.start)}`, name: rules.crossOver.title, note: 'We pray into the new month together.', s: null },
+  { k: 'Every Thursday', big: `${t(rules.thursday.start)} to ${t(rules.thursday.end)}`, name: rules.thursday.title, note: 'The main gathering of the week on the mountain. The first Thursday of each month is the Anointing Service; the last is Let My People Go.', ic: 'mountain', how: 'On the mountain', s: lagos(thu, rules.thursday.start).toISOString() },
+  { k: 'Third week of the month', big: 'Wednesday to Friday', name: rules.threeDay.title, ic: 'moon', how: 'Stay overnight', note: `Wednesday from ${t('07:00')}, Thursday from ${t('06:00')}, and the Friday vigil from ${t(rules.threeDay.days[2]!.sessions[0]!.start)} until dawn.`, s: null },
+  { k: 'Last night of every month', big: `From ${t(rules.crossOver.start)}`, name: rules.crossOver.title, note: 'We pray into the new month together.', ic: 'mountain', how: 'On the mountain', s: null },
 ];
 const online = [
   { k: 'Every Monday', big: t(rules.propheticHour.start), name: `${rules.propheticHour.title}, online`, s: lagos(mon, rules.propheticHour.start).toISOString() },
   { k: 'Every Thursday', big: `From ${t(rules.thursday.streamStart)}`, name: `${rules.thursday.title}, streamed live`, s: lagos(thu, rules.thursday.streamStart).toISOString() },
 ];
+// 04: the Prophetic Hour on a departures board, in the cities the family prays from. Recomputed in the browser.
+const cities = [['Lagos', 'Africa/Lagos'], ['Accra', 'Africa/Accra'], ['London', 'Europe/London'], ['Toronto', 'America/Toronto'], ['Houston', 'America/Chicago']] as const;
+const at = new Date(online[0]!.s);
+const fmt = (tz: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, ...o }).formatToParts(at);
+const board = cities.map(([name, tz]) => {
+  const p = fmt(tz, { hour: 'numeric', minute: '2-digit', hour12: true, weekday: 'short', hourCycle: 'h12' });
+  const v = (k: string) => p.find((x) => x.type === k)?.value ?? '';
+  const h24 = Number(fmt(tz, { hour: '2-digit', hourCycle: 'h23' }).find((x) => x.type === 'hour')?.value);
+  return { name, tz, time: `${v('hour')}:${v('minute')}${v('dayPeriod').toLowerCase().replace(/[.\s]/g, '')}`, day: v('weekday'), sky: h24 >= 5 && h24 < 19 ? 'sun' : 'moon' };
+});
 // CONFIRM with the ministry: practical list for first-time visitors
-const bring = ['Your Bible', 'A notebook and pen for the prayer points', 'Water', 'A light wrap for the Friday vigil', 'Your prayer requests, written down'];
+const bring = [['book', 'Your Bible'], ['pencil', 'A notebook and pen for the prayer points'], ['bottle', 'Water'], ['wrap', 'A light wrap for the Friday vigil'], ['note', 'Your prayer requests, written down']] as const;
 const ph = photos.hallRear;
-// Street names along the two roads of the way in, on their longest piece, reading left to right.
-const longest = (name: string) => {
-  const ps = streets.filter((x) => x.name === name).map((x) => nums(x.d));
-  const len = (p: number[]) => { let l = 0; for (let i = 2; i < p.length; i += 2) l += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!); return l; };
-  const p = ps.sort((u, v) => len(v) - len(u))[0];
-  if (!p) return null;
-  const pairs: [number, number][] = []; for (let i = 0; i + 1 < p.length; i += 2) pairs.push([p[i]!, p[i + 1]!]);
-  const ltr = pairs[pairs.length - 1]![0] >= pairs[0]![0] ? pairs : pairs.reverse();
-  return 'M' + ltr.map(([x, y]) => `${x} ${y}`).join('L');
-};
-const labels = [
-  { name: 'Lagos-Abeokuta Expressway', d: longest('Lagos-Abeokuta Expressway'), id: 'vl-exp', at: '95%', dy: -16 },
-  { name: 'Adepegba Street', d: longest('Adepegba Street'), id: 'vl-ade', at: '38%', dy: -14 },
-].filter((l) => l.d);
+
+const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 5.4 2.6-3.6 6.3 9.5z" /><path d="M7.6 10.6 9 12.1l1.4-1.6" />`, "moon": `<path d="M19.8 14.6A8.2 8.2 0 1 1 9.4 4.2a6.6 6.6 0 0 0 10.4 10.4z" />`, "book": `<path d="M3.5 5.5c3-1.3 6-1.1 8.5.9 2.5-2 5.5-2.2 8.5-.9v13c-3-1.3-6-1.1-8.5.9-2.5-2-5.5-2.2-8.5-.9z" /><path d="M12 6.4v13" />`, "pencil": `<path d="M4 20.2l.9-3.6L16.4 5.1a1.9 1.9 0 0 1 2.7 2.7L7.6 19.3z" /><path d="M14.6 6.9l2.6 2.6" />`, "bottle": `<path d="M9.8 2.8h4.4v3l1.3 2.3v12.6H8.5V8.1l1.3-2.3z" /><path d="M8.6 12.5h6.8" />`, "wrap": `<path d="M3.5 8.2c2.8-2.1 5.6 1.9 8.5-.1s5.6 2 8.5-.1v8.2c-2.9 2.1-5.7-1.9-8.5.1s-5.7-2-8.5.1z" />`, "note": `<path d="M6 3.2h8.6l3.4 3.4v14.2H6z" /><path d="M9 10h6.2M9 13.6h6.2M9 17.2h4" />`, "play": `<path d="M8 5.2 18.8 12 8 18.8z" fill="currentColor" />`, "sun": `<circle cx="12" cy="12" r="4.2" /><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8" />`};
 ---
 <Page title="Visit and stay" description={`How to find ${site.place} at ${a.street}, ${a.area}, ${a.city}, when to come, and staying on the mountain for the 3-Day Programme.`}>
-  <!-- 01 Find us: morning, white. -->
+  <!-- 01 Find us: morning, white. A street map with the way in drawn on it by hand. -->
   <section class="v1" aria-labelledby="v1-h" data-v1>
     <div class="in">
       <div class="copy">
         <p class="chap"><b>01</b>Find us</p>
         <h1 id="v1-h" class="big"><span>6/8 Shode</span> <span>Street.</span></h1>
-        <p class="where">Off Adepegba Street, Lagos-Abeokuta Expressway, Abule Egba, Lagos.</p>
-        <p class="dir">From the expressway at Abule Egba, turn into Adepegba Street; the gate is on Shode Street, just off it. Not sure of the way? Call, and someone will direct you.</p>
+        <p class="where">Abule Egba, Lagos</p>
+        <p class="dir">Come off the Lagos-Abeokuta Expressway at Abule Egba and go up Adepegba Street; the gate is on Shode Street, just off it.</p>
         <div class="acts">
-          <a class="btn-red" href={mapUrl} rel="noopener">Open in Google Maps</a>
-          <a class="ln" href={tel(site.helplines[0]!)}>Call {site.helplines[0]}</a>
+          <a class="btn-red" href={mapUrl} rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-4.2-5-6.3-8.3-6.2-11.3a6.2 6.2 0 0 1 12.4 0c.1 3-2 6.3-6.2 11.3z" /><circle cx="12" cy="10.2" r="2.2" /></svg>Open in Google Maps</a>
+          <a class="ln" href={tel(site.helplines[0]!)}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8 9 3.4l1.6 4.1-2 1.3a10.7 10.7 0 0 0 6.6 6.6l1.3-2 4.1 1.6-.4 2.4c-.2 1.1-1.2 1.9-2.3 1.8C9.6 18.6 5.4 14.4 4.8 6.1c-.1-1.1.7-2.1 1.8-2.3z" /></svg>Call {site.helplines[0]}</a>
         </div>
-        <p id="v1-cap" class="cap">The map: off the Lagos-Abeokuta Expressway at Abule Egba, up Adepegba Street (in gold), to the gate on Shode Street. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</p>
+        <p id="v1-cap" class="cap">The way in, drawn in red: off the expressway at Abule Egba, up Adepegba Street to the gate on Shode Street. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</p>
       </div>
       <figure class="map">
         <svg viewBox="-170 30 1200 720" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="v1-cap">
-          <defs>{labels.map((l) => <path id={l.id} d={l.d} />)}</defs>
+          <defs>
+            <filter id="v-hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="11" /><feDisplacementMap in="SourceGraphic" scale="4" /></filter>
+          </defs>
           <g class="blocks">{buildings.map((b) => <path d={b} />)}</g>
           <g fill="none" stroke-linecap="round" stroke-linejoin="round">
             {sorted.map((s) => <path class:list={['rd', s.cls]} d={s.d} />)}
           </g>
-          {adepegba && <path class="route-case" d={adepegba.d} />}
-          {adepegba && <path class="route" d={adepegba.d} pathLength="1" />}
-          {foot && <path class="last" d={`M${foot[0].toFixed(1)} ${foot[1].toFixed(1)}L${gx.toFixed(1)} ${gy.toFixed(1)}`} />}
-          <g class="pin" transform={`translate(${gx.toFixed(1)} ${gy.toFixed(1)})`}>
-            <circle class="pulse" r="22" />
-            <circle r="12" class="dot" />
+          <g class="pen" filter="url(#v-hand)">
+            <path class="mk" d={marker} pathLength="1" />
+            {rings.map((d, i) => <path class="ring" d={d} pathLength="1" style={`--r:${i}`} />)}
           </g>
-          <g class="labels">{labels.map((l) => <text dy={l.dy}><textPath href={`#${l.id}`} startOffset={l.at} text-anchor="middle">{l.name}</textPath></text>)}</g>
-          <text class="hand" x={gx + 22} y={gy - 18}>the gate</text>
+          <circle class="gdot" cx={gx.toFixed(1)} cy={gy.toFixed(1)} r="9" />
+          <g class="notes" filter="url(#v-hand)">
+            <path class="ar exp" d={`M${low[0] - 30} ${low[1] - 6}c10 2 16 6 20 12`} pathLength="1" />
+            <text x={low[0] - 38} y={low[1] - 20} text-anchor="end" class="nt exp" style="--n:0">come off the expressway</text>
+            <text x={low[0] - 38} y={low[1] + 12} text-anchor="end" class="nt exp" style="--n:0">at Abule Egba</text>
+            <path class="ar" d={`M${mid[0] - 30} ${mid[1] - 4}c10 0 17 4 21 10`} pathLength="1" />
+            <text x={mid[0] - 38} y={mid[1] + 4} text-anchor="end" class="nt" style="--n:1">up Adepegba Street</text>
+            <path class="ar" d={`M${gx - 96} ${gy - 22}c22 0 38 4 50 12`} pathLength="1" />
+            <text x={gx - 104} y={gy - 40} text-anchor="end" class="nt" style="--n:2">Shode Street,</text>
+            <text x={gx - 104} y={gy - 8} text-anchor="end" class="nt" style="--n:2">the gate is here</text>
+            <text x={gx - 104} y={gy - 104} text-anchor="end" class="nt small" style="--n:3">lost? call {localPhone}</text>
+          </g>
         </svg>
       </figure>
     </div>
@@ -108,7 +155,7 @@ const labels = [
       <ol class="rows">
         {when.map((w) => (
           <li>
-            <p class="k">{w.k}</p>
+            <div class="kk"><p class="k">{w.k}</p><p class="how"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={ICON[w.ic]} />{w.how}</p></div>
             <p class="t">{w.big}</p>
             <div class="d">
               <p class="n">{w.name}</p>
@@ -131,7 +178,7 @@ const labels = [
         <p class="lead">Coming for the 3‑Day Programme? There are chalets on the mountain for the three days, so you can pray through the Friday vigil without travelling home in the night. There is nothing to book: come, and the team will show you where to rest.</p>
         <div class="bring">
           <p class="hb">What to bring</p>
-          <ul>{bring.map((b) => <li>{b}</li>)}</ul>
+          <ul>{bring.map(([ic, b]) => <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={ICON[ic]} />{b}</li>)}</ul>
         </div>
       </div>
       <figure class="art">
@@ -141,28 +188,32 @@ const labels = [
     </div>
   </section>
 
-  <!-- 04 Too far to come? The night, which runs on into the footer. -->
-  <section class="v4" aria-labelledby="v4-h">
+  <!-- 04 Too far to come? Morning, white: one hour of prayer, read off a departures board across the family's cities. -->
+  <section class="v4" aria-labelledby="v4-h" data-v4>
     <div class="in">
       <div class="copy">
         <p class="chap"><b>04</b>Too far to come?</p>
         <h2 id="v4-h" class="big"><span>Pray with us from</span> <span>where you are.</span></h2>
-        <p class="lead">Every service is streamed, and the family prays with us from Nigeria, Ghana, the UK, the USA and Canada.</p>
+        <p class="lead">Every service is streamed live. The {rules.propheticHour.title} is the one the whole family keeps together, wherever the morning finds them.</p>
+        <p class="also"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={ICON.play} />{rules.thursday.title}, streamed live every Thursday from {t(rules.thursday.streamStart)} Lagos time<span class="local" data-local-start={online[1]!.s} hidden></span></p>
+        <div class="acts">
+          <a class="btn-red" href="/watch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={ICON.play} />Watch online</a>
+          <a class="ln" href={site.channels.youtube} rel="noopener">YouTube channel</a>
+        </div>
       </div>
-      <div class="side">
-        <ul class="rows">
-          {online.map((w) => (
-            <li>
-              <p class="k">{w.k}</p>
-              <p class="t">{w.big}</p>
-              <div class="d"><p class="n">{w.name}</p><span class="local" data-local-start={w.s} hidden></span></div>
+      <div class="board" data-at={online[0]!.s}>
+        <p class="bh"><span>{rules.propheticHour.title}</span><span>Every Monday</span></p>
+        <ul>
+          {board.map((c) => (
+            <li class:list={[{ home: c.tz === 'Africa/Lagos' }]} data-tz={c.tz}>
+              <span class="city">{c.name}</span>
+              <span class="sky"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" set:html={ICON[c.sky]} /><span class="vh">{c.sky === 'sun' ? 'morning' : 'night'}</span></span>
+              <span class="tm"><time datetime={online[0]!.s}>{c.time}</time><span class="dy">{c.day}</span></span>
             </li>
           ))}
         </ul>
-        <div class="acts">
-          <a class="btn-white" href="/watch">Watch online</a>
-          <a class="ln" href={site.channels.youtube} rel="noopener">YouTube channel</a>
-        </div>
+        <template data-sky><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" data-k="sun" set:html={ICON.sun} /><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" data-k="moon" set:html={ICON.moon} /></template>
+        <p class="bf">One hour, at the same moment everywhere. Times update for summer time.</p>
       </div>
     </div>
   </section>
@@ -174,6 +225,52 @@ const labels = [
   initLocalTimes();
   const m = document.querySelector<HTMLElement>('[data-v1]');
   if (m && !calm()) { m.classList.add('wait'); onView(m, () => m.classList.add('go'), 0.05); }
+
+  // The board in the browser: the next Monday's hour from now, summer time included, and the visitor's own city if it is not on it.
+  const v4 = document.querySelector<HTMLElement>('[data-v4]');
+  const board = v4?.querySelector<HTMLElement>('.board');
+  if (v4 && board) {
+    const WEEK = 7 * 864e5;
+    let at = Date.parse(board.dataset.at!);
+    while (at + 36e5 < Date.now()) at += WEEK;
+    const when = new Date(at);
+    const parts = (tz: string) => {
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true, weekday: 'short' }).formatToParts(when);
+      const v = (k: string) => p.find((x) => x.type === k)?.value ?? '';
+      const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(when));
+      return { time: `${v('hour')}:${v('minute')}${v('dayPeriod').toLowerCase().replace(/[.\s]/g, '')}`, day: v('weekday'), sun: h >= 5 && h < 19 };
+    };
+    const tpl = board.querySelector<HTMLTemplateElement>('template[data-sky]')!.content;
+    const icon = (k: string) => tpl.querySelector(`[data-k="${k}"]`)!.cloneNode(true);
+    const rows = [...board.querySelectorAll<HTMLLIElement>('li')];
+    const paint = (li: HTMLLIElement, tz: string) => {
+      const p = parts(tz);
+      li.querySelector('time')!.textContent = p.time;
+      li.querySelector('time')!.setAttribute('datetime', when.toISOString());
+      li.querySelector('.dy')!.textContent = p.day;
+      li.querySelector('.vh')!.textContent = p.sun ? 'morning' : 'night';
+      li.dataset.sky = p.sun ? 'sun' : 'moon';
+    };
+    rows.forEach((li) => paint(li, li.dataset.tz!));
+    let mine = 'Africa/Lagos';
+    try { mine = Intl.DateTimeFormat().resolvedOptions().timeZone || mine; } catch { /* keep Lagos */ }
+    const fmtAt = (tz: string) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }).format(when);
+    const listed = rows.find((li) => li.dataset.tz === mine || fmtAt(li.dataset.tz!) === fmtAt(mine));
+    if (listed) { if (!listed.classList.contains('home')) listed.classList.add('you'); }
+    else if (mine.includes('/') && !mine.startsWith('Etc/')) {
+      const li = rows[rows.length - 1]!.cloneNode(true) as HTMLLIElement;
+      li.dataset.tz = mine; li.classList.remove('home'); li.classList.add('you');
+      li.querySelector('.city')!.textContent = mine.split('/').pop()!.replace(/_/g, ' ');
+      paint(li, mine);
+      rows[rows.length - 1]!.after(li);
+    }
+    // Sun or moon, as the hour falls there.
+    board.querySelectorAll<HTMLLIElement>('li').forEach((li, i) => {
+      li.style.setProperty('--i', String(i));
+      li.querySelector('.sky svg')!.replaceWith(icon(li.dataset.sky!));
+    });
+    if (!calm()) { v4.classList.add('wait'); onView(v4, () => v4.classList.add('go'), 0.15); }
+  }
 </script>
 
 <style>
@@ -207,30 +304,34 @@ const labels = [
   .dir { max-width: 44ch; color: #3A1A0E; }
   .map { position: absolute; top: 0; right: 0; bottom: 0; width: 62%; margin: 0; }
   .map svg { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%); }
-  .blocks path { fill: #F5E9D2; }
-  .rd { stroke: #E2CFAD; }
+  /* The real streets, faint, like a printed map under a pen. */
+  .blocks path { fill: #F7EEDD; }
+  .rd { stroke: #EADBBE; }
   .rd.lane { stroke-width: 1.3; }
-  .rd.street { stroke-width: 2.2; stroke: #D6BC8E; }
-  .rd.main { stroke-width: 3.6; stroke: #C59F63; }
-  .rd.major { stroke-width: 9; stroke: var(--crimson); }
-  .route-case { fill: none; stroke: var(--blood); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
-  .route { fill: none; stroke: var(--gold); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
-  .last { fill: none; stroke: var(--blood); stroke-width: 4; stroke-dasharray: 2 9; stroke-linecap: round; }
-  .dot { fill: var(--seal-red); stroke: #fff; stroke-width: 4; }
-  .pulse { fill: none; stroke: var(--seal-red); stroke-width: 2; opacity: 0; }
-  .labels text { font: 700 24px var(--font-body); fill: var(--blood); paint-order: stroke; stroke: #fff; stroke-width: 7px; letter-spacing: 0.01em; }
-  .hand { font: 700 42px var(--font-hand); fill: var(--blood); paint-order: stroke; stroke: #fff; stroke-width: 6px; }
-  .cap { max-width: 46ch; font-size: 0.75rem; color: #3A1A0E; margin-top: 4px; }
-  .cap a { color: inherit; }
+  .rd.street { stroke-width: 2.2; stroke: #E0CBA3; }
+  .rd.main { stroke-width: 3.6; stroke: #D3B582; }
+  .rd.major { stroke-width: 9; stroke: #D9B5AE; }
+  /* What a member draws on it: the way in, in red marker; the gate circled twice; notes in the margin. */
+  .mk { fill: none; stroke: var(--seal-red); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .ring { fill: none; stroke: var(--seal-red); stroke-width: 4.5; stroke-linecap: round; }
+  .gdot { fill: var(--seal-red); }
+  .ar { fill: none; stroke: var(--blood); stroke-width: 3; stroke-linecap: round; }
+  .nt { font: 700 34px var(--font-hand); fill: var(--blood); paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
+  .nt.small { font-size: 30px; fill: var(--crimson); }
+  /* On a phone the map shows only the top of the way in, so the expressway note would be cut off. */
+  @media (max-width: 700px) { .exp { display: none; } }
+  .cap { max-width: 52ch; font-size: 0.625rem; line-height: 1.35; color: #5A3A2A; margin-top: 2px; }
+  .ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-right: 0.5em; }
   @media (prefers-reduced-motion: no-preference) {
-    /* The way in draws itself, then the gate calls. */
-    .wait .route-case { opacity: 0; }
-    .go .route-case { transition: opacity 400ms 200ms; opacity: 1; }
-    .wait .route { stroke-dasharray: 1; stroke-dashoffset: 1; }
-    .go .route { transition: stroke-dashoffset 1600ms cubic-bezier(.6,0,.2,1) 300ms; stroke-dashoffset: 0; }
-    .go .pulse { animation: visit-ping 2.4s ease-out 1.8s infinite; transform-box: fill-box; transform-origin: center; }
+    /* Drawn in front of you: the line, then the rings, then the notes, one after another. */
+    .wait .mk, .wait .ring, .wait .ar { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .wait .nt, .wait .gdot { opacity: 0; }
+    .go .mk { transition: stroke-dashoffset 1700ms cubic-bezier(.5,0,.3,1) 300ms; stroke-dashoffset: 0; }
+    .go .gdot { transition: opacity 300ms 1900ms; opacity: 1; }
+    .go .ring { transition: stroke-dashoffset 700ms ease-in-out calc(2000ms + var(--r) * 450ms); stroke-dashoffset: 0; }
+    .go .ar { transition: stroke-dashoffset 400ms ease-out 2900ms; stroke-dashoffset: 0; }
+    .go .nt { transition: opacity 500ms ease calc(2600ms + var(--n) * 300ms); opacity: 1; }
   }
-  @keyframes visit-ping { 0% { opacity: 0.8; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.2); } }
 
   /* ---- 02 When to come: dawn. */
   .v2 { background: var(--dawn); color: var(--blood); padding-block: clamp(36px, 7vh, 80px); }
@@ -251,26 +352,51 @@ const labels = [
   .bring { position: relative; padding: 4px 0 0 2px; }
   .hb { font: 700 clamp(1.8rem, 1.2rem + 1.4vw, 2.5rem) / 1 var(--font-hand); color: var(--gold); rotate: -2deg; }
   .bring ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 2px 32px; }
-  .bring li { font: 700 clamp(1.25rem, 1rem + 0.8vw, 1.65rem) / 1.2 var(--font-hand); display: flex; gap: 12px; align-items: baseline; }
-  /* A hand-drawn box before each line. */
-  .bring li::before { content: ''; flex: none; width: 0.7em; height: 0.7em; border: 2px solid var(--gold); border-radius: 3px 5px 2px 4px; rotate: -4deg; translate: 0 0.08em; }
+  .bring li { font: 700 clamp(1.25rem, 1rem + 0.8vw, 1.65rem) / 1.2 var(--font-hand); display: flex; gap: 10px; align-items: flex-start; }
+  .rows .how { display: flex; align-items: center; gap: 6px; margin-top: 6px; font: 500 0.8125rem/1.2 var(--font-body); color: var(--crimson); }
+  .rows .how .ic { display: block; margin: 0; width: 1.25em; height: 1.25em; }
+  .bring .ic { color: var(--gold); margin: 0; width: 1.05em; height: 1.05em; translate: 0 0.12em; }
   .v3 .art { position: absolute; top: 0; right: 0; bottom: 0; width: 52%; margin: 0; }
   .v3 .frame { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
   .v3 .frame :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; }
   .v3 figcaption { position: absolute; right: max(var(--gutter), (100vw - var(--content)) / 2); bottom: 14px; font-size: var(--step-small); font-weight: 600; text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); }
 
-  /* ---- 04 Too far to come? The night, running on into the footer. */
-  .v4 { background: var(--blood); color: #fff; padding-block: clamp(40px, 8vh, 96px) clamp(28px, 5vh, 56px); }
-  .v4 .in { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
-  .v4 .copy { display: grid; gap: clamp(12px, 2.2vh, 20px); container-type: inline-size; }
-  .v4 .chap { color: var(--gold); }
-  .v4 .big { font-size: min(calc(100cqi / 8.4), 11svh, 6rem); }
-  .v4 .lead { color: #F6EDEE; }
-  .v4 .side { display: grid; gap: clamp(16px, 3vh, 28px); }
-  .v4 .rows li { grid-template-columns: minmax(0, 3fr) auto minmax(0, 5fr); border-top-color: rgb(255 255 255 / 0.35); }
-  .v4 .rows .t { white-space: nowrap; font-size: clamp(1.4rem, 1rem + 1.2vw, 2.2rem); }
-  .v4 .local { color: var(--gold); }
-  .v4 .ln { text-decoration-color: var(--gold); }
+  /* ---- 04 Too far to come? Morning, white, so the page ends in light before the footer's night. */
+  .v4 { background: #fff; color: var(--ink); padding-block: clamp(40px, 8vh, 96px); border-top: 1px solid #F1E4CF; }
+  .v4 .in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .v4 .copy { display: grid; gap: clamp(12px, 2.2vh, 20px); container-type: inline-size; align-content: center; }
+  .v4 .chap { color: var(--seal-red); }
+  .v4 .big { font-size: min(calc(100cqi / 7.6), 11svh, 5.4rem); color: var(--blood); }
+  .v4 .lead { color: #4A2A22; max-width: 46ch; }
+  .v4 .also { font-size: 0.9375rem; line-height: 1.5; color: #4A2A22; max-width: 52ch; }
+  .v4 .also .ic { display: inline-block; color: var(--seal-red); vertical-align: -0.18em; margin-right: 0.4em; }
+  .v4 .also .local { color: var(--crimson); font-weight: 600; }
+  .v4 .also .local::before { content: '\00B7\00A0'; }
+  .v4 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .v4 .btn-red, .v1 .btn-red { display: inline-flex; align-items: center; }
+  .v1 .ln, .v4 .ln { display: inline-flex; align-items: center; }
+  /* The board: city, sky, time, one row each, set like departures. */
+  .board { background: var(--blood); color: #fff; border-radius: 6px; padding: clamp(16px, 2.4vw, 28px) clamp(18px, 2.8vw, 34px); box-shadow: 0 30px 60px -36px rgb(74 5 11 / 0.55); }
+  .bh, .bf { display: flex; justify-content: space-between; gap: 12px; font: 600 0.75rem/1.3 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .bh { padding-bottom: 12px; border-bottom: 1px solid rgb(255 255 255 / 0.25); }
+  .bf { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.8125rem; color: #F3E3E4; padding-top: 12px; }
+  .board ul { list-style: none; margin: 0; padding: 0; }
+  .board li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, auto); align-items: center; gap: clamp(10px, 2vw, 24px); padding: clamp(6px, 1.2vh, 12px) 0; border-bottom: 1px solid rgb(255 255 255 / 0.14); font: 400 clamp(1.6rem, 1rem + 2.2vw, 3.1rem)/1 var(--font-loud); text-transform: uppercase; }
+  .board li:last-child { border-bottom: 0; }
+  .board .city { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board .sky .ic { width: 0.62em; height: 0.62em; margin: 0; color: #F3E3E4; stroke-width: 2.2; }
+  .board .tm { justify-self: end; display: flex; align-items: baseline; gap: 0.35em; font-variant-numeric: tabular-nums; }
+  .board time { text-transform: lowercase; }
+  .board .dy { font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.1em; color: #F3E3E4; }
+  .board .home, .board .you { color: var(--gold); }
+  .board .home .sky .ic, .board .you .sky .ic { color: var(--gold); }
+  .board .you .city::after { content: ' (you)'; font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.1em; text-transform: none; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The board turns over once as it comes into view. */
+    .v4.wait .board li { opacity: 0; translate: 0 -0.3em; }
+    .v4.go .board li { transition: opacity 400ms ease, translate 400ms ease; transition-delay: calc(var(--i, 0) * 110ms); opacity: 1; translate: 0 0; }
+  }
   :is(.v1, .v2, .v3, .v4) :focus-visible { outline-color: currentColor; }
 
   @media (max-width: 899px) {
