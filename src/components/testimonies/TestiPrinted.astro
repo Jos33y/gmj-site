@@ -1,0 +1,124 @@
+---
+// Testimonies, 01: what God has done. The page is Praise, so it takes the homepage's praise colours
+// (gold ground, plum type), the page after Pray's blue. The four testimonies the ministry printed in
+// the 15th Anniversary brochure open on their answer, in their own words, in Anton; the whole
+// testimony opens in place (details, so it works without script). An open testimony takes the full
+// row so its words read at a proper measure.
+import { anniversaryTestimonies } from '@/content/testimonies';
+---
+<section class="tp" aria-labelledby="tp-h" data-tp>
+  <div class="wrap">
+    <div class="head">
+      <p class="chap"><b>01</b>Testimonies</p>
+      <h1 id="tp-h" class="say">What God has done.</h1>
+      <p class="lead-in">The testimonies the ministry chose for the 15th Anniversary brochure, in the words they were given.</p>
+    </div>
+
+    <ol class="grid">
+      {anniversaryTestimonies.map((t, i) => (
+        <li class="card">
+          <p class="who">{t.who}</p>
+          <p class="line">“{t.line}”</p>
+          <a class="read" href={`#tp-${i + 1}`} data-read={i + 1} aria-controls={`tp-${i + 1}`}>Read the whole testimony</a>
+        </li>
+      ))}
+    </ol>
+
+    <div class="reader" data-reader>
+      {anniversaryTestimonies.map((t, i) => (
+        <article class="whole" id={`tp-${i + 1}`} aria-labelledby={`tp-${i + 1}-h`} tabindex="-1">
+          <div class="w-head">
+            <h2 id={`tp-${i + 1}-h`} class="title">{t.title}</h2>
+            <button class="close" type="button" data-close>Close</button>
+          </div>
+          <blockquote>{t.text.split('\n').map((para) => <p>{para}</p>)}</blockquote>
+          <p class="src">{t.who}, from the 15th Anniversary brochure</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // One testimony open at a time, in the reader under the cards. Without script all four show there.
+  const root = document.querySelector<HTMLElement>('[data-tp]');
+  if (root) {
+    root.classList.add('js');
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-read]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.whole')];
+    let open = 0;
+    const show = (n: number, focus: boolean) => {
+      open = n;
+      panels.forEach((p, i) => (p.hidden = i + 1 !== n));
+      links.forEach((l, i) => {
+        const on = i + 1 === n;
+        l.setAttribute('aria-expanded', String(on));
+        l.textContent = on ? 'Reading below' : 'Read the whole testimony';
+        l.closest('.card')!.classList.toggle('on', on);
+      });
+      if (n && focus) {
+        const p = panels[n - 1]!;
+        p.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+        p.focus({ preventScroll: true });
+      }
+    };
+    links.forEach((l) => l.addEventListener('click', (e) => {
+      e.preventDefault();
+      const n = Number(l.dataset.read);
+      show(open === n ? 0 : n, open !== n);
+    }));
+    root.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
+      const n = open; show(0, false); links[n - 1]?.focus();
+    }));
+    show(0, false);
+  }
+</script>
+
+<style>
+  .tp { background: var(--gold); color: var(--plum); padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter) clamp(var(--space-8), 7vw, var(--space-10)); }
+  .tp :focus-visible { outline-color: var(--plum); }
+  .head { display: grid; gap: var(--space-3); max-width: 46rem; }
+  .say { font: 400 clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--plum); }
+  .lead-in { font-size: var(--step-lead); line-height: var(--lh-lead); max-width: 40ch; }
+
+  .grid { list-style: none; padding: 0; margin-top: clamp(var(--space-6), 5svh, var(--space-8)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+  .card {
+    display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3);
+    padding: var(--space-5) var(--space-5) var(--space-4); border-radius: var(--box-radius);
+    background: #FCE7B0; color: var(--plum); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 14px 30px rgb(43 10 51 / 0.14);
+    transition: translate var(--dur-fast) var(--ease-light);
+  }
+  /* Plum and cream alternate: 1 and 4 plum, so four across and two by two both read as a pattern. */
+  .card:nth-child(4n + 1), .card:nth-child(4n + 4) { background: var(--plum); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 30px rgb(43 10 51 / 0.22); }
+  .card:nth-child(4n + 1) .line, .card:nth-child(4n + 4) .line { color: var(--gold); }
+  .card:nth-child(4n + 1) :focus-visible, .card:nth-child(4n + 4) :focus-visible { outline-color: var(--gold); }
+  .card.on { translate: 0 -6px; }
+  .who { font-weight: 700; font-size: var(--step-small); }
+  .line { font: 400 clamp(1.5rem, 2vw, 2.1rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
+  .read {
+    justify-self: start; display: inline-flex; align-items: center; min-height: 44px;
+    font-weight: 700; color: inherit; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.2em;
+  }
+  .read:hover, .read[aria-expanded='true'] { text-decoration-color: currentColor; }
+
+  .reader { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+  .whole {
+    display: grid; gap: var(--space-4); padding: var(--space-6) clamp(var(--space-5), 4vw, var(--space-8)); border-radius: var(--box-radius);
+    background: #FFF6DC; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 14px 30px rgb(43 10 51 / 0.12); scroll-margin: 96px;
+  }
+  .whole:focus { outline: none; }
+  .w-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+  .title { font: 400 clamp(1.5rem, 2.2vw, 2.2rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; }
+  .close { display: none; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1.5px var(--plum); background: transparent; color: var(--plum); font-weight: 700; cursor: pointer; }
+  .js .close { display: inline-flex; align-items: center; }
+  .whole blockquote { margin: 0; columns: 2 22rem; column-gap: var(--space-8); }
+  .whole blockquote p { font: 400 clamp(1.05rem, 1.2vw, 1.2rem) / 1.6 var(--font-display); }
+  .whole blockquote p + p { margin-top: var(--space-3); }
+  .src { font-size: var(--step-small); font-weight: 600; }
+
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 599px) {
+    .grid { grid-template-columns: 1fr; }
+    .say { font-size: clamp(2.6rem, 12vw, 4rem); }
+  }
+</style>

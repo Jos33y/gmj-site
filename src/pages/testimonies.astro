@@ -3,15 +3,17 @@ import Page from '@/layouts/Page.astro';
 import { site } from '@/config/site';
 import { passage, verseHtml } from '@/lib/passage';
 import { prayConfigured } from '@/lib/pray/api';
-import { anniversaryTestimonies } from '@/content/testimonies';
+import TestiPrinted from '@/components/testimonies/TestiPrinted.astro';
 
 const verse = passage('Revelation 12:11')[0]!;
 ---
 <Page title="Testimonies" description={`Testimonies from the family of ${site.name}, and a place to share what God has done for you.`}>
-  <section class="intro night">
+  <TestiPrinted />
+
+  <section class="intro night" id="share" aria-labelledby="share-h">
     <div class="wrap grid">
       <div class="copy">
-        <h1>Tell what God has done</h1>
+        <h2 id="share-h" class="h1">Tell what God has done</h2>
         <p class="lead">Did God answer a prayer you brought to the mountain? Write it down or record it in your own voice. The ministry team reads and listens to every testimony before anything is shared.</p>
         <blockquote class="verse">
           <p set:html={verseHtml(verse.text)} />
@@ -63,21 +65,6 @@ const verse = passage('Revelation 12:11')[0]!;
           <button class="btn-quiet" type="button" data-t-again>Share another testimony</button>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="band day sunk" aria-labelledby="anniv-h">
-    <div class="wrap">
-      <h2 id="anniv-h">Testimonies</h2>
-      <ol class="list printed">
-        {anniversaryTestimonies.map((t) => (
-          <li class="t">
-            <h3 class="t-title">{t.title}</h3>
-            <blockquote class="t-text">{t.text}</blockquote>
-            <p class="t-who small muted">{t.who}</p>
-          </li>
-        ))}
-      </ol>
     </div>
   </section>
 
@@ -212,7 +199,7 @@ const verse = passage('Revelation 12:11')[0]!;
   .intro { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
   .grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(var(--space-7), 6vw, var(--space-10)); align-items: start; }
   .copy { display: grid; gap: var(--space-5); align-content: start; }
-  .copy h1 { max-width: 12ch; }
+  .copy .h1 { max-width: 12ch; font-size: var(--step-h1); line-height: var(--lh-h1); }
   .lead { max-width: 40ch; color: var(--night-text); }
   .verse { margin: var(--space-2) 0 0; padding-left: var(--space-5); border-left: 2px solid var(--night-heading); max-width: 40ch; display: grid; gap: var(--space-2); }
   .verse p { font: 400 var(--step-lead) / 1.5 var(--font-display); }
@@ -258,8 +245,6 @@ const verse = passage('Revelation 12:11')[0]!;
   .list { list-style: none; padding: 0; margin-top: var(--space-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--space-7) clamp(var(--space-6), 5vw, var(--space-9)); }
   .list :global(.t) { display: grid; gap: var(--space-3); align-content: start; padding-top: var(--space-4); border-top: 3px solid var(--day-text); }
   .sub { margin-top: var(--space-2); max-width: 60ch; }
-  .printed .t-title { font: 600 var(--step-body) / 1.35 var(--font-body); }
-  .printed .t-text { font-size: var(--step-body); line-height: 1.6; }
   .list :global(.t-text) { margin: 0; font: 400 var(--step-lead) / 1.5 var(--font-display); white-space: pre-line; }
   .note { margin-top: var(--space-6); max-width: 52ch; }
   .older { margin-top: var(--space-6); }
