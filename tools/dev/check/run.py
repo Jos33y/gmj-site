@@ -22,7 +22,7 @@ async def check(b, url, vp, name):
         await pg.goto(BASE+url, wait_until='load', timeout=45000)
     except Exception as e: errs.append(('goto',str(e)[:200]))
     await pg.evaluate('async()=>{for(let y=0;y<document.body.scrollHeight;y+=600){scrollTo(0,y);await new Promise(r=>setTimeout(r,60))}scrollTo(0,0)}')
-    await pg.wait_for_timeout(800)
+    await pg.wait_for_timeout(3000)
     res={'url':url,'vp':name,'errs':errs,'fails':[f for f in fails if '127.0.0.1' in f[0]],'extfails':len([f for f in fails if '127.0.0.1' not in f[0]])}
     res['over']=await pg.evaluate(OVER)
     if name=='mobile':

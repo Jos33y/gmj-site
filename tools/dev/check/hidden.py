@@ -1,7 +1,7 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 B='http://127.0.0.1:4321'
-U=['/']
+U=sys.argv[1:] or ['/']
 JS='''()=>{const out=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){const t=n.textContent.trim(); if(t.length<3) continue; const e=n.parentElement; if(e.closest('[hidden],script,style,noscript,template,.visually-hidden,svg,[aria-hidden=true]')) continue;
   let x=e,op=1,vis=true; while(x){const s=getComputedStyle(x); op*=parseFloat(s.opacity); if(s.visibility==='hidden'||s.display==='none') vis=false; x=x.parentElement}

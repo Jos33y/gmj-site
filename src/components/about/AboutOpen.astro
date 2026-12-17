@@ -144,7 +144,7 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
   .f2 { grid-area: 2 / 1; position: relative; min-height: min(var(--frame), 760px); display: grid; align-content: end; }
 
   /* ---- Pinned: both frames in one cell; the stage holds still while the section scrolls by. */
-  .pin { height: calc(var(--frame) + 160svh); }
+  .pin { height: calc(var(--frame) + 160svh); background: var(--blood); } /* no red hairline where the scene ends */
   .pin .stage { position: sticky; top: var(--hdr); height: var(--frame); }
   .pin .photo, .pin .f1, .pin .f2 { grid-area: 1 / 1; height: var(--frame); min-height: 0; }
   .pin .f1 { background: none; }

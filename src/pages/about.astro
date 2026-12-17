@@ -1,6 +1,7 @@
 ---
 import Page from '@/layouts/Page.astro';
 import AboutOpen from '@/components/about/AboutOpen.astro';
+import AboutProphet from '@/components/about/AboutProphet.astro';
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
@@ -28,20 +29,7 @@ const seasonCards = [
 <Page title="About" description={`${site.name}, ${site.place}, Abule Egba, Lagos. ${site.positioning} Founded by ${site.founder.styled} after the call of 11 November 2011.`}>
   <AboutOpen />
 
-  <section class="prophet night" aria-labelledby="prophet-h">
-    <div class="wrap pgrid">
-      <figure class="portrait">
-        <Picture src={photos.prophetPortrait.src} alt={photos.prophetPortrait.alt} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 46vw" formats={['avif', 'webp']} />
-      </figure>
-      <div class="pcopy">
-        <p class="role">{site.founder.role}</p>
-        <h2 id="prophet-h">{site.founder.name}</h2>
-        <p>Prophet Oruku received the call on 11 November 2011. Fifteen years on, he leads the Prophetic Hour every Monday, the Thursday Service on the mountain, the 3-Day Monthly Programme, and the seasons of prayer through the year.</p>
-        <p>At the start of every month he gives the family a word for the month, with a scripture and a prophecy to hold on to.</p>
-        <p><a class="link" href="/#wd-h">Read this month's word</a></p>
-      </div>
-    </div>
-  </section>
+  <AboutProphet />
 
   <section class="band day sunk" aria-labelledby="began-h">
     <div class="wrap began">
@@ -60,10 +48,6 @@ const seasonCards = [
           <li>Agbe Road</li>
           <li>Shode Street, Abule Egba</li>
         </ol>
-        <blockquote class="bq">
-          <p>This is the Lord's doing, and it is marvellous in our eyes.</p>
-          <footer class="small">{site.founder.styled}, looking back on fifteen years</footer>
-        </blockquote>
       </aside>
     </div>
   </section>
@@ -124,12 +108,6 @@ const seasonCards = [
 </Page>
 
 <style>
-  .prophet { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
-  .pgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
-  .portrait { margin: 0; }
-  .portrait :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
-  .pcopy { display: grid; gap: var(--space-4); }
-  .pcopy p { max-width: 46ch; color: var(--night-text); }
   .role { font-size: var(--step-small); font-weight: 600; color: var(--sky-gold-300); }
   .role.dark { color: var(--day-highlight); }
   .link { font-weight: 600; text-decoration-color: var(--sky-gold-300); text-decoration-thickness: 2px; }
@@ -143,9 +121,6 @@ const seasonCards = [
   .path li::before { content: ''; position: absolute; left: 4px; top: 0.45em; width: 9px; height: 9px; border-radius: 50%; background: var(--day-surface); box-shadow: inset 0 0 0 2px var(--day-text); }
   .path li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 1.2em; bottom: 0.1em; width: 1px; background: var(--day-line); }
   .path li:last-child::before { background: var(--seal-red); box-shadow: none; }
-  .bq { margin: 0; padding-left: var(--space-5); border-left: 3px solid var(--seal-red); }
-  .bq p { font: 400 var(--step-h4) / 1.35 var(--font-display); }
-  .bq footer { margin-top: var(--space-2); color: var(--day-text-muted); }
   @media (max-width: 900px) { .began { grid-template-columns: 1fr; } }
 
   .ygrid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; margin-top: var(--space-7); }
@@ -168,7 +143,7 @@ const seasonCards = [
   .tcopy h2 { max-width: 16ch; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
   @media (max-width: 960px) {
-    .pgrid, .theme, .seasons { grid-template-columns: 1fr; }
+    .theme, .seasons { grid-template-columns: 1fr; }
     .ygrid { grid-template-columns: 1fr; }
     .rings { max-width: 280px; }
   }
