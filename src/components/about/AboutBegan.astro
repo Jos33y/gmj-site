@@ -1,0 +1,98 @@
+---
+// About: how it began, in six turns, from the Prophet's welcome address in the 15th Anniversary
+// brochure (gmj/anniversary-brochure-2026.md). Pinned on white: the turns stand on the left in
+// Anton, and as the page scrolls each one is read in turn: read turns go solid, the current one
+// red, the rest outlined. Its words show on the right.
+// Without script, or with reduced motion: a plain list, every turn's words under its title.
+// The brochure does not make clear whether Sola Martins or Fagba came first: name both, no order.
+const turns = [
+  { t: 'He said no', p: 'On 11 November 2011 he received a vision and a mandate: a prayer mountain in the city. He did not want it. He was under pressure, his health was poor, and he kept giving God conditions, until it became clear that refusing could cost him his life.' },
+  { t: 'A loudspeaker on his car', p: 'He began with evangelism after work, preaching through a public address system mounted on his car. People gave their lives to Christ and churches invited him to minister. Then he stopped.' },
+  { t: 'Carry on', p: 'A Regional Overseer of Deeper Life Bible Church called to ask whether he was still preaching, and told him to carry on. So he asked God to let him pray with his staff instead, every Thursday morning in front of his office.' },
+  { t: 'Pushed out', p: 'Signs and wonders followed, and so did opposition. The meeting had to leave the office. God provided other places, at Sola Martins and at Fagba, and later on Agbe Road.' },
+  { t: 'Bedridden', p: 'A second serious accident kept him in bed for about three months. There he settled it: the assignment was not optional. He asked God to confirm it with signs and wonders, as John 4:48 says.' },
+  { t: 'Shode Street', p: 'From Agbe Road the ministry came at last to its own ground, 6/8 Shode Street, Abule Egba. Fifteen years on, it is a prayer mountain in the middle of the city.' },
+];
+---
+<section class="hib" aria-labelledby="began-h" data-hib style={`--n:${turns.length}`}>
+  <div class="stage">
+    <div class="in">
+      <h2 id="began-h" class="h">How it began <span>in his own account</span></h2>
+      <ol class="turns">
+        {turns.map((x, i) => (
+          <li style={`--i:${i}`} data-turn>
+            <h3 class="t">{x.t}</h3>
+            <p class="p">{x.p}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="bar" aria-hidden="true">{turns.map(() => <i><b data-fill /></i>)}</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { calm } from '@/scripts/beat';
+  const sec = document.querySelector<HTMLElement>('[data-hib]');
+  if (sec && !calm()) {
+    sec.classList.add('pin');
+    const items = [...sec.querySelectorAll<HTMLElement>('[data-turn]')];
+    const fills = [...sec.querySelectorAll<HTMLElement>('[data-fill]')];
+    const stage = sec.querySelector<HTMLElement>('.stage')!;
+    const n = items.length;
+    let raf = 0, cur = -1;
+    const hdr = () => parseFloat(getComputedStyle(sec).getPropertyValue('--hdr')) || 72;
+    const draw = () => {
+      raf = 0;
+      const run = sec.offsetHeight - stage.offsetHeight;
+      const pr = run > 0 ? Math.min(1, Math.max(0, (hdr() - sec.getBoundingClientRect().top) / run)) : 0;
+      const f = pr * n;
+      const on = Math.min(n - 1, Math.floor(f));
+      fills.forEach((el, i) => { el.style.scale = `${Math.min(1, Math.max(0, f - i))} 1`; });
+      if (on === cur) return;
+      cur = on;
+      items.forEach((el, i) => { el.classList.toggle('on', i === on); el.classList.toggle('past', i < on); });
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+    addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(draw); });
+    draw();
+  }
+</script>
+
+<style>
+  /* ---- Still: a plain list on white. */
+  .hib { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 460px); background: #fff; color: var(--blood); overflow-x: clip; }
+  .in { max-width: var(--content); margin-inline: auto; padding: clamp(56px, 8vw, 112px) var(--gutter); box-sizing: content-box; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(28px, 5vw, 88px); row-gap: clamp(16px, 2.4vh, 28px); }
+  .h { grid-column: 1 / -1; font: 600 var(--step-body) / 1.3 var(--font-body); color: var(--seal-red); letter-spacing: 0; }
+  .h span { color: var(--blood); font-weight: 500; }
+  .turns { grid-column: 1 / -1; list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(20px, 3vw, 36px); max-width: 52rem; }
+  .t { font: 400 clamp(2rem, 1.2rem + 3vw, 3.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); }
+  .p { margin-top: 10px; font: 400 clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem) / 1.4 var(--font-display); max-width: 40ch; }
+  .bar { display: none; }
+
+  /* ---- Pinned: the turns on the left, the current one's words on the right. */
+  .pin { height: calc(var(--frame) + var(--n) * 42svh); }
+  .pin .stage { position: sticky; top: var(--hdr); height: var(--frame); display: grid; container-type: inline-size; --gap: clamp(28px, 5vw, 88px); --col: calc((min(100cqi, var(--content) + 2 * var(--gutter)) - 2 * var(--gutter) - var(--gap)) * 7 / 12); }
+  .pin .in { width: min(100%, calc(var(--content) + 2 * var(--gutter))); box-sizing: border-box; justify-self: center; height: 100%; padding-block: clamp(24px, 6vh, 64px); grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
+  .pin .turns { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap); row-gap: 0; align-content: center; max-width: none; }
+  .pin .turns li { display: contents; }
+  /* Six lines must fit the height and the longest (A LOUDSPEAKER ON HIS CAR) the column. */
+  .pin .t { grid-column: 1; font-size: min(calc((var(--frame) - 120px) / (var(--n) * 0.98)), 6.4rem, calc(var(--col) / 11.4)); line-height: 0.98; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgb(20 1 3 / 0.5); transition: color 400ms ease, -webkit-text-stroke-color 400ms ease, translate 500ms cubic-bezier(.2,.8,.2,1); }
+  .pin .past .t { color: var(--blood); -webkit-text-stroke-color: var(--blood); }
+  .pin .on .t { color: var(--seal-red); -webkit-text-stroke-color: var(--seal-red); translate: 0.12em 0; }
+  .pin .p { grid-column: 2; grid-row: 1 / span var(--n); align-self: center; margin: 0; font-size: clamp(1.15rem, 0.8rem + 1vw, 1.75rem); line-height: 1.35; opacity: 0; translate: 0 18px; transition: opacity 180ms ease, translate 180ms ease; pointer-events: none; }
+  .pin .on .p { opacity: 1; translate: 0 0; transition: opacity 500ms ease 160ms, translate 700ms cubic-bezier(.2,.8,.2,1) 160ms; pointer-events: auto; }
+  .pin .bar { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
+  .bar i { display: block; height: 4px; background: rgb(20 1 3 / 0.12); overflow: hidden; }
+  .bar b { display: block; height: 100%; background: var(--seal-red); scale: 0 1; transform-origin: left; }
+
+  /* Phones: the turns on top, the words beneath them. */
+  @media (max-width: 799px) {
+    .in { grid-template-columns: minmax(0, 1fr); }
+    .pin .in { grid-template-rows: auto auto auto; align-content: center; }
+    .pin .turns { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--n), auto) auto; align-content: start; }
+    .pin .t { grid-column: 1; font-size: min(calc((100cqi - 2 * var(--gutter)) / 10.6), 5svh); }
+    .pin .p { grid-column: 1; grid-row: calc(var(--n) + 1); align-self: start; margin-top: clamp(16px, 3vh, 28px); font-size: 1.2rem; min-height: 10.5em; }
+    .pin .bar { grid-column: 1; }
+  }
+</style>

@@ -2,6 +2,7 @@
 import Page from '@/layouts/Page.astro';
 import AboutOpen from '@/components/about/AboutOpen.astro';
 import AboutProphet from '@/components/about/AboutProphet.astro';
+import AboutBegan from '@/components/about/AboutBegan.astro';
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
@@ -31,26 +32,7 @@ const seasonCards = [
 
   <AboutProphet />
 
-  <section class="band day sunk" aria-labelledby="began-h">
-    <div class="wrap began">
-      <div class="b-copy">
-        <h2 id="began-h">How it began</h2>
-        <!-- From the Prophet's welcome address in the 15th Anniversary brochure, November 2026. -->
-        <p>On 11 November 2011, {site.founder.styled} received a vision and a mandate to establish Prayer Mountain in the City. It was not something he wanted. He was under pressure, his health was poor, and he kept giving God conditions, until it became clear that refusing the assignment could cost him his life.</p>
-        <p>He began with evangelism, preaching through a public address system mounted on his car after work. People gave their lives to Christ and churches invited him to minister, yet he stopped. A Regional Overseer of Deeper Life Bible Church called to ask whether he was still preaching, and told him to carry on.</p>
-        <p>So he asked God to let him preach and pray with his staff instead. Every Thursday at 7:00am, in front of his office, they met: his staff, his wife and himself, seven people in all.</p>
-        <p>Signs and wonders followed, and so did opposition, and the meeting had to leave the office. God provided places at Sola Martins and at Fagba. After a serious accident left him bedridden for about three months, he settled it: the assignment was not optional, and he asked God to confirm it with signs and wonders, as John 4:48 says. From Agbe Road the ministry came at last to its permanent site on Shode Street.</p>
-      </div>
-      <aside class="b-side">
-        <ol class="path" aria-label="Where the meeting has gathered">
-          <li>In front of the Prophet's office</li>
-          <li>Sola Martins and Fagba</li>
-          <li>Agbe Road</li>
-          <li>Shode Street, Abule Egba</li>
-        </ol>
-      </aside>
-    </div>
-  </section>
+  <AboutBegan />
 
   <section class="band day" aria-labelledby="years-h">
     <div class="wrap">
@@ -112,16 +94,6 @@ const seasonCards = [
   .role.dark { color: var(--day-highlight); }
   .link { font-weight: 600; text-decoration-color: var(--sky-gold-300); text-decoration-thickness: 2px; }
   .sub { margin-top: var(--space-2); }
-  .began { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
-  .b-copy { display: grid; gap: var(--space-4); max-width: 62ch; }
-  .b-copy h2 { margin-bottom: var(--space-2); }
-  .b-side { display: grid; gap: var(--space-7); padding-top: var(--space-2); }
-  .path { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; counter-reset: p; }
-  .path li { position: relative; padding: 0 0 var(--space-5) var(--space-6); font-weight: 600; }
-  .path li::before { content: ''; position: absolute; left: 4px; top: 0.45em; width: 9px; height: 9px; border-radius: 50%; background: var(--day-surface); box-shadow: inset 0 0 0 2px var(--day-text); }
-  .path li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 1.2em; bottom: 0.1em; width: 1px; background: var(--day-line); }
-  .path li:last-child::before { background: var(--seal-red); box-shadow: none; }
-  @media (max-width: 900px) { .began { grid-template-columns: 1fr; } }
 
   .ygrid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; margin-top: var(--space-7); }
   .rings { width: 100%; max-width: 420px; height: auto; justify-self: center; }
