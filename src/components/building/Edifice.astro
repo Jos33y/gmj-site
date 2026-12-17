@@ -95,10 +95,10 @@ const d = () => `--i:${n++}`;
   .leader { fill: none; stroke: var(--night-text-muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
   @media (prefers-reduced-motion: no-preference) {
     .lines path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-    .drawn .lines path { animation: draw 900ms var(--ease-light) forwards; animation-delay: calc(var(--i) * 45ms); }
+    .drawn .lines path { animation: edifice-draw 900ms var(--ease-light) forwards; animation-delay: calc(var(--i) * 45ms); }
     .band, .notes { opacity: 0; transition: opacity 900ms var(--ease-light) 2.2s; }
     .drawn .band, .drawn .notes { opacity: 1; }
   }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes edifice-draw { to { stroke-dashoffset: 0; } }
   @media (max-width: 560px) { .notes { display: none; } }
 </style>

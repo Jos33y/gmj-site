@@ -90,16 +90,16 @@ const adepegba = streets.find((s) => s.name === 'Adepegba Street');
   @media (prefers-reduced-motion: no-preference) {
     .wait .rd, .wait .route { stroke-dashoffset: 1; }
     .wait .hand-l, .wait .pin { opacity: 0; }
-    .drawn .rd { animation: draw 1400ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: calc(var(--i) * 40ms); }
-    .drawn .route { animation: draw 1600ms cubic-bezier(.4,0,.2,1) 1400ms forwards; }
-    .drawn .pin { animation: pop 500ms cubic-bezier(.2,1.6,.4,1) 2800ms both; transform-box: fill-box; }
-    .drawn .hand-l { animation: fade 600ms ease-out 3100ms both; }
-    .drawn .pulse { animation: ping calc(var(--beat) * 4) ease-out 3300ms infinite; }
+    .drawn .rd { animation: vr-draw 1400ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: calc(var(--i) * 40ms); }
+    .drawn .route { animation: vr-draw 1600ms cubic-bezier(.4,0,.2,1) 1400ms forwards; }
+    .drawn .pin { animation: vr-pop 500ms cubic-bezier(.2,1.6,.4,1) 2800ms both; transform-box: fill-box; }
+    .drawn .hand-l { animation: vr-fade 600ms ease-out 3100ms both; }
+    .drawn .pulse { animation: vr-ping calc(var(--beat) * 4) ease-out 3300ms infinite; }
   }
   .drawn .pulse { transform-origin: center; transform-box: fill-box; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes ping { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.2); } }
+  @keyframes vr-draw { to { stroke-dashoffset: 0; } }
+  @keyframes vr-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vr-pop { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vr-ping { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.2); } }
   @media (max-width: 900px) { .in { grid-template-columns: 1fr; } }
 </style>

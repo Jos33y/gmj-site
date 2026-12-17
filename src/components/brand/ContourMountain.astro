@@ -69,14 +69,14 @@ const cy = (m.summit[1] / m.height).toFixed(3);
     .animate .contours path {
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      animation: draw var(--dur-dawn) var(--ease-light) forwards;
+      animation: contourmountain-draw var(--dur-dawn) var(--ease-light) forwards;
       animation-delay: calc(var(--i) * 90ms);
     }
-    .animate .streets { opacity: 0; animation: fade 1600ms var(--ease-light) forwards; }
-    .animate .summit { opacity: 0; transform: scale(0.2); animation: summit 1200ms var(--ease-light) 2600ms forwards, glow 4800ms var(--ease-breath) 3800ms infinite; }
+    .animate .streets { opacity: 0; animation: contourmountain-fade 1600ms var(--ease-light) forwards; }
+    .animate .summit { opacity: 0; transform: scale(0.2); animation: contourmountain-summit 1200ms var(--ease-light) 2600ms forwards, contourmountain-glow 4800ms var(--ease-breath) 3800ms infinite; }
   }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes fade { to { opacity: 1; } }
-  @keyframes summit { to { opacity: 1; transform: scale(1); } }
-  @keyframes glow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.7; } }
+  @keyframes contourmountain-draw { to { stroke-dashoffset: 0; } }
+  @keyframes contourmountain-fade { to { opacity: 1; } }
+  @keyframes contourmountain-summit { to { opacity: 1; transform: scale(1); } }
+  @keyframes contourmountain-glow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.7; } }
 </style>

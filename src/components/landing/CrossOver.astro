@@ -113,8 +113,8 @@ const dayLabel = start ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day
   .track span { display: block; height: 1.04em; line-height: 1.04; text-align: center; }
   .track span:first-child { color: transparent; -webkit-text-stroke: max(2px, 0.006em) #fff; opacity: calc(1 - var(--p) * 0.6); }
   .track span:last-child { color: var(--gold); }
-  .landed .track span:last-child { animation: land 700ms cubic-bezier(.2,1.6,.4,1); }
-  @keyframes land { 0% { transform: scale(1.08); text-shadow: 0 0 0 transparent; } 40% { text-shadow: 0 0 40px rgb(246 185 43 / 0.6); } 100% { transform: none; text-shadow: none; } }
+  .landed .track span:last-child { animation: co-land 700ms cubic-bezier(.2,1.6,.4,1); }
+  @keyframes co-land { 0% { transform: scale(1.08); text-shadow: 0 0 0 transparent; } 40% { text-shadow: 0 0 40px rgb(246 185 43 / 0.6); } 100% { transform: none; text-shadow: none; } }
 
   /* The threshold the year stands on. */
   .yr { margin-bottom: -0.1em; }

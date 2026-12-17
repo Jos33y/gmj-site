@@ -41,7 +41,7 @@ const fid = `rough${seed}`;
   .brush path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
   @media (prefers-reduced-motion: no-preference) {
     .brush path { stroke-dashoffset: 1; }
-    .brush.drawn path { animation: paint 520ms cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * var(--beat) / 4); }
+    .brush.drawn path { animation: brush-paint 520ms cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * var(--beat) / 4); }
   }
-  @keyframes paint { to { stroke-dashoffset: 0; } }
+  @keyframes brush-paint { to { stroke-dashoffset: 0; } }
 </style>

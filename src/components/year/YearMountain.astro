@@ -58,8 +58,8 @@ const m = contourMountain({ width: 640, height: 760, levels: 12, cols: 110, peak
   .ym path.now { stroke: var(--sky-gold-200); stroke-opacity: 1; stroke-width: 2.6; }
   .summit { fill: var(--night-line); transition: fill 900ms var(--ease-light); transform-box: fill-box; transform-origin: center; }
   .top .summit { fill: var(--sky-gold-300); }
-  @media (prefers-reduced-motion: no-preference) { .top .summit { animation: glow 4800ms var(--ease-breath) infinite; } }
-  @keyframes glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.7); opacity: 0.75; } }
+  @media (prefers-reduced-motion: no-preference) { .top .summit { animation: yearmountain-glow 4800ms var(--ease-breath) infinite; } }
+  @keyframes yearmountain-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.7); opacity: 0.75; } }
   .ym-cap { display: grid; justify-items: center; gap: 2px; }
   .ym-month { font: 500 var(--step-h2) / 1.1 var(--font-display); color: var(--night-heading); }
   .ym-of { color: var(--night-text-muted); }

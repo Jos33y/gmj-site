@@ -200,7 +200,7 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   .title { font: 400 clamp(1.25rem, 1rem + 0.6vw, 1.6rem) / 1 var(--font-loud); text-transform: uppercase; }
   .when { font-size: var(--step-small); }
   .next { display: grid; gap: 1px; font-size: var(--step-small); font-weight: 600; }
-  .next.live [data-status-text]::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--seal-red); margin-right: 8px; animation: blink 1s steps(2) infinite; }
+  .next.live [data-status-text]::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--seal-red); margin-right: 8px; animation: rh-blink 1s steps(2) infinite; }
   .local, .note { font-weight: 400; opacity: 0.85; }
   .k a:hover .title, .k a:focus-visible .title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--c); }
   .focus .k:not(.hot) { opacity: 0.35; }
@@ -224,8 +224,8 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   /* Filled: in their programme's colour. Before the beat reaches them, they wait in grey. */
   .has { background: var(--c); color: var(--on); }
   .wait .d:not(.on) { background: #F1F3F8; color: var(--blood); }
-  .wait .d.on { animation: land 500ms cubic-bezier(.2,1.5,.4,1); }
-  @keyframes land { from { transform: scale(0.82); } }
+  .wait .d.on { animation: rh-land 500ms cubic-bezier(.2,1.5,.4,1); }
+  @keyframes rh-land { from { transform: scale(0.82); } }
   /* Two programmes on one day: split corner to corner. */
   .multi { background: linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 100%) !important; }
   .multi { --on: #fff; }
@@ -235,10 +235,10 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   .today { box-shadow: inset 0 0 0 3px var(--blood); }
   .today.has { box-shadow: inset 0 0 0 3px var(--blood), inset 0 0 0 6px #fff; }
   .nx .tag, .live .tag { padding: 4px 7px; border-radius: 99px; background: #fff; color: var(--blood); }
-  .live .tag::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--seal-red); margin-right: 5px; vertical-align: 1px; animation: blink 1s steps(2) infinite; }
+  .live .tag::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--seal-red); margin-right: 5px; vertical-align: 1px; animation: rh-blink 1s steps(2) infinite; }
   .focus .d:not(.hot) { opacity: 0.2; }
   .focus .d.hot { transform: scale(1.04); }
-  @keyframes blink { 50% { opacity: 0.2; } }
+  @keyframes rh-blink { 50% { opacity: 0.2; } }
 
   @media (max-width: 999px) {
     .in { grid-template-columns: 1fr; }

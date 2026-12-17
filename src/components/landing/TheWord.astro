@@ -131,9 +131,9 @@ const first = refs[0] ? { ref: refs[0], verses: passage(refs[0]).slice(0, 2) } :
 
   @media (prefers-reduced-motion: no-preference) {
     .wait :global(.w) { opacity: 0.08; filter: blur(8px); }
-    .spoken :global(.w) { animation: speak 1.4s ease-out forwards; animation-delay: calc(var(--i) * 110ms); }
+    .spoken :global(.w) { animation: wd-speak 1.4s ease-out forwards; animation-delay: calc(var(--i) * 110ms); }
   }
-  @keyframes speak { to { opacity: 1; filter: blur(0); } }
+  @keyframes wd-speak { to { opacity: 1; filter: blur(0); } }
 
   /* Phones: the word first, then he stands on his block to close the section. */
   @media (max-width: 860px) {

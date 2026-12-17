@@ -144,8 +144,8 @@ const card = nextCard(new Date());
   .menu[aria-expanded='true'] .m-bot { transform: translateY(-4px) rotate(-45deg); }
   .site-header :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
-  @media (prefers-reduced-motion: no-preference) { .pip { animation: pip var(--beat) infinite; } }
-  @keyframes pip { 0% { transform: scale(1.4); box-shadow: 0 0 0 0 rgb(255 255 255 / 0.8); } 70% { transform: scale(1); box-shadow: 0 0 0 7px rgb(255 255 255 / 0); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: no-preference) { .pip { animation: siteheader-pip var(--beat) infinite; } }
+  @keyframes siteheader-pip { 0% { transform: scale(1.4); box-shadow: 0 0 0 0 rgb(255 255 255 / 0.8); } 70% { transform: scale(1); box-shadow: 0 0 0 7px rgb(255 255 255 / 0); } 100% { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .site-header, .site-header.away { transform: none; transition: none; } .menu path { transition: none; } }
 
   /* ---- Phones and small tablets: a full red screen. */
@@ -171,10 +171,10 @@ const card = nextCard(new Date());
     .mn-when { font-size: var(--step-small); }
   }
   @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
-    .open .nav ul li { animation: in 360ms cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--i) * var(--beat) / 4); }
-    .open .give, .open .menu-next { animation: in 360ms cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--beat) * 1.6); }
+    .open .nav ul li { animation: siteheader-in 360ms cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--i) * var(--beat) / 4); }
+    .open .give, .open .menu-next { animation: siteheader-in 360ms cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--beat) * 1.6); }
   }
-  @keyframes in { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes siteheader-in { from { opacity: 0; transform: translateY(18px); } }
   @media (max-width: 480px) { .brand-name { font-size: 1.05rem; } .live { padding: 0 12px 0 10px; } }
   @media (max-width: 400px) { .brand-sub { display: none; } }
   :global(html.menu-open) { overflow: hidden; }

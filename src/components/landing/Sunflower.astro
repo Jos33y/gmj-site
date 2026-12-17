@@ -40,11 +40,11 @@ const seeds = Array.from({ length: 140 }, (_, i) => {
   @media (prefers-reduced-motion: no-preference) {
     .ln { stroke-dashoffset: 1; }
     .seeds circle { opacity: 0; }
-    .drawn .stem, .drawn .leaf { animation: draw 1800ms cubic-bezier(.4,0,.2,1) forwards; }
-    .drawn .ring { animation: draw 900ms ease-out 600ms forwards; }
-    .drawn .petal { animation: draw 900ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: calc(1000ms + var(--i) * 70ms); }
-    .drawn .seeds circle { animation: seed 400ms ease-out forwards; animation-delay: calc(1400ms + var(--i) * 9ms); }
+    .drawn .stem, .drawn .leaf { animation: sunflower-draw 1800ms cubic-bezier(.4,0,.2,1) forwards; }
+    .drawn .ring { animation: sunflower-draw 900ms ease-out 600ms forwards; }
+    .drawn .petal { animation: sunflower-draw 900ms cubic-bezier(.4,0,.2,1) forwards; animation-delay: calc(1000ms + var(--i) * 70ms); }
+    .drawn .seeds circle { animation: sunflower-seed 400ms ease-out forwards; animation-delay: calc(1400ms + var(--i) * 9ms); }
   }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes seed { to { opacity: 1; } }
+  @keyframes sunflower-draw { to { stroke-dashoffset: 0; } }
+  @keyframes sunflower-seed { to { opacity: 1; } }
 </style>

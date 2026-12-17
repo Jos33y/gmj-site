@@ -53,7 +53,7 @@ import { site } from '@/config/site';
   .next-live { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-1) var(--space-3); font-weight: 600; }
   .live-link { grid-column: 2; }
   .dot { width: 10px; height: 10px; transform: translateY(-1px); border-radius: 50%; background: var(--muted); flex: none; }
-  .is-live .dot { background: var(--seal-red-on-night); color: var(--seal-red-on-night); box-shadow: 0 0 0 0 currentColor; animation: pulse 1.8s ease-out infinite; }
+  .is-live .dot { background: var(--seal-red-on-night); color: var(--seal-red-on-night); box-shadow: 0 0 0 0 currentColor; animation: nextlive-pulse 1.8s ease-out infinite; }
   .live-link { font-weight: 600; text-decoration-thickness: 2px; }
-  @keyframes pulse { to { box-shadow: 0 0 0 10px transparent; } }
+  @keyframes nextlive-pulse { to { box-shadow: 0 0 0 10px transparent; } }
 </style>

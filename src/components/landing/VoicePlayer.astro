@@ -88,8 +88,8 @@ const all = voice.lines.map((l) => l.text).join(' ');
   .bars i { width: 3px; height: 25%; border-radius: 2px; background: currentColor; opacity: 0.6; }
   .vp :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
-    .playing .bars i { animation: vb 900ms ease-in-out infinite alternate; animation-delay: calc(var(--i) * 140ms); }
+    .playing .bars i { animation: voiceplayer-vb 900ms ease-in-out infinite alternate; animation-delay: calc(var(--i) * 140ms); }
     .ring .prog { transition: stroke-dashoffset 250ms linear; }
   }
-  @keyframes vb { from { height: 20%; } to { height: 100%; } }
+  @keyframes voiceplayer-vb { from { height: 20%; } to { height: 100%; } }
 </style>

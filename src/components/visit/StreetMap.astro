@@ -57,8 +57,8 @@ const [mx, my] = project(site.location.lat, site.location.lon);
   .here-label { fill: var(--sky-gold-200); font: 600 22px var(--font-display); paint-order: stroke; stroke: var(--sky-night-950); stroke-width: 6px; }
   .caption { color: var(--day-text-muted); }
   @media (prefers-reduced-motion: no-preference) {
-    .ring { transform-box: fill-box; transform-origin: center; animation: ping 3.6s var(--ease-breath) infinite; }
+    .ring { transform-box: fill-box; transform-origin: center; animation: sm-ping 3.6s var(--ease-breath) infinite; }
     .ring + .ring { animation-delay: 1.2s; }
   }
-  @keyframes ping { 0% { opacity: 0.7; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.4); } }
+  @keyframes sm-ping { 0% { opacity: 0.7; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.4); } }
 </style>

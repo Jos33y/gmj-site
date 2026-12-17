@@ -68,10 +68,10 @@ const when = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', 
   .yr { fill: var(--night-text-muted); font: 600 15px var(--font-body); font-variant-numeric: tabular-nums; }
   .cap { color: var(--night-text-muted); max-width: 70ch; }
   @media (prefers-reduced-motion: no-preference) {
-    .drop:not(.rally) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fall 1600ms var(--ease-light) forwards; animation-delay: var(--d); }
-    .bead { opacity: 0; animation: land 500ms var(--ease-light) forwards; animation-delay: calc(var(--d) + 1300ms); }
+    .drop:not(.rally) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mr-fall 1600ms var(--ease-light) forwards; animation-delay: var(--d); }
+    .bead { opacity: 0; animation: mr-land 500ms var(--ease-light) forwards; animation-delay: calc(var(--d) + 1300ms); }
   }
-  @keyframes fall { to { stroke-dashoffset: 0; } }
-  @keyframes land { to { opacity: 1; } }
+  @keyframes mr-fall { to { stroke-dashoffset: 0; } }
+  @keyframes mr-land { to { opacity: 1; } }
   @media (max-width: 640px) { .yr { font-size: 26px; } .drop { stroke-width: 6; } }
 </style>

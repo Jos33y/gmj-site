@@ -44,8 +44,8 @@ const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th',
   .lbl { fill: var(--night-text-muted); font: 600 13px var(--font-body); }
   .lbl.gold { fill: var(--sky-gold-200); }
   @media (prefers-reduced-motion: no-preference) {
-    .ring { transform-origin: center; transform-box: view-box; opacity: 0; animation: grow 900ms var(--ease-light) forwards; }
+    .ring { transform-origin: center; transform-box: view-box; opacity: 0; animation: yearrings-grow 900ms var(--ease-light) forwards; }
     a:nth-of-type(n) .ring { animation-delay: 300ms; }
   }
-  @keyframes grow { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  @keyframes yearrings-grow { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
 </style>

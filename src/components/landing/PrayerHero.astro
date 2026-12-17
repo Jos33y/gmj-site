@@ -331,13 +331,13 @@ const showTheme = card?.theme && card.theme.toLowerCase() !== line.toLowerCase()
   .hx { position: absolute; top: 10px; right: 10px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.14); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
   .hx:hover { background: rgb(255 255 255 / 0.25); }
   @media (prefers-reduced-motion: no-preference) {
-    .hear:not([hidden]) { animation: rise 420ms cubic-bezier(.2,.8,.2,1); }
-    .nu[data-state='live'] .dot { animation: beat var(--beat) infinite; }
-    .nu[data-state='upcoming'] .dot { animation: glow calc(var(--beat) * 4) ease-in-out infinite; }
+    .hear:not([hidden]) { animation: prayerhero-rise 420ms cubic-bezier(.2,.8,.2,1); }
+    .nu[data-state='live'] .dot { animation: prayerhero-beat var(--beat) infinite; }
+    .nu[data-state='upcoming'] .dot { animation: prayerhero-glow calc(var(--beat) * 4) ease-in-out infinite; }
   }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-  @keyframes beat { 0% { transform: scale(1.4); box-shadow: 0 0 0 0 rgb(217 23 28 / 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 9px rgb(217 23 28 / 0); } 100% { transform: scale(1); } }
-  @keyframes glow { 50% { opacity: 0.45; } }
+  @keyframes prayerhero-rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes prayerhero-beat { 0% { transform: scale(1.4); box-shadow: 0 0 0 0 rgb(217 23 28 / 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 9px rgb(217 23 28 / 0); } 100% { transform: scale(1); } }
+  @keyframes prayerhero-glow { 50% { opacity: 0.45; } }
 
   .skip { position: absolute; right: 16px; bottom: 16px; z-index: 2; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.16); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   .ph :focus-visible { outline-color: #fff; }
