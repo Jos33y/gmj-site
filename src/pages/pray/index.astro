@@ -4,6 +4,7 @@ import { site } from '@/config/site';
 import { prayConfigured } from '@/lib/pray/api';
 import PrayAsk from '@/components/pray/PrayAsk.astro';
 import PrayWall from '@/components/pray/PrayWall.astro';
+import PrayAnswered from '@/components/pray/PrayAnswered.astro';
 
 ---
 <Page title="Prayer requests" description={`Send a prayer request to the prayer team at ${site.place}, Abule Egba, Lagos, and pray for others on the prayer wall.`}>
@@ -11,15 +12,7 @@ import PrayWall from '@/components/pray/PrayWall.astro';
 
   <PrayWall />
 
-  <section class="band day sunk testify" aria-labelledby="testify-h">
-    <div class="wrap t-row">
-      <div>
-        <h2 id="testify-h">Has God answered?</h2>
-        <p class="muted">Write your testimony or record it in your own voice, and give glory to God with the family.</p>
-      </div>
-      <a class="btn" href="/testimonies">Share your testimony</a>
-    </div>
-  </section>
+  <PrayAnswered />
 </Page>
 
 <script>
@@ -201,8 +194,3 @@ import PrayWall from '@/components/pray/PrayWall.astro';
   showMine();
 </script>
 
-<style>
-  .sunk { background: var(--day-surface-sunk); }
-  .t-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-5); }
-  .t-row p { margin-top: var(--space-2); max-width: 48ch; }
-</style>

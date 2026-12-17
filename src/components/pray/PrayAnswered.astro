@@ -1,0 +1,91 @@
+---
+// Pray, 03: has God answered? The page closes bright: the seal's cyan, deep royal type. One printed
+// testimony told as a prayer and its answer, in the sister's own words from the 15th Anniversary
+// brochure: May, asked when she wanted to marry, "October"; October, married. A hand-drawn line
+// joins the two and draws itself when it comes into view. Then the invitation to tell your own.
+import { anniversaryTestimonies } from '@/content/testimonies';
+
+const t = anniversaryTestimonies.find((x) => x.title.startsWith('Married in October'))!;
+---
+<section class="pans" aria-labelledby="pans-h" data-pans>
+  <div class="wrap in">
+    <div class="tell">
+      <p class="chap"><b>03</b>Answered prayer</p>
+      <h2 id="pans-h" class="say">Has God answered?</h2>
+      <p class="lead-in">Tell the family what God has done. Write it, or record it in your own voice.</p>
+      <div class="acts">
+        <a class="go" href="/testimonies">Share your testimony</a>
+        <a class="more" href="/testimonies#anniv-h">Read every testimony</a>
+      </div>
+    </div>
+
+    <figure class="story">
+      <svg class="line" viewBox="0 0 120 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M30 18C78 70 6 128 58 178S96 258 40 286" /></svg>
+      <blockquote>
+        <div class="beat">
+          <p class="when">May</p>
+          <p class="said">“The Prophet asked me when I wanted to marry, and I said October.”</p>
+        </div>
+        <div class="beat">
+          <p class="when">October</p>
+          <p class="said big">“I am happily married now. Praise God!”</p>
+        </div>
+      </blockquote>
+      <figcaption>{t.who}, from the 15th Anniversary testimonies</figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  // Draw the line once the section is in view. Hidden only once the script is here.
+  const root = document.querySelector<HTMLElement>('[data-pans]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    root.classList.add('wait');
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { root.classList.add('shown'); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(root);
+  }
+</script>
+
+<style>
+  .pans { background: var(--cyan); color: var(--royal-deep); padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
+  .pans :focus-visible { outline-color: var(--royal-deep); }
+  .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7) clamp(var(--space-7), 7vw, var(--space-10)); align-items: center; }
+  .tell { display: grid; gap: var(--space-4); align-content: center; }
+  .say { font: 400 clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--royal-deep); }
+  .lead-in { font-size: var(--step-lead); line-height: var(--lh-lead); max-width: 30ch; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-2); }
+  .go {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-pill);
+    background: var(--royal-deep); color: #fff; font-weight: 700; text-decoration: none; box-shadow: var(--box-lift);
+    transition: background-color var(--dur-fast) var(--ease-light);
+  }
+  .go:hover { background: var(--royal); }
+  .more { font-weight: 600; text-decoration-color: rgb(28 39 132 / 0.45); }
+  .more:hover { text-decoration-color: currentColor; }
+
+  .story { position: relative; margin: 0; display: grid; gap: var(--space-5); padding-left: clamp(4.5rem, 7vw, 6.5rem); }
+  .line { position: absolute; left: 0; top: 0.4rem; width: clamp(3.5rem, 5.5vw, 5rem); height: calc(100% - 3.5rem); overflow: visible; }
+  .line path { fill: none; stroke: var(--royal-deep); stroke-width: 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .story blockquote { margin: 0; display: grid; gap: clamp(var(--space-6), 5svh, var(--space-8)); }
+  .beat { display: grid; gap: var(--space-2); }
+  .when { font: 700 clamp(1.7rem, 2.4vw, 2.2rem) / 1 var(--font-hand); color: var(--royal); }
+  .said { font: 400 clamp(1.2rem, 1.7vw, 1.5rem) / 1.45 var(--font-display); max-width: 30ch; }
+  .said.big { font: 400 clamp(2rem, min(3.6vw, 8svh), 3.6rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; max-width: 16ch; }
+  .story figcaption { font-size: var(--step-small); color: rgb(28 39 132 / 0.82); }
+
+  /* Drawn on view (pathLength 1, so one dash is the whole line). */
+  .wait .line path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .wait .beat { opacity: 0; translate: 0 10px; }
+  .wait.shown .line path { stroke-dashoffset: 0; transition: stroke-dashoffset 1400ms var(--ease-light) 200ms; }
+  .wait.shown .beat { opacity: 1; translate: 0 0; transition: opacity 700ms var(--ease-light), translate 700ms var(--ease-light); }
+  .wait.shown .beat + .beat { transition-delay: 1200ms; }
+
+  @media (max-width: 899px) {
+    .in { grid-template-columns: 1fr; }
+    .say { font-size: clamp(2.6rem, 12vw, 4rem); }
+    .story { padding-left: 3.75rem; }
+    .line { width: 3rem; }
+  }
+</style>
