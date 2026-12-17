@@ -9,7 +9,7 @@ import { photos } from '@/content/photos';
 import { site } from '@/config/site';
 import { seven } from './seven';
 
-const p = photos.hallHands;
+const p = photos.hallFull;
 const still = await getImage({ src: p.src, width: 1316, format: 'webp' });
 // The red with the figure cut out: a huge square and the 7, filled even-odd.
 const R = 60000;
@@ -143,7 +143,7 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
   .ao { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 440px); background: var(--blood); color: #fff; overflow-x: clip; }
   .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .photo { grid-area: 2 / 1; position: relative; overflow: hidden; background: var(--crimson); }
-  .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 62%; }
+  .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 34%; }
   .f1 { grid-area: 1 / 1; position: relative; height: var(--frame); background: var(--still) 58% 62% / cover no-repeat, var(--blood); }
   .f2 { grid-area: 2 / 1; position: relative; min-height: min(var(--frame), 760px); display: grid; align-content: end; }
 
