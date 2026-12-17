@@ -376,7 +376,7 @@ const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 
   .v4 .btn-red, .v1 .btn-red { display: inline-flex; align-items: center; }
   .v1 .ln, .v4 .ln { display: inline-flex; align-items: center; }
   /* The board: city, sky, time, one row each, set like departures. */
-  .board { background: var(--blood); color: #fff; border-radius: 6px; padding: clamp(16px, 2.4vw, 28px) clamp(18px, 2.8vw, 34px); box-shadow: 0 30px 60px -36px rgb(74 5 11 / 0.55); }
+  .board { background: var(--blood); color: #fff; border-radius: var(--box-radius); padding: clamp(18px, 2.4vw, 28px) clamp(20px, 2.8vw, 34px); box-shadow: var(--box-line), var(--box-lift); }
   .bh, .bf { display: flex; justify-content: space-between; gap: 12px; font: 600 0.75rem/1.3 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
   .bh { padding-bottom: 12px; border-bottom: 1px solid rgb(255 255 255 / 0.25); }
   .bf { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.8125rem; color: #F3E3E4; padding-top: 12px; }
