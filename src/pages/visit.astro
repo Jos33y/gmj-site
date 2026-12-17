@@ -201,6 +201,8 @@ const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 
           <a class="ln" href={site.channels.youtube} rel="noopener">YouTube channel</a>
         </div>
       </div>
+      <div class="glass">
+      <div class="bg"><Picture src={photos.worshipPacked.src} alt="" widths={[640, 1000, 1400]} sizes="(max-width: 899px) 100vw, 60vw" formats={['avif', 'webp']} loading="lazy" /></div>
       <div class="board" data-at={online[0]!.s}>
         <p class="bh"><span>{rules.propheticHour.title}</span><span>Every Monday</span></p>
         <ul>
@@ -214,6 +216,7 @@ const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 
         </ul>
         <template data-sky><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" data-k="sun" set:html={ICON.sun} /><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" data-k="moon" set:html={ICON.moon} /></template>
         <p class="bf">One hour, at the same moment everywhere. Times update for summer time.</p>
+      </div>
       </div>
     </div>
   </section>
@@ -376,7 +379,16 @@ const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 
   .v4 .btn-red, .v1 .btn-red { display: inline-flex; align-items: center; }
   .v1 .ln, .v4 .ln { display: inline-flex; align-items: center; }
   /* The board: city, sky, time, one row each, set like departures. */
-  .board { background: var(--blood); color: #fff; border-radius: var(--box-radius); padding: clamp(18px, 2.4vw, 28px) clamp(20px, 2.8vw, 34px); box-shadow: var(--box-line), var(--box-lift); }
+  /* Glass, as on the homepage hero: the board floats over the family at prayer, who show through it. */
+  .glass { position: relative; isolation: isolate; padding-block: clamp(28px, 6vh, 64px); }
+  .glass .bg { position: absolute; z-index: -1; inset: 0 calc(-1 * var(--gutter)) 0 -12%; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 30%), linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; }
+  .glass .bg :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .board { position: relative; color: #fff; border-radius: var(--box-radius); padding: clamp(18px, 2.4vw, 28px) clamp(20px, 2.8vw, 34px);
+    background: rgb(20 1 3 / 0.62); -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), var(--box-lift); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .board { background: rgb(20 1 3 / 0.9); } }
   .bh, .bf { display: flex; justify-content: space-between; gap: 12px; font: 600 0.75rem/1.3 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
   .bh { padding-bottom: 12px; border-bottom: 1px solid rgb(255 255 255 / 0.25); }
   .bf { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.8125rem; color: #F3E3E4; padding-top: 12px; }
@@ -400,6 +412,7 @@ const ICON: Record<string, string> = {"mountain": `<path d="M2.5 19.5 9 8.2l3.6 
   :is(.v1, .v2, .v3, .v4) :focus-visible { outline-color: currentColor; }
 
   @media (max-width: 899px) {
+    .glass .bg { inset: 0 calc(-1 * var(--gutter)); -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
     .v1 .in, .v3 .in, .v4 .in { grid-template-columns: 1fr; min-height: 0; }
     /* Phones: the map is wider than the screen, set so the gate sits in the middle. */
     .map { position: relative; width: auto; height: 360px; margin: -8px calc(var(--gutter) * -1) 0; overflow: hidden; }
