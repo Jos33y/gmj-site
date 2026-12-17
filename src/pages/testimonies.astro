@@ -1,9 +1,9 @@
 ---
 import Page from '@/layouts/Page.astro';
 import { site } from '@/config/site';
-import { prayConfigured } from '@/lib/pray/api';
 import TestiPrinted from '@/components/testimonies/TestiPrinted.astro';
 import TestiShare from '@/components/testimonies/TestiShare.astro';
+import TestiFamily from '@/components/testimonies/TestiFamily.astro';
 
 ---
 <Page title="Testimonies" description={`Testimonies from the family of ${site.name}, and a place to share what God has done for you.`}>
@@ -11,14 +11,7 @@ import TestiShare from '@/components/testimonies/TestiShare.astro';
 
   <TestiShare />
 
-  <section class="band day" aria-labelledby="list-h">
-    <div class="wrap">
-      <h2 id="list-h">From the family</h2>
-      <ol class="list" data-t-list></ol>
-      <p class="muted note" data-t-note>{prayConfigured ? 'Loading testimonies.' : 'Testimonies will appear here soon.'}</p>
-      <button class="btn-quiet older" type="button" data-t-older hidden>Show more testimonies</button>
-    </div>
-  </section>
+  <TestiFamily />
 </Page>
 
 <script>
@@ -115,34 +108,31 @@ import TestiShare from '@/components/testimonies/TestiShare.astro';
 
   // ---- published testimonies
   const list = $<HTMLOListElement>('[data-t-list]'), note = $('[data-t-note]'), older = $<HTMLButtonElement>('[data-t-older]');
+  const empty = $('[data-t-empty]'), more = $<HTMLButtonElement>('[data-t-more]');
   let last: string | undefined;
   const month = (iso: string) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(new Date(iso));
+  const MARK = '<span class="t-mark" aria-hidden="true">“</span>';
   async function load() {
     if (!prayConfigured) return;
     try {
       const rows: Testimony[] = await testimonies(last);
       for (const t of rows) {
         const li = document.createElement('li'); li.className = 't';
+        li.insertAdjacentHTML('afterbegin', MARK);
         const q = document.createElement('blockquote'); q.className = 't-text'; q.textContent = t.testimony;
-        const who = document.createElement('p'); who.className = 't-who small muted';
+        const who = document.createElement('p'); who.className = 't-who';
         who.textContent = `${t.name || 'A member of the family'}${t.place ? `, ${t.place}` : ''}. ${month(t.created_at)}`;
         li.append(q, who); list.append(li);
       }
       if (rows.length) last = rows[rows.length - 1]!.created_at;
       older.hidden = rows.length < 24;
-      note.hidden = list.children.length > 0;
-      if (!list.children.length) note.textContent = 'The first testimonies will appear here once the team has read them. Yours could be the first.';
+      note.hidden = true;
+      empty.hidden = list.children.length > 0;
+      more.hidden = !list.classList.contains('cap') || list.children.length <= 6;
     } catch { note.textContent = 'Testimonies could not load. Refresh the page to try again.'; }
   }
+  more.addEventListener('click', () => { list.classList.remove('cap'); more.hidden = true; });
   older.addEventListener('click', load);
   load();
 </script>
 
-<style>
-  .list { list-style: none; padding: 0; margin-top: var(--space-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--space-7) clamp(var(--space-6), 5vw, var(--space-9)); }
-  .list :global(.t) { display: grid; gap: var(--space-3); align-content: start; padding-top: var(--space-4); border-top: 3px solid var(--day-text); }
-  .sub { margin-top: var(--space-2); max-width: 60ch; }
-  .list :global(.t-text) { margin: 0; font: 400 var(--step-lead) / 1.5 var(--font-display); white-space: pre-line; }
-  .note { margin-top: var(--space-6); max-width: 52ch; }
-  .older { margin-top: var(--space-6); }
-</style>
