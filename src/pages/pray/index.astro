@@ -76,6 +76,11 @@ import PrayAnswered from '@/components/pray/PrayAnswered.astro';
   const older = $<HTMLButtonElement>('[data-older]');
   const mine = $('[data-mine]');
   const empty = $('[data-wall-empty]');
+  const moreBtn = $<HTMLButtonElement>('[data-wall-more]');
+  moreBtn.addEventListener('click', () => {
+    wall.classList.remove('cap'); moreBtn.hidden = true;
+    (wall.children[6]?.querySelector('button') as HTMLButtonElement | null)?.focus();
+  });
   // "Ask the family to pray for you": back to the request, with the family already chosen.
   $('[data-ask-family]').addEventListener('click', (e) => {
     e.preventDefault();
@@ -161,6 +166,7 @@ import PrayAnswered from '@/components/pray/PrayAnswered.astro';
       if (items.length) last = items[items.length - 1]!.created_at;
       older.hidden = items.length < 40;
       note.hidden = true;
+      moreBtn.hidden = !wall.classList.contains('cap') || wall.children.length <= 6;
       empty.hidden = wall.children.length > 0;
     } catch {
       note.textContent = 'The prayer wall could not load. Check your connection and refresh the page.';

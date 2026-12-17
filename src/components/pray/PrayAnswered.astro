@@ -1,11 +1,13 @@
 ---
 // Pray, 03: has God answered? The page closes bright: the seal's cyan, deep royal type. One printed
-// testimony told as a prayer and its answer, in the sister's own words from the 15th Anniversary
-// brochure: May, asked when she wanted to marry, "October"; October, married. A hand-drawn line
+// testimony told as a prayer and its answer, in her own words from the 15th Anniversary brochure:
+// prayed for from far away through a voice note, and healed. It is the one brochure testimony not on
+// the homepage (Joseey, 18 Dec), and says what this page offers: prayer from wherever you are.
+// Her words, her initials, the source; for the Prophet to approve before launch. A hand-drawn line
 // joins the two and draws itself when it comes into view. Then the invitation to tell your own.
 import { anniversaryTestimonies } from '@/content/testimonies';
 
-const t = anniversaryTestimonies.find((x) => x.title.startsWith('Married in October'))!;
+const t = anniversaryTestimonies.find((x) => x.title.startsWith('Healed of breast cancer'))!;
 ---
 <section class="pans" aria-labelledby="pans-h" data-pans>
   <div class="wrap in">
@@ -23,12 +25,12 @@ const t = anniversaryTestimonies.find((x) => x.title.startsWith('Married in Octo
       <svg class="line" viewBox="0 0 120 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M30 18C78 70 6 128 58 178S96 258 40 286" /></svg>
       <blockquote>
         <div class="beat">
-          <p class="when">May</p>
-          <p class="said">“The Prophet asked me when I wanted to marry, and I said October.”</p>
+          <p class="when">From far away</p>
+          <p class="said">“I have never been to Good Morning Jesus. A member of Good Morning Jesus sent me a voice note from the Prophet.”</p>
         </div>
         <div class="beat">
-          <p class="when">October</p>
-          <p class="said big">“I am happily married now. Praise God!”</p>
+          <p class="when">Now</p>
+          <p class="said big">“I am totally healed of breast cancer. Praise God.”</p>
         </div>
       </blockquote>
       <figcaption>{t.who}, from the 15th Anniversary testimonies</figcaption>
@@ -72,7 +74,7 @@ const t = anniversaryTestimonies.find((x) => x.title.startsWith('Married in Octo
   .beat { display: grid; gap: var(--space-2); }
   .when { font: 700 clamp(1.7rem, 2.4vw, 2.2rem) / 1 var(--font-hand); color: var(--royal); }
   .said { font: 400 clamp(1.2rem, 1.7vw, 1.5rem) / 1.45 var(--font-display); max-width: 30ch; }
-  .said.big { font: 400 clamp(2rem, min(3.6vw, 8svh), 3.6rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; max-width: 16ch; }
+  .said.big { font: 400 clamp(2rem, min(3.6vw, 8svh), 3.6rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; max-width: 18ch; }
   .story figcaption { font-size: var(--step-small); color: rgb(28 39 132 / 0.82); }
 
   /* Drawn on view (pathLength 1, so one dash is the whole line). */
