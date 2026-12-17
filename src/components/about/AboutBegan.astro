@@ -60,7 +60,11 @@ const ph = photos.hallRear;
     const draw = () => {
       raf = 0;
       const r = run();
-      const pr = r > 0 ? Math.min(1, Math.max(0, (hdr() - sec.getBoundingClientRect().top) / r)) : 0;
+      const st = sec.getBoundingClientRect().top;
+      // Only once the stage is held does its colour reach up behind the header; before that it would
+      // cover the foot of the opening.
+      sec.classList.toggle('stuck', st <= hdr() + 1);
+      const pr = r > 0 ? Math.min(1, Math.max(0, (hdr() - st) / r)) : 0;
       const f = pr * n;
       const on = Math.min(n - 1, Math.floor(f));
       fills.forEach((el, i) => { el.style.scale = `${Math.min(1, Math.max(0, f - i))} 1`; });
@@ -108,8 +112,8 @@ const ph = photos.hallRear;
   .hib[data-c='dusk'], .hib .c-dusk { --bg: var(--dusk); --fg: #F6E4E5; --hi: #fff; }
   .hib[data-c='deep'], .hib .c-deep { --bg: var(--deep); --fg: #fff; --hi: var(--gold); }
   .hib[data-c='red'], .hib .c-red { --bg: var(--seal-red); --fg: #fff; --hi: #fff; }
-  .hib[data-c='ember'], .hib .c-ember { --bg: var(--ember); --fg: var(--blood); --hi: var(--blood); }
-  .hib[data-c='gold'], .hib .c-gold { --bg: var(--gold); --fg: var(--blood); --hi: var(--blood); }
+  .hib[data-c='ember'], .hib .c-ember { --bg: var(--ember); --fg: var(--blood); --hi: var(--blood); --line: var(--blood); }
+  .hib[data-c='gold'], .hib .c-gold { --bg: var(--gold); --fg: var(--blood); --hi: var(--blood); --line: var(--blood); }
 
   /* ---- Still: six colour bands, one under the other. */
   .hib { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 460px); background: var(--blood); color: #fff; overflow-x: clip; }
@@ -128,7 +132,7 @@ const ph = photos.hallRear;
   .pin { height: calc(var(--frame) + var(--n) * 42svh); }
   .pin .stage { position: sticky; top: var(--hdr); height: var(--frame); background: var(--bg); color: var(--fg); transition: background-color 600ms cubic-bezier(.2,.8,.2,1), color 600ms; }
   /* The colour reaches up behind the header when it slides away. */
-  .pin .stage::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--hdr); background: inherit; }
+  .pin.stuck .stage::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--hdr); background: inherit; }
   .pin .in { position: relative; z-index: 1; height: 100%; max-width: calc(var(--content) + 2 * var(--gutter)); margin-inline: auto; padding: clamp(20px, 5vh, 56px) var(--gutter) clamp(16px, 3.4vh, 36px); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(24px, 4vw, 72px); }
   .pin .h { grid-column: 1 / -1; max-width: none; margin: 0; padding: 0; color: var(--fg); transition: color 600ms; }
   .pin .turns { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: clamp(24px, 4vw, 72px); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
@@ -153,7 +157,9 @@ const ph = photos.hallRear;
   .ix { display: grid; gap: 6px; cursor: pointer; color: var(--fg); opacity: 0.62; transition: opacity 300ms; font-size: var(--step-small); line-height: 1.2; }
   .ix.on { opacity: 1; }
   .ix i { display: block; height: 4px; background: color-mix(in srgb, var(--fg) 25%, transparent); overflow: hidden; }
-  .ix b { display: block; height: 100%; background: var(--hi); scale: 0 1; transform-origin: left; }
+  /* The first light carries through: the gold of the 7's edge in the opening is the line that fills
+     as the story is read, until the morning is bright enough to take it over in blood. */
+  .ix b { display: block; height: 100%; background: var(--line, var(--gold)); scale: 0 1; transform-origin: left; transition: background-color 600ms; }
   .ix em { font: 400 1rem / 1 var(--font-loud); font-style: normal; }
   .ix small { font-size: inherit; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
