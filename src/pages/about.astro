@@ -3,29 +3,13 @@ import Page from '@/layouts/Page.astro';
 import AboutOpen from '@/components/about/AboutOpen.astro';
 import AboutProphet from '@/components/about/AboutProphet.astro';
 import AboutBegan from '@/components/about/AboutBegan.astro';
+import AboutYear from '@/components/about/AboutYear.astro';
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
-import { seasons, yearTheme } from '@/content/schedule';
+import { yearTheme } from '@/content/schedule';
 import { normaliseRefs } from '@/lib/scripture';
 
-// Milestones on record only (gmj/build-brief.md). Years with nothing on file are shown as quiet ticks.
-const milestones: Record<number, string> = {
-  2011: 'The call, on 11 November',
-  2018: 'Services begin streaming on YouTube',
-  2021: 'Covenant of His Mercy on record, 29 May',
-  2023: 'Covenant of His Mercy becomes a week, Monday to Saturday',
-  2025: '14th Anniversary: six days of prayer',
-  2026: '15 Years of His Faithfulness',
-};
-const years = Array.from({ length: 16 }, (_, i) => 2011 + i);
-const s26 = (kind: string) => seasons.find((s) => s.kind === kind && s.start.startsWith('2026'));
-const fmt = (d: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
-const seasonCards = [
-  { name: 'Shiloh Experience', when: 'January', what: '21 days of prayer and fasting, with sessions on the mountain morning, afternoon, evening and midnight.', s: s26('shiloh'), href: undefined as string | undefined, link: '' },
-  { name: 'Covenant of His Mercy', when: 'May', what: 'A week of mercy, Monday to Saturday, with a rally the Saturday before and a Grand Finale.', s: s26('covenant'), href: '/covenant-of-his-mercy', link: 'Every year of the Covenant' },
-  { name: 'Anniversary', when: 'November', what: 'The ministry gives thanks for another year since the call of 11 November 2011.', s: s26('anniversary'), href: '/anniversary', link: 'Fifteen years of anniversaries' },
-];
 ---
 <Page title="About" description={`${site.name}, ${site.place}, Abule Egba, Lagos. ${site.positioning} Founded by ${site.founder.styled} after the call of 11 November 2011.`}>
   <AboutOpen />
@@ -34,42 +18,7 @@ const seasonCards = [
 
   <AboutBegan />
 
-  <section class="band day" aria-labelledby="years-h">
-    <div class="wrap">
-      <h2 id="years-h">Fifteen years on the mountain</h2>
-      <p class="muted sub">A ring for every year since the call, from the centre outwards. The gold rings are the milestones on record so far.</p>
-      <div class="ygrid">
-        <svg class="rings" viewBox="0 0 400 400" aria-hidden="true">
-          {years.map((y, i) => (
-            <circle cx="200" cy="200" r={24 + i * 11} class:list={{ on: !!milestones[y] }} />
-          ))}
-          <circle cx="200" cy="200" r="6" class="core" />
-        </svg>
-        <ol class="mlist">
-          {Object.entries(milestones).map(([y, m]) => (
-            <li><span class="y">{y}</span><span class="m">{m}</span></li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <section class="band day sunk" aria-labelledby="seasons-h">
-    <div class="wrap">
-      <h2 id="seasons-h">Three seasons of prayer</h2>
-      <div class="seasons">
-        {seasonCards.map((c) => (
-          <article>
-            <p class="when">{c.when}</p>
-            <h3>{c.name}</h3>
-            <p>{c.what}</p>
-            {c.s && <p class="small muted">In 2026: {fmt(c.s.start)} to {fmt(c.s.end)}{c.s.theme ? `, "${c.s.theme}"` : ''}.</p>}
-            {c.href && <p class="small"><a class="link" href={c.href}>{c.link}</a></p>}
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <AboutYear />
 
   <section class="band day" aria-labelledby="year-h">
     <div class="wrap theme">
@@ -93,21 +42,7 @@ const seasonCards = [
   .role { font-size: var(--step-small); font-weight: 600; color: var(--sky-gold-300); }
   .role.dark { color: var(--day-highlight); }
   .link { font-weight: 600; text-decoration-color: var(--sky-gold-300); text-decoration-thickness: 2px; }
-  .sub { margin-top: var(--space-2); }
 
-  .ygrid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; margin-top: var(--space-7); }
-  .rings { width: 100%; max-width: 420px; height: auto; justify-self: center; }
-  .rings circle { fill: none; stroke: var(--day-line); stroke-width: 1.2; }
-  .rings circle.on { stroke: var(--sky-gold-400); stroke-width: 2.2; }
-  .rings .core { fill: var(--seal-red); stroke: none; }
-  .mlist { list-style: none; padding: 0; display: grid; }
-  .mlist li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-4); align-items: baseline; padding-block: var(--space-4); border-top: 1px solid var(--day-line); }
-  .mlist .y { font: 500 var(--step-h3) / 1 var(--font-display); font-variant-numeric: lining-nums; color: var(--day-highlight); }
-  .mlist .m { font-size: var(--step-lead); }
-  .sunk { background: var(--day-surface-sunk); }
-  .seasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
-  .seasons article { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-4); border-top: 3px solid var(--day-text); }
-  .seasons .when { font-size: var(--step-small); font-weight: 600; color: var(--day-highlight); }
   .theme { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
   .photo { margin: 0; }
   .photo :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-sm); }
@@ -115,8 +50,6 @@ const seasonCards = [
   .tcopy h2 { max-width: 16ch; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
   @media (max-width: 960px) {
-    .theme, .seasons { grid-template-columns: 1fr; }
-    .ygrid { grid-template-columns: 1fr; }
-    .rings { max-width: 280px; }
+    .theme { grid-template-columns: 1fr; }
   }
 </style>
