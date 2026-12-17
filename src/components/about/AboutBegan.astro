@@ -18,7 +18,7 @@ const turns = [
 ];
 const n = turns.length;
 const pad = (i: number) => String(i + 1).padStart(2, '0');
-const ph = photos.hallHeads;
+const ph = photos.ministers;
 ---
 <section class="hib" aria-labelledby="began-h" data-hib data-c={turns[0]!.c} style={`--n:${n}`}>
   <div class="stage">
@@ -166,7 +166,7 @@ const ph = photos.hallHeads;
   /* Shode Street: the hall itself, a whole photograph running off the right edge; the words move
      under the title. */
   .pin .print { display: block; position: absolute; top: calc(-1 * var(--hdr)); bottom: var(--ib, 64px); right: 0; width: 44%; clip-path: inset(0 0 0 100%); transition: clip-path 900ms cubic-bezier(.7,0,.2,1); pointer-events: none; }
-  .pin .print :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 55% 35%; }
+  .pin .print :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 72% 25%; }
   /* The hall rises out of the gold rather than standing beside it. */
   .pin .print :global(picture) { display: block; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%), linear-gradient(180deg, #000 78%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 34%), linear-gradient(180deg, #000 78%, transparent 100%); mask-composite: intersect; }
   .pin[data-c='gold'] .print { clip-path: inset(0 0 0 0); transition-delay: 150ms; }
