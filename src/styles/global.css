@@ -8,6 +8,9 @@
   --font-hand: 'Caveat', 'Segoe Print', cursive;
   --blood: #140103; --crimson: #7A0710; --royal: #2F40BB; --royal-deep: #1C2784; --gold: #F6B92B; --plum: #2B0A33; --cyan: #6FC3DC;
   --beat: 500ms; /* 120 beats a minute: the pace of the prayer */
+  /* Night to morning (the About page): the warm family of the seal, from the dark of the call to the
+     morning of Good Morning Jesus. Blood and crimson above; then: */
+  --dusk: #4A050B; --deep: #8E0A12; --ember: #EC7A1F; --dawn: #FBDDA0; --morning: #FFF4DF;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -87,3 +90,7 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Chapter labels: the About page's sections open the same way, a number and a name. */
+.chap { display: flex; align-items: baseline; gap: 0.7em; margin: 0; font: 600 var(--step-small) / 1.2 var(--font-body); letter-spacing: 0; color: inherit; }
+.chap b { flex: none; font: 400 1.25em / 1 var(--font-loud); }

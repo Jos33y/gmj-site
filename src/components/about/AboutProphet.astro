@@ -1,5 +1,6 @@
 ---
-// About: the Prophet, in the Prophetic colour. His portrait whole, full height, off the left edge;
+// About: the Prophet, in the first gold of morning (the page runs night to morning; this band
+// follows the gold of Shode Street). His portrait whole, full height, off the left edge;
 // his name loud; his own words from the 15th Anniversary welcome address (Psalm 118:23); three
 // true facts. The beat slows here, as on the homepage: the word is not rushed.
 import { Picture } from 'astro:assets';
@@ -17,7 +18,7 @@ const p = photos.prophetPortrait;
     </figure>
 
     <div class="copy">
-      <p class="lbl" data-s style="--i:0">The founder</p>
+      <p class="chap" data-s style="--i:0"><b>03</b>The Prophet, founder of the ministry</p>
       <h2 id="apr-h" class="name" data-s style="--i:1">{site.founder.styled}</h2>
       <p class="full" data-s style="--i:1">{site.founder.name.replace(/^Prophet /, '')}, called on 11 November 2011.</p>
 
@@ -38,41 +39,41 @@ const p = photos.prophetPortrait;
 <script>
   import { onView, calm } from '@/scripts/beat';
   const s = document.querySelector('[data-apr]');
-  if (s && !calm()) { s.classList.add('wait'); onView(s, () => s.classList.add('go'), 0.3); }
+  if (s && !calm()) { s.classList.add('wait'); onView(s, () => s.classList.add('go'), 0.02); }
 </script>
 
 <style>
-  .apr { --pad: clamp(40px, 8vh, 96px); background: var(--royal); color: #fff; overflow: clip; }
+  .apr { --pad: clamp(40px, 8vh, 96px); background: var(--dawn); color: var(--blood); overflow: clip; }
   .in { max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 88px); min-height: min(max(calc(100svh - 72px), 460px), 820px); }
 
   /* The portrait: whole, a hard-edged block from top to bottom, running off the left edge. */
   .art { position: relative; margin: 0 0 0 calc(-1 * max(var(--gutter), (100vw - var(--content)) / 2)); }
-  .frame { position: absolute; inset: 0; overflow: hidden; background: var(--royal-deep); }
+  .frame { position: absolute; inset: 0; overflow: hidden; background: var(--gold); }
   .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 57% 30%; }
 
   .copy { display: grid; gap: clamp(10px, 1.8vh, 18px); align-content: center; justify-items: start; padding-block: var(--pad); container-type: inline-size; }
-  .lbl { font-weight: 600; color: var(--gold); }
+  .chap { color: var(--crimson); }
   /* One line, as wide as the column: PROPHET S.S.A. ORUKU is about 8.3em of Anton. */
-  .name { font: 400 min(calc(100cqi / 8.6), 6.2rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: #fff; white-space: nowrap; margin-left: -0.03em; }
-  .full { font-size: var(--step-lead); color: #E6E9FF; }
-  .q { margin: clamp(6px, 1.6vh, 18px) 0 0; padding-left: clamp(16px, 1.6vw, 24px); border-left: 3px solid var(--gold); display: grid; gap: 8px; }
-  .q p { font: italic 400 clamp(1.45rem, 1rem + 1.5vw, 2.4rem) / 1.18 var(--font-display); color: var(--gold); max-width: 24ch; text-wrap: balance; }
-  .q footer { font-size: var(--step-small); color: #E6E9FF; }
+  .name { font: 400 min(calc(100cqi / 8.6), 6.2rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); white-space: nowrap; margin-left: -0.03em; }
+  .full { font-size: var(--step-lead); color: #3A1A0E; }
+  .q { margin: clamp(6px, 1.6vh, 18px) 0 0; padding-left: clamp(16px, 1.6vw, 24px); border-left: 3px solid var(--seal-red); display: grid; gap: 8px; }
+  .q p { font: italic 400 clamp(1.45rem, 1rem + 1.5vw, 2.4rem) / 1.18 var(--font-display); color: var(--crimson); max-width: 24ch; text-wrap: balance; }
+  .q footer { font-size: var(--step-small); color: #3A1A0E; }
 
-  .facts { display: grid; grid-template-columns: repeat(3, auto); gap: clamp(16px, 3vw, 44px); margin: clamp(8px, 2vh, 22px) 0 0; padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid rgb(255 255 255 / 0.3); }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); gap: clamp(16px, 3vw, 44px); margin: clamp(8px, 2vh, 22px) 0 0; padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid rgb(20 1 3 / 0.3); }
   .facts dt { font: 400 clamp(1.5rem, 1rem + 1.2vw, 2.3rem) / 1 var(--font-loud); text-transform: uppercase; }
-  .facts dd { margin: 6px 0 0; font-size: var(--step-small); font-weight: 600; color: #E6E9FF; }
-  .facts a { color: #fff; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; display: inline-flex; min-height: 24px; align-items: center; }
-  .apr :focus-visible { outline-color: #fff; }
+  .facts dd { margin: 6px 0 0; font-size: var(--step-small); font-weight: 600; color: #3A1A0E; }
+  .facts a { color: var(--blood); text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; text-underline-offset: 4px; display: inline-flex; min-height: 24px; align-items: center; }
+  .apr :focus-visible { outline-color: var(--blood); }
 
   @media (prefers-reduced-motion: no-preference) {
     /* The portrait opens from the edge it runs off; the words come slowly, one after another. */
     .wait .frame { clip-path: inset(0 100% 0 0); }
     .wait .frame :global(img) { scale: 1.08; }
-    .go .frame { animation: apr-open 1100ms cubic-bezier(.7,0,.2,1) forwards; }
+    .go .frame { animation: apr-open 900ms cubic-bezier(.7,0,.2,1) forwards; }
     .go .frame :global(img) { transition: scale 2200ms cubic-bezier(.2,.8,.2,1); scale: 1; }
     .wait [data-s] { opacity: 0; translate: 0 14px; }
-    .go [data-s] { transition: opacity 900ms ease-out, translate 1100ms cubic-bezier(.2,.8,.2,1); transition-delay: calc(400ms + var(--i) * 450ms); opacity: 1; translate: 0 0; }
+    .go [data-s] { transition: opacity 900ms ease-out, translate 1100ms cubic-bezier(.2,.8,.2,1); transition-delay: calc(250ms + var(--i) * 300ms); opacity: 1; translate: 0 0; }
   }
   @keyframes apr-open { to { clip-path: inset(0 0 0 0); } }
 

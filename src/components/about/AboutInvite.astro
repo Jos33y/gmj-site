@@ -1,37 +1,55 @@
 ---
-// About, the close: come up the mountain. Cyan, the Visit colour. What is on next, from the schedule
-// (refreshed in the browser every minute, so the page always ends on this week), the address, three
-// ways in. Beside it the rally crowd on the street in Abule Egba: the mountain in the city.
+// About, the close: come up the mountain. Full morning, the end of the page's night-to-morning run:
+// warm cream, blood type, the seal's red for the one action. The week on the mountain in four
+// (the one that comes next marked, from the schedule, refreshed in the browser every minute),
+// who may come, where, and three ways in. Beside it the rally on the street in Abule Egba.
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
 import { nextCard } from '@/lib/schedule/card';
+import { nextUp } from '@/lib/schedule/engine';
 
-const card = nextCard(new Date());
+const now = new Date();
+const card = nextCard(now);
+const kind = nextUp(now)?.occurrence.kind ?? '';
 const p = photos.rallyStreet;
 const a = site.address;
+const phone = site.helplines[0]!;
+// The week, as the schedule rules have it (gmj/build-brief.md, section 4).
+const week = [
+  { k: 'prophetic-hour', when: 'Mon 7:00am', what: 'Prophetic Hour, online' },
+  { k: 'thursday', when: 'Thu 6:00am', what: 'Thursday Service, on the mountain' },
+  { k: 'three-day', when: 'Third week', what: '3‑Day Programme, Wednesday to Friday' },
+  { k: 'cross-over', when: 'Last night', what: 'Cross Over Service, 9:00pm' },
+];
 ---
 <section class="ain" aria-labelledby="ain-h" data-ain>
   <div class="in">
     <div class="copy">
-      <h2 id="ain-h" class="big"><span>Come up the</span> <span>mountain.</span></h2>
+      <div class="top">
+        <p class="chap"><b>05</b>Today on the mountain</p>
+        <h2 id="ain-h" class="big"><span>Come up the</span> <span>mountain.</span></h2>
+        <p class="lead">Come as you are, from any church. There is nothing to book.</p>
+      </div>
 
       <div class="mid">
+        <ul class="week" data-week>
+          {week.map((w) => (
+            <li class:list={{ on: w.k === kind }} data-k={w.k}><b>{w.when}</b><span>{w.what}</span></li>
+          ))}
+        </ul>
         {card && (
-          <div class="next" data-next data-state={card.state}>
-            <p class="lbl" data-k="label">{card.label}</p>
-            <p class="ttl" data-k="title">{card.title}</p>
-            <p class="when"><span data-k="when">{card.when}</span>, <span data-k="time">{card.time}</span></p>
-            <p class="thm" data-k="theme" hidden={!card.theme}>{card.theme}</p>
-          </div>
+          <p class="next" data-next data-state={card.state}>
+            <span data-n="label">{card.label}</span>: <strong data-n="title">{card.title}</strong>, <span data-n="when">{card.when}</span>, <span data-n="time">{card.time}</span>.
+          </p>
         )}
       </div>
 
       <div class="foot">
-        <p class="addr">6/8 Shode Street, {a.area}, {a.city}.</p>
+        <p class="addr">{site.place}, the {site.altName}: 6/8 Shode Street, {a.area}, {a.city}. <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></p>
         <div class="actions">
-          <a class="btn-blood" href="/visit">Plan your visit</a>
-          <a class="ln" href="/watch">Pray online</a>
+          <a class="btn-red" href="/visit">Plan your visit</a>
+          <a class="ln" href="/watch">Watch online</a>
           <a class="ln" href="/pray">Send a prayer request</a>
         </div>
       </div>
@@ -48,19 +66,23 @@ const a = site.address;
 
 <script>
   import { nextCard } from '@/lib/schedule/card';
-  const box = document.querySelector<HTMLElement>('[data-next]');
-  if (box) {
-    const k = (n: string) => box.querySelector<HTMLElement>(`[data-k="${n}"]`)!;
+  import { nextUp } from '@/lib/schedule/engine';
+  const sec = document.querySelector<HTMLElement>('[data-ain]');
+  const box = sec?.querySelector<HTMLElement>('[data-next]');
+  if (sec && box) {
+    const n = (k: string) => box.querySelector<HTMLElement>(`[data-n="${k}"]`)!;
+    const cells = [...sec.querySelectorAll<HTMLElement>('[data-week] li')];
     const tick = () => {
-      const c = nextCard(new Date());
+      const now = new Date();
+      const c = nextCard(now);
       if (!c) return;
       box.dataset.state = c.state;
-      k('label').textContent = c.label;
-      k('title').textContent = c.title;
-      k('when').textContent = c.when;
-      k('time').textContent = c.time;
-      k('theme').textContent = c.theme ?? '';
-      k('theme').hidden = !c.theme;
+      n('label').textContent = c.label;
+      n('title').textContent = c.title;
+      n('when').textContent = c.when;
+      n('time').textContent = c.time;
+      const kind = nextUp(now)?.occurrence.kind ?? '';
+      cells.forEach((el) => el.classList.toggle('on', el.dataset.k === kind));
     };
     tick();
     setInterval(tick, 60_000);
@@ -68,44 +90,49 @@ const a = site.address;
 </script>
 
 <style>
-  .ain { background: var(--cyan); color: var(--blood); overflow: clip; }
-  .in { max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 88px); min-height: min(max(calc(100svh - 72px), 460px), 800px); }
-  /* The column runs the photograph's full height: the call at the top, what is on in the middle,
-     where and how at the foot. */
-  .copy { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(12px, 2.4vh, 28px); justify-items: start; padding-block: clamp(28px, 6vh, 72px); container-type: inline-size; }
+  .ain { background: var(--morning); color: var(--blood); overflow: clip; }
+  .in { max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 88px); min-height: min(max(calc(100svh - 72px), 460px), 760px); }
+  /* The column runs the photograph's full height: the call, the week, where and how. */
+  .copy { display: grid; grid-template-rows: auto auto auto; align-content: center; gap: clamp(16px, 3.4vh, 36px); padding-block: clamp(24px, 5vh, 64px); container-type: inline-size; }
+  .top { display: grid; gap: clamp(8px, 1.6vh, 16px); justify-items: start; }
+  .chap { color: var(--crimson); }
   /* Two lines as wide as the column: COME UP THE is about 4.6em of Anton. */
-  .big { font: 400 min(calc(100cqi / 4.9), 13svh, 9rem) / 0.88 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); margin-left: -0.03em; }
+  .big { font: 400 min(calc(100cqi / 4.9), 12svh, 8.4rem) / 0.88 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); margin-left: -0.03em; }
   .big span { display: block; white-space: nowrap; }
-  .mid { align-self: center; width: 100%; }
+  .lead { font: 400 clamp(1.1rem, 0.9rem + 0.6vw, 1.45rem) / 1.3 var(--font-display); }
 
-  /* What is on next, set as type between two rules: the same live data as the homepage card. */
-  .next { display: grid; gap: 4px; padding-block: clamp(10px, 1.8vh, 16px); border-block: 2px solid var(--blood); max-width: 34rem; }
-  .lbl { font-weight: 700; font-size: var(--step-small); display: flex; align-items: center; gap: 8px; }
-  .lbl::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--blood); }
-  .next[data-state='live'] .lbl::before { background: var(--seal-red); box-shadow: 0 0 0 4px rgb(217 23 28 / 0.25); }
-  .ttl { font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.4rem) / 1 var(--font-loud); text-transform: uppercase; }
-  .when { font-weight: 600; font-size: var(--step-lead); }
-  .thm { font: italic 400 min(1.15rem, 3.2svh) / 1.3 var(--font-display); }
+  /* The week in four; the one that comes next carries the red. */
+  .mid { display: grid; gap: 10px; }
+  .week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--blood); }
+  .week li { display: grid; gap: 4px; align-content: start; padding: 10px 12px 0 0; }
+  .week b { font: 400 clamp(1.1rem, 0.8rem + 0.8vw, 1.5rem) / 1 var(--font-loud); text-transform: uppercase; }
+  .week span { font-size: var(--step-small); line-height: 1.3; font-weight: 600; color: #3A1A0E; }
+  .week li.on { box-shadow: inset 0 3px 0 var(--seal-red); }
+  .week li.on b { color: var(--seal-red); }
+  .next { font-size: var(--step-small); font-weight: 600; }
+  .next::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--seal-red); margin-right: 8px; vertical-align: 0.05em; }
+  .next strong { font-weight: 700; }
 
   .foot { display: grid; gap: clamp(10px, 1.8vh, 16px); }
-  .addr { font-size: var(--step-lead); font-weight: 600; }
+  .addr { font-weight: 600; max-width: 46ch; }
+  .addr a { white-space: nowrap; color: var(--blood); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
-  .btn-blood { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--blood); color: #fff; font-weight: 700; text-decoration: none; }
-  .btn-blood:hover { background: var(--seal-red); }
-  .ln { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--blood); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .btn-red { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--seal-red); color: #fff; font-weight: 700; text-decoration: none; }
+  .btn-red:hover { background: #B01217; }
+  .ln { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--blood); text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   .ain :focus-visible { outline-color: var(--blood); }
 
-  /* The street: a whole photograph, top to bottom, off the right edge. */
+  /* The street: a whole photograph, top to bottom, off the right edge, framed on the people. */
   .art { position: relative; margin: 0 calc(-1 * max(var(--gutter), (100vw - var(--content)) / 2)) 0 0; }
-  .frame { position: absolute; inset: 0; overflow: hidden; background: var(--blood); }
-  /* Framed on the people: the empty road and the white sky are cropped away, the colour lifted. */
-  .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 55%; scale: 1.45; transform-origin: 58% 52%; filter: saturate(1.18) contrast(1.08) brightness(0.97); }
+  .frame { position: absolute; inset: 0; overflow: hidden; background: var(--dawn); }
+  .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; scale: 1.12; transform-origin: 55% 55%; filter: saturate(1.12) contrast(1.05); }
   figcaption { position: absolute; left: clamp(16px, 2vw, 28px); bottom: clamp(14px, 2.4vh, 24px); font-size: var(--step-small); font-weight: 600; color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / 0.75); }
 
   @media (max-width: 899px) {
     .in { grid-template-columns: 1fr; min-height: 0; gap: 0; }
-    .copy { padding-block: clamp(40px, 10vw, 64px) clamp(36px, 9vw, 56px); grid-template-rows: none; }
+    .copy { padding-block: clamp(40px, 10vw, 64px) clamp(36px, 9vw, 56px); }
     .big { font-size: calc((100vw - 2 * var(--gutter)) / 4.9); }
+    .week { grid-template-columns: 1fr 1fr; row-gap: 12px; }
     .art { margin: 0 calc(var(--gutter) * -1); aspect-ratio: 4 / 3; }
   }
 </style>

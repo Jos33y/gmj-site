@@ -1,8 +1,8 @@
 ---
 // About: how it began, in six turns, from the Prophet's welcome address in the 15th Anniversary
-// brochure (gmj/anniversary-brochure-2026.md). Pinned: each turn floods the screen with its own
-// colour from the site's system, its title set huge, its words beside it. The last turn, Shode
-// Street, lands on the hall itself, printed two-tone in gold.
+// brochure (gmj/anniversary-brochure-2026.md). Pinned: each turn floods the screen, and the six
+// colours are one sunrise, from the night of the call to the gold of Shode Street (the page runs
+// night to morning). Its title set huge, its words beside it. The last turn lands on the hall.
 // Without script, or with reduced motion: six colour bands, one under the other.
 // The brochure does not make clear whether Sola Martins or Fagba came first: name both, no order.
 import { Picture } from 'astro:assets';
@@ -10,10 +10,10 @@ import { photos } from '@/content/photos';
 
 const turns = [
   { c: 'night', l: ['He said', 'no'], p: 'On 11 November 2011 he received a vision and a mandate: a prayer mountain in the city. He did not want it. He was under pressure, his health was poor, and he kept giving God conditions, until it became clear that refusing could cost him his life.' },
-  { c: 'red', l: ['A loudspeaker', 'on his car'], p: 'He began with evangelism after work, preaching through a public address system mounted on his car. People gave their lives to Christ and churches invited him to minister. Then he stopped.' },
-  { c: 'royal', l: ['Carry', 'on'], p: 'A Regional Overseer of Deeper Life Bible Church called to ask whether he was still preaching, and told him to carry on. So he asked God to let him pray with his staff instead, every Thursday morning in front of his office.' },
-  { c: 'plum', l: ['Pushed', 'out'], p: 'Signs and wonders followed, and so did opposition. The meeting had to leave the office. God provided other places, at Sola Martins and at Fagba, and later on Agbe Road.' },
-  { c: 'navy', l: ['Bedridden'], p: 'A second serious accident kept him in bed for about three months. There he settled it: the assignment was not optional. He asked God to confirm it with signs and wonders, as John 4:48 says.' },
+  { c: 'dusk', l: ['A loudspeaker', 'on his car'], p: 'He began with evangelism after work, preaching through a public address system mounted on his car. People gave their lives to Christ and churches invited him to minister. Then he stopped.' },
+  { c: 'deep', l: ['Carry', 'on'], p: 'A Regional Overseer of Deeper Life Bible Church called to ask whether he was still preaching, and told him to carry on. So he asked God to let him pray with his staff instead, every Thursday morning in front of his office.' },
+  { c: 'red', l: ['Pushed', 'out'], p: 'Signs and wonders followed, and so did opposition. The meeting had to leave the office. God provided other places, at Sola Martins and at Fagba, and later on Agbe Road.' },
+  { c: 'ember', l: ['Bedridden'], p: 'A second serious accident kept him in bed for about three months. There he settled it: the assignment was not optional. He asked God to confirm it with signs and wonders, as John 4:48 says.' },
   { c: 'gold', l: ['Shode', 'Street'], p: 'From Agbe Road the ministry came at last to its own ground, 6/8 Shode Street, Abule Egba. Fifteen years on, it is a prayer mountain in the middle of the city.' },
 ];
 const n = turns.length;
@@ -26,9 +26,9 @@ const ph = photos.hallRear;
       <Picture src={ph.src} alt={ph.alt} widths={[640, 1000, 1316]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" />
     </div>
     <div class="in">
-      <h2 id="began-h" class="h">How it began, <span>in his own account</span> <span class="count" aria-hidden="true" data-count>01 / {pad(n - 1)}</span></h2>
+      <h2 id="began-h" class="chap h"><b>02</b>How it began, in his own account</h2>
       <ol class="turns">
-        {turns.map((x, i) => (
+        {turns.map((x) => (
           <li class={`c-${x.c}`} data-turn data-c={x.c}>
             <h3 class="t" data-t>{x.l.map((s) => <span><b>{s}</b></span>)}</h3>
             <p class="p">{x.p}</p>
@@ -52,7 +52,6 @@ const ph = photos.hallRear;
     const items = [...sec.querySelectorAll<HTMLElement>('[data-turn]')];
     const fills = [...sec.querySelectorAll<HTMLElement>('[data-fill]')];
     const ixs = [...sec.querySelectorAll<HTMLElement>('[data-go]')];
-    const count = sec.querySelector<HTMLElement>('[data-count]')!;
     const stage = sec.querySelector<HTMLElement>('.stage')!;
     const n = items.length;
     let raf = 0, cur = -1;
@@ -70,7 +69,6 @@ const ph = photos.hallRear;
       cur = on;
       sec.dataset.c = items[on]!.dataset.c;
       sec.classList.toggle('back', back);
-      count.textContent = `${String(on + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
       items.forEach((el, i) => { el.classList.toggle('on', i === on); el.classList.toggle('past', i < on); });
       ixs.forEach((el, i) => el.classList.toggle('on', i === on));
     };
@@ -104,21 +102,20 @@ const ph = photos.hallRear;
 </script>
 
 <style>
-  /* Each turn's colour, from the site's system: background, words, title. */
+  /* The sunrise: each turn a step lighter, from night to gold. Background, words, title. From the
+     ember the ink turns to blood, as morning comes. */
   .hib, .hib .c-night { --bg: var(--blood); --fg: #F6EDEE; --hi: #fff; }
+  .hib[data-c='dusk'], .hib .c-dusk { --bg: var(--dusk); --fg: #F6E4E5; --hi: #fff; }
+  .hib[data-c='deep'], .hib .c-deep { --bg: var(--deep); --fg: #fff; --hi: var(--gold); }
   .hib[data-c='red'], .hib .c-red { --bg: var(--seal-red); --fg: #fff; --hi: #fff; }
-  .hib[data-c='royal'], .hib .c-royal { --bg: var(--royal); --fg: #fff; --hi: var(--gold); }
-  .hib[data-c='plum'], .hib .c-plum { --bg: var(--plum); --fg: #F1E6F4; --hi: #fff; }
-  .hib[data-c='navy'], .hib .c-navy { --bg: #020824; --fg: #DCE1F5; --hi: #fff; }
+  .hib[data-c='ember'], .hib .c-ember { --bg: var(--ember); --fg: var(--blood); --hi: var(--blood); }
   .hib[data-c='gold'], .hib .c-gold { --bg: var(--gold); --fg: var(--blood); --hi: var(--blood); }
 
   /* ---- Still: six colour bands, one under the other. */
   .hib { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 460px); background: var(--blood); color: #fff; overflow-x: clip; }
   .print { display: none; }
   .in { padding: 0; }
-  .h { max-width: var(--content); margin-inline: auto; padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(20px, 3vw, 32px); box-sizing: content-box; font: 600 var(--step-body) / 1.3 var(--font-body); color: var(--gold); letter-spacing: 0; }
-  .h span { color: #fff; font-weight: 500; }
-  .count { display: none; }
+  .h { max-width: var(--content); margin-inline: auto; padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(20px, 3vw, 32px); box-sizing: content-box; color: var(--gold); }
   .turns { list-style: none; padding: 0; margin: 0; }
   .turns li { background: var(--bg); color: var(--fg); padding: clamp(36px, 6vw, 72px) max(var(--gutter), (100% - var(--content)) / 2); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
   .t { font: 400 clamp(2.6rem, 1rem + 6vw, 7rem) / 0.9 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--hi); }
@@ -133,20 +130,22 @@ const ph = photos.hallRear;
   /* The colour reaches up behind the header when it slides away. */
   .pin .stage::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--hdr); background: inherit; }
   .pin .in { position: relative; z-index: 1; height: 100%; max-width: calc(var(--content) + 2 * var(--gutter)); margin-inline: auto; padding: clamp(20px, 5vh, 56px) var(--gutter) clamp(16px, 3.4vh, 36px); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(24px, 4vw, 72px); }
-  .pin .h { grid-column: 1 / -1; max-width: none; margin: 0; padding: 0; color: var(--fg); display: flex; flex-wrap: wrap; gap: 0 0.35em; }
-  .pin .h span { color: inherit; font-weight: 500; }
-  .pin .count { display: inline; margin-left: 0.6em; font: 400 1.4rem / 1 var(--font-loud); color: var(--hi); transition: color 600ms; }
-  .pin .turns { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: clamp(24px, 4vw, 72px); grid-template-rows: minmax(0, 1fr); }
+  .pin .h { grid-column: 1 / -1; max-width: none; margin: 0; padding: 0; color: var(--fg); transition: color 600ms; }
+  .pin .turns { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: clamp(24px, 4vw, 72px); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   .pin .turns li { display: contents; }
   /* The title: each turn fills its column (script fits it, capped by the height). Lines slide in
      their own slots: the leaving turn up and out, the arriving one up into place. */
-  .pin .t { grid-area: 1 / 1; align-self: center; font-size: min(calc((var(--frame) - 170px) / 2.3), 12rem); line-height: 0.9; white-space: nowrap; color: var(--hi); transition: color 600ms; }
+  .pin .t { grid-area: 1 / 1 / 3 / 2; align-self: center; font-size: min(calc((var(--frame) - 170px) / 2.3), 12rem); line-height: 0.9; white-space: nowrap; color: var(--hi); transition: color 600ms; }
   .pin .t span { display: block; overflow: hidden; padding-top: 0.04em; }
+  /* Only the arriving turn is ever seen: a leaving or skipped title fades at once, so a fast
+     scroll never stacks titles. */
+  .pin li .t { opacity: 0; transition: opacity 200ms ease, color 600ms; }
+  .pin li.on .t { opacity: 1; transition: opacity 0ms, color 600ms; }
   .pin .t b { display: inline-block; font-weight: inherit; translate: 0 110%; transition: translate 450ms cubic-bezier(.7,0,.3,1); }
   .pin .past .t b { translate: 0 -110%; }
-  .pin .on .t b { translate: 0 0; transition: translate 750ms cubic-bezier(.2,.8,.2,1) 150ms; }
-  .pin .on .t span + span b { transition-delay: 250ms; }
-  .pin .p { grid-area: 1 / 2; align-self: center; margin: 0; font-size: clamp(1.15rem, 0.75rem + 1.1vw, 1.8rem); line-height: 1.32; color: var(--fg); opacity: 0; translate: 0 16px; transition: opacity 200ms ease, translate 200ms ease, color 600ms; }
+  .pin .on .t b { translate: 0 0; transition: translate 700ms cubic-bezier(.2,.8,.2,1) 80ms; }
+  .pin .on .t span + span b { transition-delay: 170ms; }
+  .pin .p { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; font-size: clamp(1.15rem, 0.75rem + 1.1vw, 1.8rem); line-height: 1.32; color: var(--fg); opacity: 0; translate: 0 16px; transition: opacity 200ms ease, translate 200ms ease, color 600ms; }
   .pin .on .p { opacity: 1; translate: 0 0; transition: opacity 500ms ease 260ms, translate 700ms cubic-bezier(.2,.8,.2,1) 260ms, color 600ms; }
 
   /* The index: six bars that fill as the story is read, each with its turn; a tap goes there. */
@@ -163,8 +162,8 @@ const ph = photos.hallRear;
   .pin .print { display: block; position: absolute; top: calc(-1 * var(--hdr)); bottom: var(--ib, 64px); right: 0; width: 38%; clip-path: inset(0 0 0 100%); transition: clip-path 900ms cubic-bezier(.7,0,.2,1); pointer-events: none; }
   .pin .print :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
   .pin[data-c='gold'] .print { clip-path: inset(0 0 0 0); transition-delay: 150ms; }
-  .pin .c-gold .t { align-self: start; margin-top: clamp(8px, 3vh, 32px); }
-  .pin .c-gold .p { grid-area: 1 / 1; align-self: end; margin-bottom: clamp(12px, 2.4vh, 24px); max-width: 34ch; font-size: clamp(1.05rem, 0.8rem + 0.7vw, 1.4rem); }
+  .pin .c-gold .t { grid-area: 1 / 1; align-self: end; }
+  .pin .c-gold .p { grid-area: 2 / 1; align-self: start; margin-top: clamp(14px, 2.6vh, 28px); max-width: 34ch; font-size: clamp(1.05rem, 0.8rem + 0.7vw, 1.4rem); }
 
   /* Phones: the title on top, the words under it, the bars at the foot. */
   @media (max-width: 799px) {

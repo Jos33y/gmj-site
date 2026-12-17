@@ -177,7 +177,7 @@ const shouts = [
     const box = root.querySelector<HTMLElement>('[data-shout]')!;
     const says = [...box.querySelectorAll<HTMLElement>('[data-say]')];
     const dots = [...box.querySelectorAll<HTMLElement>('[data-go]')];
-    let k = 0, t = 0, held = false;
+    let k = 0, held = false;
     const go = (n: number) => {
       k = (n + says.length) % says.length;
       says.forEach((x, i) => x.classList.toggle('on', i === k));
@@ -187,7 +187,7 @@ const shouts = [
     if (!calm()) {
       box.addEventListener('pointerenter', () => { held = true; box.classList.add('held'); });
       box.addEventListener('pointerleave', () => { held = false; box.classList.remove('held'); });
-      onView(box, () => { t = window.setInterval(() => { if (!held && !document.hidden) go(k + 1); }, BEAT * 12); }, 0.3);
+      onView(box, () => { window.setInterval(() => { if (!held && !document.hidden) go(k + 1); }, BEAT * 12); }, 0.3);
     }
   }
 </script>

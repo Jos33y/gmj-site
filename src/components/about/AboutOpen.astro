@@ -27,13 +27,14 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
 
     <div class="f1" style={`--still: url(${still.src})`} data-f1>
       <svg class="red" viewBox="0 0 1440 800" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false" data-red>
-        <g transform={g0} data-g><path d={d} fill-rule="evenodd" /></g>
+        <g transform={g0} data-g><path d={d} fill-rule="evenodd" /><path class="edge" d={seven.d} vector-effect="non-scaling-stroke" data-edge /></g>
       </svg>
       <div class="in1">
         <div class="start" data-start>
+          <p class="chap"><b>01</b>The call</p>
           <p class="kick">{site.positioning.replace(/\.$/, '')}, in Abule Egba, Lagos.</p>
           <h1 id="ao-h" class="seven"><span>It began with</span> <span>seven people.</span></h1>
-          <p class="first">Every Thursday at 7:00am, in front of the Prophet’s office: his staff, his wife and himself.</p>
+          <p class="first">In those days, every Thursday at 7:00am, in front of the Prophet’s office: his staff, his wife and himself.</p>
         </div>
         <div class="box7" aria-hidden="true" data-box></div>
       </div>
@@ -62,7 +63,7 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
   const sec = document.querySelector<HTMLElement>('[data-ao]');
   if (sec) {
     const $ = <T extends Element>(s: string) => sec.querySelector(s) as T;
-    const f1 = $<HTMLElement>('[data-f1]'), box = $<HTMLElement>('[data-box]'), svg = $<SVGSVGElement>('[data-red]'), g = $<SVGGElement>('[data-g]');
+    const f1 = $<HTMLElement>('[data-f1]'), box = $<HTMLElement>('[data-box]'), svg = $<SVGSVGElement>('[data-red]'), g = $<SVGGElement>('[data-g]'), edge = $<SVGPathElement>('[data-edge]');
     const cap = $<HTMLElement>('[data-cap]'), photo = $<HTMLElement>('[data-photo]'), start = $<HTMLElement>('[data-start]'), shade = $<HTMLElement>('[data-shade]'), f2 = $<HTMLElement>('[data-f2]');
     const lines = [...sec.querySelectorAll<HTMLElement>('[data-ln]')];
     const animate = !calm();
@@ -100,12 +101,13 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
         const run = sec!.offsetHeight - f1.offsetHeight;
         pr = run > 0 ? clamp((hdr() - sec!.getBoundingClientRect().top) / run) : 0;
       }
-      const zt = span(pr, 0.06, 0.7);
+      const zt = span(pr, 0.1, 0.72);
       const z = Math.exp(Math.log(zmax) * Math.pow(zt, 2.4));
       g.setAttribute('transform', `translate(${cx} ${cy}) scale(${z}) translate(${-cx} ${-cy}) translate(${bx} ${by}) scale(${k})`);
       if (!animate) return;
-      const out = smooth(span(pr, 0.03, 0.22));
+      const out = smooth(span(pr, 0.14, 0.34));
       start.style.opacity = String(1 - out);
+      edge.style.opacity = String(1 - smooth(span(pr, 0.1, 0.3)));
       start.style.translate = `0 ${-out * 48}px`;
       svg.style.opacity = String(1 - span(pr, 0.56, 0.7));
       photo.style.scale = String(1.3 - 0.3 * smooth(zt));
@@ -136,11 +138,11 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
 
 <style>
   /* ---- Still (no script, reduced motion): frame one, then frame two below it. */
-  .ao { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 440px); background: var(--seal-red); color: #fff; overflow-x: clip; }
+  .ao { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 440px); background: var(--blood); color: #fff; overflow-x: clip; }
   .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .photo { grid-area: 2 / 1; position: relative; overflow: hidden; background: var(--crimson); }
   .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 62%; }
-  .f1 { grid-area: 1 / 1; position: relative; height: var(--frame); background: var(--still) 58% 62% / cover no-repeat, var(--crimson); }
+  .f1 { grid-area: 1 / 1; position: relative; height: var(--frame); background: var(--still) 58% 62% / cover no-repeat, var(--blood); }
   .f2 { grid-area: 2 / 1; position: relative; min-height: min(var(--frame), 760px); display: grid; align-content: end; }
 
   /* ---- Pinned: both frames in one cell; the stage holds still while the section scrolls by. */
@@ -158,7 +160,10 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
   .pin [data-ln], .pin .shade, .pin .cap { opacity: 0; }
 
   /* Frame one: the red, the figure cut through it, and the words. */
-  .red { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--seal-red); }
+  .red { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--blood); }
+  /* First light on the figure's edge: a gold hairline, gone once the zoom begins. */
+  .red .edge { fill: none; stroke: var(--gold); stroke-width: 1.5px; }
+  .chap { color: var(--gold); }
   .in1 { position: relative; height: 100%; max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); }
   .start { display: grid; gap: clamp(12px, 2.2vh, 22px); align-content: center; justify-items: start; container-type: inline-size; }
   .kick { font: italic 400 clamp(1rem, 0.85rem + 0.5vw, 1.3rem) / 1.3 var(--font-display); max-width: 34ch; }
