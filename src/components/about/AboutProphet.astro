@@ -48,8 +48,11 @@ const p = photos.prophetPortrait;
 
   /* The portrait: whole, a hard-edged block from top to bottom, running off the left edge. */
   .art { position: relative; margin: 0 0 0 calc(-1 * max(var(--gutter), (100vw - var(--content)) / 2)); }
-  .frame { position: absolute; inset: 0; overflow: hidden; background: var(--gold); }
+  /* He sits in the morning light of the band: the white of the photograph takes the dawn (multiplied),
+     and the picture dissolves into the band towards his words. */
+  .frame { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 52%, transparent 100%); mask-image: linear-gradient(90deg, #000 52%, transparent 100%); }
   .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 57% 30%; }
+  .frame::after { content: ''; position: absolute; inset: 0; background: var(--dawn); mix-blend-mode: multiply; opacity: 0.7; pointer-events: none; }
 
   .copy { display: grid; gap: clamp(10px, 1.8vh, 18px); align-content: center; justify-items: start; padding-block: var(--pad); container-type: inline-size; }
   .chap { color: var(--crimson); }
@@ -81,6 +84,7 @@ const p = photos.prophetPortrait;
   @media (max-width: 899px) {
     .in { grid-template-columns: 1fr; min-height: 0; gap: 0; }
     .art { margin: 0 calc(var(--gutter) * -1); aspect-ratio: 4 / 3; }
+    .frame { -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%); }
     .copy { padding-block: clamp(28px, 7vw, 40px) clamp(48px, 12vw, 72px); }
     /* One fact a row: the loud figure, then what it is. */
     .facts { grid-template-columns: 1fr; gap: 12px; width: 100%; }
