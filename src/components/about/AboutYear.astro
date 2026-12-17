@@ -99,6 +99,8 @@ const panels = [
   if (sec) {
     sec.classList.add('js');
     const pns = [...sec.querySelectorAll<HTMLElement>('[data-pn]')];
+    let lastX = -99, lastY = -99;
+    addEventListener('pointermove', (e) => { requestAnimationFrame(() => { lastX = e.clientX; lastY = e.clientY; }); }, { passive: true });
     const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 800px)');
     const open = (el: HTMLElement) => {
       pns.forEach((p) => {
@@ -110,7 +112,12 @@ const panels = [
     };
     pns.forEach((p) => {
       p.querySelector('[data-head]')!.addEventListener('click', () => open(p));
-      p.addEventListener('pointerenter', () => { if (fine.matches) open(p); });
+      // Only a real movement of the mouse opens a panel: when the page scrolls under a resting pointer,
+      // the browser reports the pointer as entering, but it has not moved on the screen.
+      p.addEventListener('pointermove', (e) => {
+        if (!fine.matches || p.classList.contains('open')) return;
+        if (Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY) > 3) open(p);
+      });
     });
     open(pns.find((p) => p.classList.contains('open')) ?? pns[0]!);
   }
@@ -169,7 +176,7 @@ const panels = [
     .js .pn { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow 700ms cubic-bezier(.2,.8,.2,1); cursor: pointer; }
     .js .pn.open { flex-grow: 3.4; cursor: auto; }
     .js .duo { display: block; position: absolute; inset: 0; z-index: -1; transition: opacity 500ms; }
-    .js .duo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.2); mix-blend-mode: multiply; opacity: 0.5; }
+    .js .duo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) sepia(0.8) saturate(1.5) contrast(1.1); mix-blend-mode: multiply; opacity: 0.62; }
     .js .duo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 26%, transparent 62%); }
     .js .open .duo { opacity: 0; }
     .js .mark { display: block; position: absolute; left: clamp(20px, 2.4vw, 36px); bottom: -0.1em; z-index: 1; font: 400 min(calc(100cqi / 5.4 * 0.95), 46svh) / 1 var(--font-loud); color: var(--crimson); transition: opacity 400ms; pointer-events: none; }
@@ -199,7 +206,7 @@ const panels = [
     .c-sun .art { aspect-ratio: auto; }
     .rhythm { position: relative; padding-block: 8px 32px; }
     .js .duo { display: block; position: absolute; inset: 0; z-index: -1; }
-    .js .duo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; opacity: 0.55; }
+    .js .duo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) sepia(0.8) saturate(1.5) contrast(1.1); mix-blend-mode: multiply; opacity: 0.62; }
     .js .duo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 40%, transparent 100%); }
     .js .open .duo { display: none; }
     .js .copy { padding-block: 22px; gap: 0; }

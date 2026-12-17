@@ -101,15 +101,17 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
         const run = sec!.offsetHeight - f1.offsetHeight;
         pr = run > 0 ? clamp((hdr() - sec!.getBoundingClientRect().top) / run) : 0;
       }
-      const zt = span(pr, 0.1, 0.72);
-      const z = Math.exp(Math.log(zmax) * Math.pow(zt, 2.4));
+      // The figure grows quickly once it starts, and the words stay until the hall fills most of the
+      // screen: never a half screen of empty night.
+      const zt = span(pr, 0.08, 0.6);
+      const z = Math.exp(Math.log(zmax) * Math.pow(zt, 1.7));
       g.setAttribute('transform', `translate(${cx} ${cy}) scale(${z}) translate(${-cx} ${-cy}) translate(${bx} ${by}) scale(${k})`);
       if (!animate) return;
-      const out = smooth(span(pr, 0.14, 0.34));
+      const out = smooth(span(pr, 0.3, 0.46));
       start.style.opacity = String(1 - out);
-      edge.style.opacity = String(1 - smooth(span(pr, 0.1, 0.3)));
+      edge.style.opacity = String(1 - smooth(span(pr, 0.08, 0.24)));
       start.style.translate = `0 ${-out * 48}px`;
-      svg.style.opacity = String(1 - span(pr, 0.56, 0.7));
+      svg.style.opacity = String(1 - span(pr, 0.48, 0.6));
       photo.style.scale = String(1.3 - 0.3 * smooth(zt));
       shade.style.opacity = String(smooth(span(pr, 0.6, 0.78)));
       cap.style.opacity = String(smooth(span(pr, 0.7, 0.8)));
