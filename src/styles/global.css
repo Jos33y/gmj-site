@@ -10,7 +10,7 @@
   --beat: 500ms; /* 120 beats a minute: the pace of the prayer */
   /* Night to morning (the About page): the warm family of the seal, from the dark of the call to the
      morning of Good Morning Jesus. Blood and crimson above; then: */
-  --dusk: #4A050B; --deep: #8E0A12; --ember: #EC7A1F; --dawn: #FBDDA0; --morning: #FFF4DF;
+  --dusk: #4A050B; --deep: #8E0A12; --ember: #EC7A1F; --dawn: #FBDDA0; --morning: #FFFFFF; /* morning is the seal's white, not cream */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
