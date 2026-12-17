@@ -19,7 +19,11 @@ import { anniversaryTestimonies } from '@/content/testimonies';
         <li class="card">
           <p class="who">{t.who}</p>
           <p class="line">“{t.line}”</p>
-          <a class="read" href={`#tp-${i + 1}`} data-read={i + 1} aria-controls={`tp-${i + 1}`}>Read the whole testimony</a>
+          <a class="read" href={`#tp-${i + 1}`} data-read={i + 1}>Read the whole testimony</a>
+          <div class="inline" id={`tpi-${i + 1}`} data-inline hidden>
+            {t.text.split('\n').map((para) => <p>{para}</p>)}
+            <button class="close in-card" type="button" data-close-inline>Close</button>
+          </div>
         </li>
       ))}
     </ol>
@@ -40,25 +44,32 @@ import { anniversaryTestimonies } from '@/content/testimonies';
 </section>
 
 <script>
-  // One testimony open at a time, in the reader under the cards. Without script all four show there.
+  // One testimony open at a time. On a laptop it opens in the reader under the cards; narrower, it
+  // opens inside the card that was tapped, so nobody is sent down the page. Without script all four
+  // show in the reader.
   const root = document.querySelector<HTMLElement>('[data-tp]');
   if (root) {
     root.classList.add('js');
+    const wide = matchMedia('(min-width: 900px)');
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-read]')];
     const panels = [...root.querySelectorAll<HTMLElement>('.whole')];
+    const inlines = [...root.querySelectorAll<HTMLElement>('[data-inline]')];
     let open = 0;
     const show = (n: number, focus: boolean) => {
       open = n;
-      panels.forEach((p, i) => (p.hidden = i + 1 !== n));
+      panels.forEach((p, i) => (p.hidden = !(wide.matches && i + 1 === n)));
+      inlines.forEach((p, i) => (p.hidden = !(!wide.matches && i + 1 === n)));
       links.forEach((l, i) => {
         const on = i + 1 === n;
         l.setAttribute('aria-expanded', String(on));
-        l.textContent = on ? 'Reading below' : 'Read the whole testimony';
+        l.setAttribute('aria-controls', wide.matches ? `tp-${i + 1}` : `tpi-${i + 1}`);
+        l.textContent = on ? (wide.matches ? 'Reading below' : 'Reading') : 'Read the whole testimony';
         l.closest('.card')!.classList.toggle('on', on);
       });
-      if (n && focus) {
+      if (n && focus && wide.matches) {
         const p = panels[n - 1]!;
-        p.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+        p.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'nearest' });
         p.focus({ preventScroll: true });
       }
     };
@@ -67,9 +78,13 @@ import { anniversaryTestimonies } from '@/content/testimonies';
       const n = Number(l.dataset.read);
       show(open === n ? 0 : n, open !== n);
     }));
-    root.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
-      const n = open; show(0, false); links[n - 1]?.focus();
-    }));
+    const close = () => {
+      const n = open; show(0, false);
+      const l = links[n - 1];
+      if (l) { l.focus({ preventScroll: true }); l.closest('.card')!.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'nearest' }); }
+    };
+    root.querySelectorAll('[data-close], [data-close-inline]').forEach((b) => b.addEventListener('click', close));
+    wide.addEventListener('change', () => show(open, false));
     show(0, false);
   }
 </script>
@@ -85,7 +100,7 @@ import { anniversaryTestimonies } from '@/content/testimonies';
 
   .grid { list-style: none; padding: 0; margin-top: clamp(var(--space-6), 5svh, var(--space-8)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
   .card {
-    display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3);
+    display: grid; grid-template-rows: auto 1fr auto auto; gap: var(--space-3);
     padding: var(--space-5) var(--space-5) var(--space-4); border-radius: var(--box-radius);
     background: #FCE7B0; color: var(--plum); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 14px 30px rgb(43 10 51 / 0.14);
     transition: translate var(--dur-fast) var(--ease-light);
@@ -109,10 +124,14 @@ import { anniversaryTestimonies } from '@/content/testimonies';
     background: #FFF6DC; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 14px 30px rgb(43 10 51 / 0.12); scroll-margin: 96px;
   }
   .whole:focus { outline: none; }
-  .w-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+  .w-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-4); }
+  .w-head .title { flex: 1 1 16rem; }
   .title { font: 400 clamp(1.5rem, 2.2vw, 2.2rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; }
   .close { display: none; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-pill); border: 0; box-shadow: inset 0 0 0 1.5px var(--plum); background: transparent; color: var(--plum); font-weight: 700; cursor: pointer; }
-  .js .close { display: inline-flex; align-items: center; }
+  .js .close { display: inline-flex; align-items: center; white-space: nowrap; flex: none; }
+  .inline { display: grid; gap: var(--space-3); padding-top: var(--space-2); }
+  .inline p { font: 400 1.15rem / 1.6 var(--font-display); }
+  .inline .close { justify-self: start; box-shadow: inset 0 0 0 1.5px currentColor; color: inherit; margin-top: var(--space-2); }
   .whole blockquote { margin: 0; columns: 2 22rem; column-gap: var(--space-8); }
   .whole blockquote p { font: 400 clamp(1.05rem, 1.2vw, 1.2rem) / 1.6 var(--font-display); }
   .whole blockquote p + p { margin-top: var(--space-3); }

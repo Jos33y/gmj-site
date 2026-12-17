@@ -24,7 +24,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
     <div class="panel" data-pray-panel>
       <form class="form" data-pray-form novalidate>
         <div class="step one" data-step="1">
-          <label class="visually-hidden" for="ask-body">Your prayer request</label>
+          <label class="w-label" for="ask-body">Write your prayer request here</label>
           <textarea id="ask-body" class="write" name="body" rows="4" maxlength="2000" required data-body placeholder="Write it in your own words, for yourself or for someone you love."></textarea>
           <div class="row">
             <button class="go" type="button" data-next>Next</button>
@@ -107,7 +107,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
     min-height: min(calc(100svh - 72px), 860px);
     display: grid; align-items: center;
     padding: clamp(var(--space-7), 5svh, var(--space-9)) var(--gutter);
-    --soft: rgb(255 255 255 / 0.78);
+    --soft: rgb(255 255 255 / 0.9);
   }
   .ask :focus-visible { outline-color: #fff; }
   .frame {
@@ -131,16 +131,25 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
   .form, .sent { display: grid; gap: var(--space-4); }
   .sent:focus { outline: none; }
   .step { display: grid; gap: var(--space-4); }
+  /* The writing box: a visible box with a visible label (members in their 50s and 60s look for a box to
+     tap), the ruled lines kept inside it. */
+  .w-label { font-weight: 700; margin-bottom: calc(-1 * var(--space-2)); }
   .write {
-    width: 100%; display: block; resize: none; border: 0; border-radius: 0; padding: 0;
-    background: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.3) calc(1.6em - 1px), rgb(255 255 255 / 0.3) 1.6em) 0 0 / 100% 1.6em local;
+    width: 100%; display: block; resize: none; border-radius: 14px; padding: 0.35em 0.8em;
+    border: 1.5px solid rgb(255 255 255 / 0.6); box-sizing: content-box; width: calc(100% - 1.6em - 3px);
+    --fill: rgb(255 255 255 / 0.1);
+    background: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.22) calc(1.6em - 1px), rgb(255 255 255 / 0.22) 1.6em) 0 0 / 100% 1.6em local content-box, linear-gradient(var(--fill), var(--fill)) padding-box;
     color: #fff; font: 400 clamp(1.15rem, 1.5vw, 1.4rem) / 1.6 var(--font-display);
     height: calc(1.6em * 4); overflow-y: auto; caret-color: var(--cyan);
   }
-  .write::placeholder { color: rgb(255 255 255 / 0.66); font-style: italic; }
-  .write:focus { outline: none; }
-  .write:focus-visible { outline: none; background-image: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.62) calc(1.6em - 1px), rgb(255 255 255 / 0.62) 1.6em); }
-  @media (max-height: 640px) and (min-width: 900px) { .write { height: calc(1.6em * 3); } }
+  .write::placeholder { color: rgb(255 255 255 / 0.78); font-style: italic; }
+  .write:focus { outline: none; border-color: #fff; --fill: rgb(255 255 255 / 0.15); box-shadow: 0 0 0 2px #fff; }
+  @media (max-height: 640px) and (min-width: 900px) {
+    .write { height: calc(1.6em * 2); }
+    .ask { padding-block: var(--space-6); }
+    .ask .say { font-size: clamp(2.6rem, 9.5svh, 5.6rem); }
+    .in { gap: var(--space-4); }
+  }
 
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
   .go {

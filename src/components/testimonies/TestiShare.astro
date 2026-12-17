@@ -43,7 +43,7 @@ const verse = passage('Revelation 12:11')[0]!;
           </fieldset>
 
           <div class="write-in" data-write>
-            <label class="visually-hidden" for="t-body">Your testimony</label>
+            <label class="w-label" for="t-body">Write your testimony here</label>
             <textarea id="t-body" class="write" name="body" rows="4" maxlength="4000" data-t-body placeholder="Tell it as it happened: what you prayed about, and how God answered."></textarea>
           </div>
 
@@ -119,7 +119,7 @@ const verse = passage('Revelation 12:11')[0]!;
 </script>
 
 <style>
-  .ts { background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.76); --lilac: #E9D9F2; }
+  .ts { background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.9); --lilac: #E9D9F2; }
   .ts :focus-visible { outline-color: var(--gold); }
   .in { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10)); align-items: start; }
   .side { display: grid; gap: var(--space-4); align-content: start; }
@@ -136,13 +136,13 @@ const verse = passage('Revelation 12:11')[0]!;
   .sent:focus { outline: none; }
   .step { display: grid; gap: var(--space-4); }
 
-  .modes { border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .modes { border: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3); }
   .mode { position: relative; cursor: pointer; }
   .mode input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
   .tile {
     display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-5);
     border-radius: var(--box-radius); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
-    font: 400 clamp(1.2rem, 1.6vw, 1.5rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em;
+    font: 700 clamp(1.05rem, 1.4vw, 1.2rem) / 1.2 var(--font-body); white-space: nowrap;
     transition: background-color var(--dur-fast) var(--ease-light), color var(--dur-fast) var(--ease-light);
   }
   .tile svg { width: 34px; height: 34px; flex: none; }
@@ -151,14 +151,18 @@ const verse = passage('Revelation 12:11')[0]!;
   .mode input:checked + .tile { background: var(--gold); color: var(--plum); box-shadow: var(--box-lift); }
   .mode input:focus-visible + .tile { outline: 2px solid var(--gold); outline-offset: 3px; }
 
+  .write-in { display: grid; gap: var(--space-2); }
+  .w-label { font-weight: 700; }
   .write {
-    width: 100%; display: block; resize: none; border: 0; border-radius: 0; padding: 0;
-    background: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.28) calc(1.6em - 1px), rgb(255 255 255 / 0.28) 1.6em) 0 0 / 100% 1.6em local;
+    display: block; resize: none; border-radius: 14px; padding: 0.35em 0.8em;
+    border: 1.5px solid rgb(255 255 255 / 0.6); box-sizing: content-box; width: calc(100% - 1.6em - 3px);
+    --fill: rgb(255 255 255 / 0.08);
+    background: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.2) calc(1.6em - 1px), rgb(255 255 255 / 0.2) 1.6em) 0 0 / 100% 1.6em local content-box, linear-gradient(var(--fill), var(--fill)) padding-box;
     color: #fff; font: 400 clamp(1.1rem, 1.4vw, 1.3rem) / 1.6 var(--font-display);
     height: calc(1.6em * 5); overflow-y: auto; caret-color: var(--gold);
   }
-  .write::placeholder { color: rgb(255 255 255 / 0.62); font-style: italic; }
-  .write:focus { outline: none; background-image: linear-gradient(transparent calc(1.6em - 1px), rgb(246 185 43 / 0.7) calc(1.6em - 1px), rgb(246 185 43 / 0.7) 1.6em); }
+  .write::placeholder { color: rgb(255 255 255 / 0.78); font-style: italic; }
+  .write:focus { outline: none; border-color: var(--gold); --fill: rgb(255 255 255 / 0.12); box-shadow: 0 0 0 2px var(--gold); }
   @media (max-height: 640px) and (min-width: 900px) { .write { height: calc(1.6em * 4); } }
 
   .voice { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--box-radius); background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
@@ -217,5 +221,5 @@ const verse = passage('Revelation 12:11')[0]!;
     .side > .soft { order: 3; }
     .say { font-size: clamp(2.4rem, 11vw, 3.8rem); }
   }
-  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: var(--space-4); } .tile { padding: var(--space-3) var(--space-4); } }
+  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: var(--space-4); } .tile { padding: var(--space-3) var(--space-4); gap: var(--space-2); } }
 </style>
