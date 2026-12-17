@@ -1,15 +1,22 @@
 ---
 // Testimonies, 02: tell yours. Plum ground, gold for the action, after the gold of 01 (the Praise pair).
 // Built like the Pray request so the two read as one family: two steps that fit a short laptop
-// screen. First, write it or record it (two equal choices with hand-drawn icons; writing goes straight
+// screen. A member giving his testimony in the hall (catalogue 125) runs off the left edge, his face at
+// the top, dissolving down into the plum so the heading sits on clean colour. First, write it or record it (two equal choices with hand-drawn icons; writing goes straight
 // on the plum over ruled lines). Then name, place, may we share it, and Send. Revelation 12:11 beside.
 // Recording and sending live in the page script (src/pages/testimonies.astro); this file adds the steps.
+import { Picture } from 'astro:assets';
+import { photos } from '@/content/photos';
 import { passage, verseHtml } from '@/lib/passage';
 import { prayConfigured } from '@/lib/pray/api';
 
 const verse = passage('Revelation 12:11')[0]!;
+const ph = photos.testimonyOrange;
 ---
 <section class="ts" id="share" aria-labelledby="share-h" data-ts>
+  <div class="frame" aria-hidden="true">
+    <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="(max-width: 899px) 100vw, 48vw" formats={['avif', 'webp']} loading="lazy" />
+  </div>
   <div class="wrap in">
     <div class="side">
       <p class="chap"><b>02</b>Tell yours</p>
@@ -18,7 +25,6 @@ const verse = passage('Revelation 12:11')[0]!;
         <p set:html={verseHtml(verse.text)} />
         <footer>Revelation 12:11</footer>
       </blockquote>
-      <p class="soft small">The team reads and listens to every testimony before anything is shared.</p>
     </div>
 
     <div class="panel">
@@ -80,6 +86,7 @@ const verse = passage('Revelation 12:11')[0]!;
           </div>
         </div>
         <p class="error" role="alert" data-t-error hidden></p>
+        <p class="soft small">The team reads and listens to every testimony before anything is shared.</p>
         {!prayConfigured && <p class="soft small">Testimonies open here very soon.</p>}
       </form>
 
@@ -119,10 +126,19 @@ const verse = passage('Revelation 12:11')[0]!;
 </script>
 
 <style>
-  .ts { background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.9); --lilac: #E9D9F2; }
+  .ts { position: relative; isolation: isolate; overflow: clip; background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.9); --lilac: #E9D9F2; }
   .ts :focus-visible { outline-color: var(--gold); }
-  .in { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10)); align-items: start; }
-  .side { display: grid; gap: var(--space-4); align-content: start; }
+  .in { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10)); align-items: center; }
+  .side { display: grid; gap: var(--space-4); align-content: end; align-self: stretch; padding-top: clamp(11rem, 34svh, 20rem); }
+  /* His photograph: whole, off the left edge, face at the top, dissolving into the plum below and to the right. */
+  .frame {
+    position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: 48%;
+    -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 64%), linear-gradient(90deg, #000 38%, transparent 88%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, #000 20%, transparent 64%), linear-gradient(90deg, #000 38%, transparent 88%);
+    mask-composite: intersect;
+  }
+  .frame :global(picture), .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 92% 12%; }
   .chap { color: var(--lilac); }
   .say { font: 400 clamp(2.4rem, min(4.6vw, 10svh), 4.8rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--gold); text-wrap: balance; }
   .verse { margin: 0; display: grid; gap: var(--space-2); max-width: 30ch; }
@@ -163,7 +179,13 @@ const verse = passage('Revelation 12:11')[0]!;
   }
   .write::placeholder { color: rgb(255 255 255 / 0.78); font-style: italic; }
   .write:focus { outline: none; border-color: var(--gold); --fill: rgb(255 255 255 / 0.12); box-shadow: 0 0 0 2px var(--gold); }
-  @media (max-height: 640px) and (min-width: 900px) { .write { height: calc(1.6em * 4); } }
+  @media (max-height: 640px) and (min-width: 900px) {
+    .write { height: calc(1.6em * 3); }
+    .ts { padding-block: var(--space-6); }
+    .side { padding-top: 8.5rem; gap: var(--space-3); }
+    .say { font-size: clamp(2.2rem, 9svh, 4.8rem); }
+    .verse p { font-size: 1rem; }
+  }
 
   .voice { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--box-radius); background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
   .rec-row { display: flex; align-items: center; gap: var(--space-4); }
@@ -213,12 +235,17 @@ const verse = passage('Revelation 12:11')[0]!;
   .sent p:not(.say) { font-size: var(--step-lead); max-width: 36ch; }
 
   @media (max-width: 899px) {
+    .ts { padding-top: min(58vw, 300px); }
+    .frame { width: 100%; bottom: auto; height: min(80vw, 420px);
+      -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 100%); mask-image: linear-gradient(180deg, #000 40%, transparent 100%); }
+    .frame :global(img) { object-position: 88% 18%; }
+    .side { padding-top: 0; }
     .in { grid-template-columns: 1fr; gap: var(--space-4); }
     /* Phones: the form comes straight after the heading; the verse and the note follow it. */
     .side { display: contents; }
     .panel { order: 1; padding-top: var(--space-3); }
     .verse { order: 2; margin-top: var(--space-6); }
-    .side > .soft { order: 3; }
+
     .say { font-size: clamp(2.4rem, 11vw, 3.8rem); }
   }
   @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: var(--space-4); } .tile { padding: var(--space-3) var(--space-4); gap: var(--space-2); } }
