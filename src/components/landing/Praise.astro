@@ -14,6 +14,9 @@ import gRally from '@/assets/home/rally-street-gold.jpg';
 import gWhite from '@/assets/home/covenant-white-day-gold.jpg';
 import gPrayer from '@/assets/home/programme-prayer-gold.jpg';
 import gHall from '@/assets/home/hall-hands-raised-gold.jpg';
+import p098 from '@/assets/home/praise/praise-098.jpg';
+import p025 from '@/assets/home/praise/praise-025.jpg';
+import p006 from '@/assets/home/praise/praise-006.jpg';
 
 const years = new Date().getUTCFullYear() - 2011 - (new Date().getUTCMonth() < 10 ? 1 : 0);
 const nums = [
@@ -24,13 +27,20 @@ const nums = [
 ];
 // Each moment: the full colour photo for the story, and a print (gold) or colour tile for the reel.
 const P = photos;
+// Faces not already on this page (the saxophonist and the two women stand above; the Prophet's
+// photograph is the Word's), so the procession is all new people.
+const fresh = {
+  greens: { src: p098, alt: 'Women in green prints laughing and singing, one holding up her phone', caption: '2026 on the mountain' },
+  brothers: { src: p025, alt: 'Two brothers singing in praise, hands lifted', caption: '2026 on the mountain' },
+  dance: { src: p006, alt: 'Women in peach dancing in the aisle', caption: '2026 on the mountain' },
+};
 const moments = [
-  { p: P.worshipPacked, tile: gWorship }, { p: P.saxophone }, { p: P.covenantArms, tile: gArms, tall: true }, { p: P.womenLaughing },
+  { p: P.worshipPacked, tile: gWorship }, { p: fresh.greens }, { p: P.covenantArms, tile: gArms, tall: true }, { p: fresh.brothers },
   { p: P.rallyStreet, tile: gRally }, { p: P.anniversaryBanner }, { p: P.covenantWhite, tile: gWhite, tall: true }, { p: P.hallHands, tile: gHall },
-  { p: P.programmePrayer, tile: gPrayer, tall: true }, { p: P.prophetPreaching },
+  { p: P.programmePrayer, tile: gPrayer, tall: true }, { p: fresh.dance },
 ];
 const story = await Promise.all(moments.map(async (m) => ({ src: (await getImage({ src: m.p.src, width: 1200, format: 'webp' })).src, alt: m.p.alt, caption: m.p.caption })));
-const words = ['Joy', 'The music', 'Arms raised', 'Laughter', 'On the street', 'Fifteen years', 'In white', 'A full hall', 'Prayer', 'The Word'];
+const words = ['Joy', 'Laughter', 'Arms raised', 'Singing', 'On the street', 'Fifteen years', 'In white', 'A full hall', 'Prayer', 'Dancing'];
 const quotes = [anniversaryTestimonies[2]!, anniversaryTestimonies[3]!];
 const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2).join(' ');
 ---
@@ -92,9 +102,9 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   if (!calm()) {
     odos.forEach((o) => {
       const s = Number(o.dataset.n).toLocaleString('en-GB');
-      o.querySelector('.dig')!.innerHTML = [...s].map((ch) => (/\d/.test(ch) ? `<span class="d" aria-hidden="true" data-v="${ch}">${'0123456789'.split('').map((d) => `<span>${d}</span>`).join('')}</span>` : `<span class="c" aria-hidden="true">${ch}</span>`)).join('');
+      o.querySelector('.dig')!.innerHTML = [...s].map((ch) => (/\d/.test(ch) ? `<span class="d" aria-hidden="true" data-v="${ch}"><span class="sz">${ch}</span><span class="col">${'0123456789'.split('').map((d) => `<span>${d}</span>`).join('')}</span></span>` : `<span class="c" aria-hidden="true">${ch}</span>`)).join('');
     });
-    onView(root.querySelector('[data-nums]'), () => root.querySelectorAll<HTMLElement>('.d').forEach((d, i) => { d.style.transitionDelay = `${i * 70}ms`; d.style.transform = `translateY(-${d.dataset.v}em)`; }), 0.4);
+    onView(root.querySelector('[data-nums]'), () => root.querySelectorAll<HTMLElement>('.d').forEach((d, i) => { const c = d.querySelector<HTMLElement>('.col')!; c.style.transitionDelay = `${i * 70}ms`; c.style.transform = `translateY(-${d.dataset.v}em)`; }), 0.4);
     // The dancers come in from the sides as the section arrives.
     onView(root.querySelector('.head'), () => root.classList.add('in-view'), 0.2);
   } else root.classList.add('in-view');
@@ -164,12 +174,18 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
     .head :global(.sax), .head :global(.women) { transition: transform 1100ms cubic-bezier(.2,.9,.2,1.1); }
     .head :global(.women) { transition-delay: var(--beat); }
   }
-  .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: clamp(48px, 7vw, 96px) 0 clamp(40px, 6vw, 72px); border-top: 4px solid var(--plum); padding-top: 20px; }
+  .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0 0 clamp(40px, 6vw, 72px); border-top: 4px solid var(--plum); padding-top: 20px; }
+  /* The two figures stand on the plum rule; the headline keeps its breathing room above it. */
+  .head { padding-bottom: 0; }
+  .head h2 { padding-bottom: clamp(40px, 6vw, 80px); }
   .nums div { display: flex; flex-direction: column-reverse; justify-content: start; gap: 6px; }
   .nums dt { font-weight: 600; }
   .odo { margin: 0; font: 400 clamp(2.6rem, 1rem + 5vw, 6.5rem) / 1 var(--font-loud); height: 1em; overflow: hidden; font-variant-numeric: tabular-nums; }
   .dig { display: flex; }
-  .odo :global(.d) { display: flex; flex-direction: column; transition: transform 1700ms cubic-bezier(.16,1,.3,1); }
+  /* Each slot is as wide as the digit it lands on (Anton's 1 is narrow), so 15 reads 15, not 1 5. */
+  .odo :global(.d) { position: relative; display: inline-block; height: 1em; overflow: clip; }
+  .odo :global(.sz) { display: block; visibility: hidden; }
+  .odo :global(.col) { position: absolute; left: 50%; top: 0; display: flex; flex-direction: column; align-items: center; translate: -50% 0; transition: transform 1700ms cubic-bezier(.16,1,.3,1); }
   .odo :global(.d span), .odo :global(.c) { height: 1em; line-height: 1; }
   .tip { font-size: var(--step-small); font-weight: 600; margin-bottom: 14px; }
   .reels { display: grid; gap: 12px; transform: rotate(-2.5deg); margin: 0 -40px clamp(56px, 8vw, 110px); }
@@ -180,12 +196,12 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms; }
   .tile:hover :global(img) { transform: scale(1.06); }
   .tile:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
-  .testi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+  .testi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
   .testi figure { margin: 0; display: grid; gap: 12px; }
   .tt { font: 400 1.4rem / 1 var(--font-loud); text-transform: uppercase; }
   .testi blockquote { margin: 0; font: 500 clamp(1.35rem, 1rem + 1vw, 1.9rem) / 1.2 var(--font-body); letter-spacing: -0.01em; }
   .testi figcaption { font: italic 400 1.05rem var(--font-display); }
-  .cta { display: grid; gap: 14px; justify-items: start; }
+  .cta { display: grid; gap: 14px; justify-items: start; align-self: end; }
   .btn-plum { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--plum); color: var(--gold); font-weight: 600; text-decoration: none; }
   .btn-plum:hover { background: #000; }
   .pr :focus-visible { outline-color: var(--plum); }
