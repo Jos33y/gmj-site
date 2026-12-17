@@ -1,13 +1,14 @@
 ---
-// Praise, after answered prayer: gold and the family's own colours. Numbers roll like a stadium
-// board, the photographs move like a procession, and a tap opens them like a status.
+// Praise, after answered prayer: gold and the family's own colours. It opens on a banner of cloth
+// in the spirit of the GMJ@15 anniversary print (violet, white resist lettering at every angle),
+// unrolling as it arrives with FIFTEEN YEARS beating on it in gold. Then the numbers roll like a
+// stadium board, the photographs move like a procession, and a tap opens them like a status.
 import { Image, getImage } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { services } from '@/content/watch';
 import { totals } from '@/content/year2026';
 import { anniversaryTestimonies } from '@/content/testimonies';
-import sax from '@/assets/home/cut-sax.webp';
-import women from '@/assets/home/cut-women.webp';
+import fabric from '@/assets/home/fabric-gmj15.webp';
 import gWorship from '@/assets/home/worship-packed-gold.jpg';
 import gArms from '@/assets/home/covenant-arms-raised-gold.jpg';
 import gRally from '@/assets/home/rally-street-gold.jpg';
@@ -27,8 +28,8 @@ const nums = [
 ];
 // Each moment: the full colour photo for the story, and a print (gold) or colour tile for the reel.
 const P = photos;
-// Faces not already on this page (the saxophonist and the two women stand above; the Prophet's
-// photograph is the Word's), so the procession is all new people.
+// Faces not already on this page (the Prophet's photograph is the Word's), so the procession is
+// all new people.
 const fresh = {
   greens: { src: p098, alt: 'Women in green prints laughing and singing, one holding up her phone', caption: '2026 on the mountain' },
   brothers: { src: p025, alt: 'Two brothers singing in praise, hands lifted', caption: '2026 on the mountain' },
@@ -45,10 +46,9 @@ const quotes = [anniversaryTestimonies[2]!, anniversaryTestimonies[3]!];
 const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2).join(' ');
 ---
 <section class="pr" data-praise aria-labelledby="pr-h">
-  <div class="in head">
-    <Image class="sax" src={sax} alt="" widths={[300, 500]} sizes="30vw" loading="lazy" />
-    <h2 id="pr-h">Fifteen years<em>of His faithfulness, since 11 November 2011</em></h2>
-    <Image class="women" src={women} alt="" widths={[300, 560]} sizes="34vw" loading="lazy" />
+  <div class="head" style={`--fabric:url(${fabric.src})`}>
+    <div class="cloth" aria-hidden="true"></div>
+    <h2 id="pr-h"><span class="ft">Fifteen years</span><em>of His faithfulness, since 11 November 2011</em></h2>
   </div>
   <div class="in">
     <dl class="nums" data-nums>
@@ -94,7 +94,7 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
 </section>
 
 <script>
-  import { calm, onView } from '@/scripts/beat';
+  import { calm, onView, BEAT } from '@/scripts/beat';
   const root = document.querySelector<HTMLElement>('[data-praise]')!;
 
   // Numbers roll up like a scoreboard, digit columns sliding into place.
@@ -106,7 +106,13 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
     });
     onView(root.querySelector('[data-nums]'), () => root.querySelectorAll<HTMLElement>('.d').forEach((d, i) => { const c = d.querySelector<HTMLElement>('.col')!; c.style.transitionDelay = `${i * 70}ms`; c.style.transform = `translateY(-${d.dataset.v}em)`; }), 0.4);
     // The dancers come in from the sides as the section arrives.
-    onView(root.querySelector('.head'), () => root.classList.add('in-view'), 0.2);
+    // The banner unrolls, then the headline beats four times on it.
+    // Watch the section, not the banner: a fully clipped element never reports itself as visible.
+    onView(root, () => {
+      root.classList.add('in-view');
+      const ft = root.querySelector<HTMLElement>('.ft')!;
+      ft.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.18 }, { transform: 'scale(1)' }], { duration: BEAT, delay: BEAT * 2, iterations: 4, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }, 0.06);
   } else root.classList.add('in-view');
 
   // The reels move like a procession, faster while the page is scrolling. Paused off screen.
@@ -161,23 +167,26 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
 <style>
   .pr { background: var(--gold); color: var(--plum); padding: clamp(80px, 10vw, 150px) 0 clamp(72px, 9vw, 130px); overflow: hidden; }
   .in { max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); }
-  .head { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 2fr); align-items: end; gap: 12px; }
-  h2 { grid-column: 2; position: relative; z-index: 1; text-align: center; font: 400 clamp(3.4rem, 1rem + 10vw, 11rem) / 0.84 var(--font-loud); text-transform: uppercase; color: var(--plum); letter-spacing: 0; }
-  h2 em { display: block; margin-top: 0.3em; font: italic 400 clamp(1.3rem, 0.9rem + 1.6vw, 2.4rem) / 1.1 var(--font-display); text-transform: none; }
-  .head :global(.sax), .head :global(.women) { width: 100%; height: auto; align-self: end; }
-  .head :global(.sax) { grid-column: 1; grid-row: 1; }
-  .head :global(.women) { grid-column: 3; grid-row: 1; transform-origin: bottom; }
-  h2 { grid-row: 1; }
+  /* ---- The banner: the anniversary cloth, held up at an angle, edge to edge. */
+  .head { position: relative; display: grid; place-items: center; rotate: -2.5deg; margin: 0 -40px clamp(48px, 7vw, 96px); padding: clamp(56px, 9vw, 130px) calc(var(--gutter) + 40px); overflow: hidden; box-shadow: 0 30px 60px -30px rgb(43 10 51 / 0.55); }
+  .cloth { position: absolute; inset: 0; background: linear-gradient(rgb(60 18 96 / 0.4), rgb(60 18 96 / 0.4)), var(--fabric) 0 50% / auto 140% repeat-x; }
+  /* Selvedge: a thin white stitch line inside each long edge. */
+  .head::before, .head::after { content: ''; position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed rgb(241 232 250 / 0.7); z-index: 1; }
+  .head::before { top: 12px; } .head::after { bottom: 12px; }
+  h2 { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; rotate: 2.5deg; color: var(--gold); letter-spacing: 0; }
+  .ft { display: block; font: 400 clamp(3.4rem, 1rem + 10vw, 11.5rem) / 0.84 var(--font-loud); text-transform: uppercase; text-shadow: 0 6px 0 var(--plum); }
+  /* The line under it, on a plum label sewn to the cloth, so the print never fights it. */
+  h2 em { display: inline-block; margin-top: 0.5em; padding: 0.28em 0.8em 0.34em; border-radius: 4px; background: var(--plum); font: italic 400 clamp(1.05rem, 0.8rem + 1.1vw, 1.9rem) / 1.15 var(--font-display); text-transform: none; color: #fff; box-shadow: 0 0 0 2px var(--plum), inset 0 0 0 1px rgb(241 232 250 / 0.5); outline: 1.5px dashed rgb(241 232 250 / 0.55); outline-offset: -6px; }
   @media (prefers-reduced-motion: no-preference) {
-    .pr:not(.in-view) .head :global(.sax) { transform: translateX(-120%) rotate(-8deg); }
-    .pr:not(.in-view) .head :global(.women) { transform: translateX(120%) rotate(8deg); }
-    .head :global(.sax), .head :global(.women) { transition: transform 1100ms cubic-bezier(.2,.9,.2,1.1); }
-    .head :global(.women) { transition-delay: var(--beat); }
+    /* It unrolls from the left, then the cloth drifts slowly as if it moves in the wind. */
+    .pr:not(.in-view) .head { clip-path: inset(0 100% 0 0); }
+    .head { transition: clip-path 1000ms cubic-bezier(.7,0,.2,1); }
+    .pr.in-view .cloth { animation: praise-drift 90s linear infinite; }
+    .pr:not(.in-view) h2 { opacity: 0; }
+    h2 { transition: opacity 400ms ease-out 700ms; }
   }
+  @keyframes praise-drift { to { background-position: 0 50%, -2400px 50%; } }
   .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0 0 clamp(40px, 6vw, 72px); border-top: 4px solid var(--plum); padding-top: 20px; }
-  /* The two figures stand on the plum rule; the headline keeps its breathing room above it. */
-  .head { padding-bottom: 0; }
-  .head h2 { padding-bottom: clamp(40px, 6vw, 80px); }
   .nums div { display: flex; flex-direction: column-reverse; justify-content: start; gap: 6px; }
   .nums dt { font-weight: 600; }
   .odo { margin: 0; font: 400 clamp(2.6rem, 1rem + 5vw, 6.5rem) / 1 var(--font-loud); height: 1em; overflow: hidden; font-variant-numeric: tabular-nums; }
@@ -222,9 +231,7 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   @media (max-width: 900px) {
     .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
     .testi { grid-template-columns: 1fr; }
-    .head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
-    h2 { grid-column: 1 / -1; grid-row: 1; margin-bottom: 20px; }
-    .head :global(.sax) { grid-column: 1; grid-row: 2; }
-    .head :global(.women) { grid-column: 2; grid-row: 2; }
+    .head { rotate: -3deg; margin-inline: -30px; padding: 64px calc(var(--gutter) + 30px); }
+    .ft { font-size: clamp(3.6rem, 19vw, 5.4rem); line-height: 0.92; }
   }
 </style>
