@@ -1,0 +1,116 @@
+---
+// Pray, 02: the prayer wall. A calm white beat after the blue. Requests the family asked everyone to
+// pray for, each in a house box (cool grey, tone on tone). Every "I prayed" adds a hand-drawn tally
+// mark, five to a gate like counting on paper; the newest draws itself. James 5:16 heads the wall.
+// The entries are built by the page script (src/pages/pray/index.astro); styles reach them with :global.
+import { passage, verseHtml } from '@/lib/passage';
+import { prayConfigured } from '@/lib/pray/api';
+
+const verse = passage('James 5:16')[0]!;
+---
+<section class="pwall" aria-labelledby="wall-h">
+  <div class="wrap">
+    <div class="head">
+      <div class="h-l">
+        <p class="chap"><b>02</b>Pray for one another</p>
+        <h2 id="wall-h" class="say">The prayer wall.</h2>
+        <p class="lead-in">Requests from the family who asked for everyone's prayers. Pray for one, then tap I prayed so they know.</p>
+      </div>
+      <blockquote class="verse">
+        <p set:html={verseHtml(verse.text)} />
+        <footer>James 5:16</footer>
+      </blockquote>
+    </div>
+
+    <div class="mine" data-mine hidden></div>
+    <ol class="wall" data-wall aria-busy="true"></ol>
+
+    <div class="empty" data-wall-empty hidden>
+      <svg class="e-mark" viewBox="0 0 40 30" aria-hidden="true"><path d="M6 4q1 11 0 22M13 3q-1 12 0 23M20 4q1 11 0 22M27 3q-1 12 0 23M3 22Q17 13 32 7" /></svg>
+      <div>
+        <p class="e-big">No requests on the wall yet.</p>
+        <p class="e-small">When someone asks the family to pray, their request appears here once the prayer team has read it.</p>
+      </div>
+      <a class="e-go" href="#ask-h" data-ask-family>Ask the family to pray for you</a>
+    </div>
+
+    <p class="note" data-wall-note>{prayConfigured ? 'Loading the prayer wall.' : 'The prayer wall opens here very soon.'}</p>
+    <button class="more" type="button" data-older hidden>Show older requests</button>
+  </div>
+</section>
+
+<style>
+  .pwall { background: #fff; color: var(--day-text); padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 5vw, var(--space-9)); }
+  .pwall :focus-visible { outline-color: var(--royal); }
+  .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-6) clamp(var(--space-7), 6vw, var(--space-10)); align-items: end; }
+  .h-l { display: grid; gap: var(--space-4); }
+  .chap { color: var(--royal); }
+  .say { font: 400 clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--royal-deep); }
+  .lead-in { font-size: var(--step-lead); line-height: var(--lh-lead); color: var(--day-text-muted); max-width: 40ch; }
+  .verse { margin: 0; display: grid; gap: var(--space-2); max-width: 34ch; justify-self: end; }
+  .verse p { font: 400 clamp(1.15rem, 1.6vw, 1.45rem) / 1.45 var(--font-display); color: var(--royal-deep); }
+  .verse :global(em) { font-style: italic; }
+  .verse footer { font: 700 1.35rem / 1 var(--font-hand); color: var(--royal); }
+
+  .mine {
+    margin-top: var(--space-7); padding: var(--space-5) var(--space-6); border-radius: var(--box-radius);
+    background: var(--royal); color: #fff; box-shadow: var(--box-line), var(--box-lift); display: grid; gap: var(--space-2); max-width: 44rem;
+  }
+  .mine :global(.m-head) { font: 400 1.6rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; }
+  .mine :global(p) { color: rgb(255 255 255 / 0.86); }
+
+  .wall:empty { display: none; }
+  .wall { list-style: none; padding: 0; margin-top: var(--space-8); columns: 3 19rem; column-gap: var(--space-5); }
+  .wall :global(.entry) {
+    break-inside: avoid; margin-bottom: var(--space-5); display: grid; gap: var(--space-3);
+    padding: var(--space-5) var(--space-6) var(--space-5); border-radius: var(--box-radius);
+    background: var(--day-surface-sunk); box-shadow: inset 0 0 0 1px rgb(14 21 48 / 0.06);
+  }
+  .wall :global(.e-text) { font: 400 1.2rem / 1.5 var(--font-display); color: var(--day-text); }
+  .wall :global(.e-meta) { font-size: var(--step-small); color: var(--day-text-muted); }
+  .wall :global(.e-row) { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-1); }
+  .wall :global(.e-row .pray-btn) { order: 2; }
+  .wall :global(.e-count) { min-height: 26px; flex-wrap: wrap; }
+  .wall :global(.e-count > span) { white-space: nowrap; }
+  .wall :global(.pray-btn) {
+    min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-pill); border: 0;
+    background: var(--royal); color: #fff; font-weight: 700; cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-light), transform var(--dur-fast) var(--ease-light);
+  }
+  .wall :global(.pray-btn:hover:not(:disabled)) { background: var(--royal-deep); }
+  .wall :global(.pray-btn:active:not(:disabled)) { transform: translateY(1px); }
+  .wall :global(.pray-btn[aria-pressed='true']) { background: transparent; color: var(--royal); box-shadow: inset 0 0 0 1.5px var(--royal); cursor: default; }
+  .wall :global(.e-count) { display: flex; align-items: center; gap: var(--space-2); color: var(--day-text-muted); font-size: var(--step-small); }
+  .wall :global(.tally) { height: 26px; width: auto; flex: none; overflow: visible; }
+  .wall :global(.tally path) { fill: none; stroke: var(--royal); stroke-width: 2.4; stroke-linecap: round; }
+  .wall :global(.tally .new) { stroke-dasharray: 40; stroke-dashoffset: 40; animation: pwall-draw 600ms var(--ease-light) 80ms forwards; }
+  @keyframes pwall-draw { to { stroke-dashoffset: 0; } }
+
+  .empty {
+    margin-top: var(--space-8); display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5) var(--space-6); align-items: center;
+    padding: var(--space-6) var(--space-7); border-radius: var(--box-radius); background: var(--day-surface-sunk);
+  }
+  .e-mark { width: 64px; height: auto; }
+  .e-mark path { fill: none; stroke: var(--royal); stroke-width: 2.2; stroke-linecap: round; opacity: 0.5; }
+  .e-big { font: 400 1.6rem / 1.1 var(--font-loud); text-transform: uppercase; color: var(--royal-deep); letter-spacing: 0.01em; }
+  .e-small { margin-top: var(--space-2); color: var(--day-text-muted); max-width: 52ch; }
+  .e-go {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-pill);
+    background: var(--royal); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  .e-go:hover { background: var(--royal-deep); }
+
+  .note { margin-top: var(--space-7); color: var(--day-text-muted); max-width: 52ch; }
+  .more {
+    margin-top: var(--space-4); min-height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-pill);
+    border: 0; box-shadow: inset 0 0 0 1.5px var(--royal); background: transparent; color: var(--royal); font-weight: 700; cursor: pointer;
+  }
+
+  @media (max-width: 899px) {
+    .head { grid-template-columns: 1fr; align-items: start; }
+    .verse { justify-self: start; }
+    .say { font-size: clamp(2.6rem, 12vw, 4rem); }
+    .empty { grid-template-columns: 1fr; padding: var(--space-6); }
+    .e-go { justify-self: start; white-space: normal; }
+  }
+</style>

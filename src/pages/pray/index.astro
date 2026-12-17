@@ -1,27 +1,15 @@
 ---
 import Page from '@/layouts/Page.astro';
 import { site } from '@/config/site';
-import { passage, verseHtml } from '@/lib/passage';
 import { prayConfigured } from '@/lib/pray/api';
 import PrayAsk from '@/components/pray/PrayAsk.astro';
+import PrayWall from '@/components/pray/PrayWall.astro';
 
-const verse = passage('James 5:16')[0]!;
 ---
 <Page title="Prayer requests" description={`Send a prayer request to the prayer team at ${site.place}, Abule Egba, Lagos, and pray for others on the prayer wall.`}>
   <PrayAsk />
 
-  <section class="band day wall-sec" aria-labelledby="wall-h">
-    <div class="wrap">
-      <div class="w-head">
-        <h2 id="wall-h">Pray for one another</h2>
-        <p class="muted">These are requests from the family who asked for everyone's prayers. Pray for one, then let them know.</p>
-      </div>
-      <div class="mine" data-mine hidden></div>
-      <ol class="wall" data-wall aria-busy="true"></ol>
-      <p class="muted" data-wall-note>{prayConfigured ? 'Loading the prayer wall.' : 'The prayer wall opens here very soon.'}</p>
-      <button class="btn-quiet older" type="button" data-older hidden>Show older requests</button>
-    </div>
-  </section>
+  <PrayWall />
 
   <section class="band day sunk testify" aria-labelledby="testify-h">
     <div class="wrap t-row">
@@ -94,6 +82,15 @@ const verse = passage('James 5:16')[0]!;
   const note = $('[data-wall-note]');
   const older = $<HTMLButtonElement>('[data-older]');
   const mine = $('[data-mine]');
+  const empty = $('[data-wall-empty]');
+  // "Ask the family to pray for you": back to the request, with the family already chosen.
+  $('[data-ask-family]').addEventListener('click', (e) => {
+    e.preventDefault();
+    const fam = document.querySelector<HTMLInputElement>('input[name="who"][value="family"]');
+    if (fam) fam.checked = true;
+    document.getElementById('ask-h')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    body.focus({ preventScroll: true });
+  });
   let last: string | undefined;
 
   const when = (iso: string) => {
@@ -106,19 +103,46 @@ const verse = passage('James 5:16')[0]!;
   const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
   const who = (w: WallItem) => [w.name || 'Someone', w.place ? `in ${w.place}` : ''].filter(Boolean).join(' ');
 
+  // Hand-drawn tally: one stroke per prayer, five to a gate. Strokes wobble a little, the same way
+  // every time for the same request (seeded from its id). Shows up to 25; the words carry the full count.
+  const NS = 'http://www.w3.org/2000/svg';
+  function tally(n: number, seed: string, fresh: boolean): SVGSVGElement {
+    let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const rnd = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 2 ** 32 - 0.5);
+    const shown = Math.min(n, 25);
+    const svg = document.createElementNS(NS, 'svg');
+    svg.classList.add('tally'); svg.setAttribute('aria-hidden', 'true');
+    let x = 3; const d: string[] = [];
+    for (let i = 0; i < shown; i++) {
+      const k = i % 5;
+      if (k < 4) { d.push(`M${(x + rnd()).toFixed(1)} ${(3 + rnd() * 2).toFixed(1)}q${(rnd() * 3).toFixed(1)} 10 ${(rnd() * 1.5).toFixed(1)} ${(20 + rnd() * 2).toFixed(1)}`); x += 7; }
+      else { d.push(`M${(x - 31 + rnd()).toFixed(1)} ${(19 + rnd() * 2).toFixed(1)}Q${(x - 15).toFixed(1)} ${(12 + rnd() * 2).toFixed(1)} ${(x + rnd()).toFixed(1)} ${(6 + rnd() * 2).toFixed(1)}`); x += 9; }
+    }
+    d.forEach((p, i) => {
+      const path = document.createElementNS(NS, 'path'); path.setAttribute('d', p);
+      if (fresh && i === d.length - 1) path.classList.add('new');
+      svg.append(path);
+    });
+    svg.setAttribute('viewBox', `0 0 ${Math.max(x, 4)} 26`);
+    svg.style.width = `${Math.max(x, 4)}px`;
+    return svg;
+  }
+
   function item(w: WallItem, done: boolean): HTMLLIElement {
     const li = document.createElement('li');
     li.className = 'entry';
     const p = document.createElement('p'); p.className = 'e-text'; p.textContent = w.request;
-    const meta = document.createElement('p'); meta.className = 'e-meta small muted'; meta.textContent = `${who(w)}, ${when(w.created_at)}`;
+    const meta = document.createElement('p'); meta.className = 'e-meta'; meta.textContent = `${who(w)}, ${when(w.created_at)}`;
     const row = document.createElement('div'); row.className = 'e-row';
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pray-btn';
-    const count = document.createElement('span'); count.className = 'e-count small muted'; count.setAttribute('aria-live', 'polite');
-    const set = (n: number, mineToo: boolean) => {
+    const count = document.createElement('span'); count.className = 'e-count';
+    const words = document.createElement('span'); words.setAttribute('aria-live', 'polite');
+    const set = (n: number, mineToo: boolean, fresh = false) => {
       btn.textContent = mineToo ? 'You prayed' : 'I prayed';
       btn.setAttribute('aria-pressed', String(mineToo));
       btn.disabled = mineToo;
-      count.textContent = n ? `Prayed for ${times(n)}` : 'Be the first to pray';
+      words.textContent = n ? `Prayed for ${times(n)}` : 'Be the first to pray';
+      count.replaceChildren(...(n ? [tally(n, w.id, fresh)] : []), words);
     };
     set(w.prayed, done);
     btn.addEventListener('click', async () => {
@@ -127,8 +151,8 @@ const verse = passage('James 5:16')[0]!;
         const n = await iPrayed(w.id);
         const s = prayedSet(); s.add(w.id);
         try { localStorage.setItem(prayedKey, JSON.stringify([...s].slice(-500))); } catch { /* private mode */ }
-        set(n, true);
-      } catch { btn.disabled = false; count.textContent = 'That did not go through. Try again.'; }
+        set(n, true, true);
+      } catch { btn.disabled = false; words.textContent = 'That did not go through. Try again.'; }
     });
     row.append(btn, count);
     li.append(p, meta, row);
@@ -143,8 +167,8 @@ const verse = passage('James 5:16')[0]!;
       items.forEach((w) => wall.append(item(w, done.has(w.id))));
       if (items.length) last = items[items.length - 1]!.created_at;
       older.hidden = items.length < 40;
-      note.hidden = wall.children.length > 0;
-      if (!wall.children.length) note.textContent = 'No requests on the wall yet. When someone asks the family to pray, it appears here once the prayer team has read it.';
+      note.hidden = true;
+      empty.hidden = wall.children.length > 0;
     } catch {
       note.textContent = 'The prayer wall could not load. Check your connection and refresh the page.';
     } finally {
@@ -178,21 +202,6 @@ const verse = passage('James 5:16')[0]!;
 </script>
 
 <style>
-  .w-head { display: grid; gap: var(--space-3); max-width: 46ch; }
-  .mine { margin-top: var(--space-6); padding: var(--space-4) var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); display: grid; gap: var(--space-2); max-width: 60ch; }
-  .mine :global(.m-head) { font: 600 var(--step-body) / 1.4 var(--font-body); }
-  .wall { list-style: none; padding: 0; margin-top: var(--space-7); columns: 2 24rem; column-gap: clamp(var(--space-6), 5vw, var(--space-9)); }
-  .wall :global(.entry) { break-inside: avoid; display: grid; gap: var(--space-2); padding: var(--space-5) 0; border-top: 1px solid var(--day-line); }
-  .wall :global(.e-text) { font: 400 var(--step-lead) / 1.45 var(--font-display); max-width: 42ch; }
-  .wall :global(.e-row) { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
-  .wall :global(.pray-btn) {
-    min-height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--day-text);
-    background: transparent; font-weight: 600; cursor: pointer;
-  }
-  .wall :global(.pray-btn:hover:not(:disabled)) { background: var(--day-text); color: var(--day-surface); }
-  .wall :global(.pray-btn[aria-pressed='true']) { border-color: transparent; background: var(--day-surface-sunk); cursor: default; }
-  [data-wall-note] { margin-top: var(--space-6); max-width: 52ch; }
-  .older { margin-top: var(--space-6); }
   .sunk { background: var(--day-surface-sunk); }
   .t-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-5); }
   .t-row p { margin-top: var(--space-2); max-width: 48ch; }
