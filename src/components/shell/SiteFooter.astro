@@ -1,69 +1,91 @@
 ---
+// The footer: compact and plain, in the same blood as the top bar, so the site opens and closes
+// in one colour. Who and where on one line, then four short columns, then the small print.
 import { site } from '@/config/site';
 const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
 const year = new Date().getFullYear();
+const [user, domain] = site.email.split('@') as [string, string];
 ---
-<footer class="site-footer night">
-  <div class="wrap grid">
-    <div class="seal-col">
-      <img src="/brand/seal.svg" width="148" height="148" alt={`${site.name} seal`} loading="lazy" decoding="async" />
-      <p class="positioning">{site.positioning}</p>
-      <p class="small muted">Called on 11 November 2011.</p>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="/">
+        <img src="/brand/seal.svg" width="64" height="64" alt="" loading="lazy" decoding="async" />
+        <span><b>Mountain in the City</b><small>{site.name}</small></span>
+      </a>
+      <p class="positioning">{site.positioning}<span>Called on 11 November 2011.</span></p>
     </div>
 
-    <div>
-      <h2 class="h">Visit the mountain</h2>
-      <address class="small">
-        {site.address.street}<br />
-        {site.address.road}<br />
-        {site.address.area}, {site.address.city}
-      </address>
-      <p class="small"><a href="/visit">Directions and chalet stay</a></p>
+    <div class="cols">
+      <div>
+        <h2 class="h">Visit</h2>
+        <address>{site.address.street}<br />{site.address.area}, {site.address.city}</address>
+        <a class="u" href="/visit">Directions and chalet stay</a>
+      </div>
+      <div>
+        <h2 class="h">Call or write</h2>
+        <ul class="plain">
+          {site.helplines.map((n) => <li><a href={tel(n)}>{n}</a></li>)}
+          <li><a href={`mailto:${site.email}`}>{user}<wbr />@{domain}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="h">Watch and follow</h2>
+        <ul class="plain">
+          <li><a href={site.channels.youtube} rel="noopener">YouTube</a></li>
+          <li><a href={site.channels.facebook} rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="h">The site</h2>
+        <ul class="plain two">
+          {site.nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/blog">Blog</a></li>
+          <li><a href={site.navAction.href}>{site.navAction.label}</a></li>
+          <li><a href="/building">The new building</a></li>
+        </ul>
+      </div>
     </div>
 
-    <div>
-      <h2 class="h">Call or write</h2>
-      <ul class="plain small">
-        {site.helplines.map((n) => <li><a href={tel(n)}>{n}</a></li>)}
-        <li><a href={`mailto:${site.email}`} class="email">{site.email.split('@')[0]}<wbr />@{site.email.split('@')[1]}</a></li>
-      </ul>
+    <div class="base">
+      <span>© {year} {site.name}</span>
+      <span>{site.place}, {site.address.area}, {site.address.city}</span>
     </div>
-
-    <div>
-      <h2 class="h">Watch and follow</h2>
-      <ul class="plain small">
-        <li><a href={site.channels.youtube} rel="noopener">YouTube</a></li>
-        <li><a href={site.channels.facebook} rel="noopener">Facebook</a></li>
-      </ul>
-      <h2 class="h">The site</h2>
-      <ul class="plain small">
-        {site.nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-        <li><a href="/blog">Blog</a></li>
-        <li><a href={site.navAction.href}>{site.navAction.label}</a></li>
-        <li><a href="/building">The new building</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="wrap base caption muted">
-    <span>© {year} {site.name}</span>
-    <span>{site.place}, {site.address.area}, {site.address.city}</span>
   </div>
 </footer>
 
 <style>
-  .site-footer { padding: var(--space-9) var(--gutter) var(--space-6); border-top: 1px solid var(--night-line); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: var(--space-7) var(--space-6); }
-  .seal-col { display: grid; gap: var(--space-4); align-content: start; }
-  .seal-col img { width: 148px; height: 148px; }
-  .positioning { font: 500 var(--step-h3) / var(--lh-h3) var(--font-display); color: var(--night-heading); max-width: 18ch; text-wrap: balance; }
-  .h { font: 600 var(--step-small) / 1.4 var(--font-body); color: var(--night-heading); margin-bottom: var(--space-3); }
-  .h:not(:first-child) { margin-top: var(--space-5); }
-  address { font-style: normal; margin-bottom: var(--space-3); }
-  .plain { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
-  .plain a { text-decoration: none; }
-  .plain a:hover, address + p a:hover { text-decoration: underline; }
-  .email { overflow-wrap: normal; }
-  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--night-line); }
-  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seal-col { grid-column: 1 / -1; } }
-  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  .site-footer { background: var(--blood); color: #f3e4e4; padding: clamp(48px, 6vw, 80px) var(--gutter) 28px; font-size: var(--step-small); }
+  .wrap { max-width: var(--content); margin-inline: auto; }
+  a { color: #fff; }
+
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding-bottom: clamp(24px, 3vw, 36px); border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+  .brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+  .brand img { width: 64px; height: 64px; }
+  .brand b { display: block; font: 400 clamp(1.5rem, 1.1rem + 1vw, 2rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0; }
+  .brand small { display: block; margin-top: 4px; color: #d9c4c4; }
+  .positioning { font: italic 400 clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem) / 1.3 var(--font-display); color: #fff; max-width: 34ch; text-align: end; }
+  .positioning span { display: block; font: 400 var(--step-small) / 1.4 var(--font-body); color: #d9c4c4; margin-top: 2px; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1.3fr); gap: 28px clamp(24px, 4vw, 56px); padding-block: clamp(28px, 3.5vw, 44px); }
+  .h { font: 700 var(--step-small) / 1.4 var(--font-body); color: var(--gold); margin-bottom: 10px; }
+  address { font-style: normal; margin-bottom: 8px; line-height: 1.5; }
+  .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .plain.two { grid-template-columns: repeat(2, max-content); column-gap: 32px; }
+  .plain a, .u { text-decoration: none; display: inline-flex; min-height: 28px; align-items: center; }
+  .u { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .plain a:hover, .u:hover, .brand:hover b { color: var(--gold); }
+  .site-footer :focus-visible { outline-color: var(--gold); }
+
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 0.14); font-size: var(--step-caption); color: #cdb6b6; }
+
+  @media (max-width: 960px) {
+    .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .positioning { text-align: start; }
+  }
+  @media (max-width: 520px) {
+    .cols { gap: 24px 20px; }
+    .cols > :first-child, .cols > :last-child { grid-column: 1 / -1; }
+    .brand img { width: 52px; height: 52px; }
+  }
 </style>
