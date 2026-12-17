@@ -9,24 +9,17 @@ import { services } from '@/content/watch';
 import { totals } from '@/content/year2026';
 import { anniversaryTestimonies } from '@/content/testimonies';
 import fabric from '@/assets/home/fabric-gmj15.webp';
-import gWorship from '@/assets/home/worship-packed-gold.jpg';
-import gArms from '@/assets/home/covenant-arms-raised-gold.jpg';
-import gRally from '@/assets/home/rally-street-gold.jpg';
-import gWhite from '@/assets/home/covenant-white-day-gold.jpg';
-import gPrayer from '@/assets/home/programme-prayer-gold.jpg';
-import gHall from '@/assets/home/hall-hands-raised-gold.jpg';
 import p098 from '@/assets/home/praise/praise-098.jpg';
 import p025 from '@/assets/home/praise/praise-025.jpg';
 import p006 from '@/assets/home/praise/praise-006.jpg';
 
-const years = new Date().getUTCFullYear() - 2011 - (new Date().getUTCMonth() < 10 ? 1 : 0);
+// Fifteen is already on the banner: the numbers add what it does not say.
 const nums = [
-  { n: years, label: 'Years on the mountain' },
   { n: services.filter((s) => !s.upcoming).length, label: 'Services streamed since 2020' },
   { n: totals.hours, label: 'Hours of prayer streamed in 2026' },
   { n: totals.views, label: 'Times the family watched in 2026' },
 ];
-// Each moment: the full colour photo for the story, and a print (gold) or colour tile for the reel.
+// Each moment, in full colour: praise is the family's own colours, not a print of them.
 const P = photos;
 // Faces not already on this page (the Prophet's photograph is the Word's), so the procession is
 // all new people.
@@ -36,14 +29,19 @@ const fresh = {
   dance: { src: p006, alt: 'Women in peach dancing in the aisle', caption: '2026 on the mountain' },
 };
 const moments = [
-  { p: P.worshipPacked, tile: gWorship }, { p: fresh.greens }, { p: P.covenantArms, tile: gArms, tall: true }, { p: fresh.brothers },
-  { p: P.rallyStreet, tile: gRally }, { p: P.anniversaryBanner }, { p: P.covenantWhite, tile: gWhite, tall: true }, { p: P.hallHands, tile: gHall },
-  { p: P.programmePrayer, tile: gPrayer, tall: true }, { p: fresh.dance },
+  { p: P.worshipPacked }, { p: fresh.greens }, { p: P.covenantArms, tall: true }, { p: fresh.brothers },
+  { p: P.rallyStreet }, { p: P.anniversaryBanner }, { p: P.covenantWhite, tall: true }, { p: P.hallHands },
+  { p: P.programmePrayer, tall: true }, { p: fresh.dance },
 ];
 const story = await Promise.all(moments.map(async (m) => ({ src: (await getImage({ src: m.p.src, width: 1200, format: 'webp' })).src, alt: m.p.alt, caption: m.p.caption })));
 const words = ['Joy', 'Laughter', 'Arms raised', 'Singing', 'On the street', 'Fifteen years', 'In white', 'A full hall', 'Prayer', 'Dancing'];
-const quotes = [anniversaryTestimonies[2]!, anniversaryTestimonies[3]!];
-const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2).join(' ');
+// The testimonies, shouted: one line from each, the loudest thing after the banner. The healing
+// testimony stays on the Testimonies page rather than leading the home page with a medical claim.
+const shouts = [
+  { t: anniversaryTestimonies[2]!, line: 'I became a car and land owner in one day.' },
+  { t: anniversaryTestimonies[3]!, line: 'I am happily married now.' },
+  { t: anniversaryTestimonies[1]!, line: 'Now she is in Canada.' },
+];
 ---
 <section class="pr" data-praise aria-labelledby="pr-h">
   <div class="head" style={`--fabric:url(${fabric.src})`}>
@@ -63,24 +61,33 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
           const i = moments.indexOf(m);
           return (
             <button type="button" class:list={['tile', { tall: m.tall }]} data-i={i} tabindex={copy ? -1 : undefined} aria-hidden={copy ? 'true' : undefined} aria-label={`${words[i]}: ${m.p.caption}`}>
-              <Image src={m.tile ?? m.p.src} alt="" widths={[320, 560]} sizes="300px" loading="lazy" />
+              <Image src={m.p.src} alt="" widths={[320, 560]} sizes="300px" loading="lazy" />
             </button>
           );
         }))}
       </div>
     ))}
   </div>
-  <div class="in testi">
-    {quotes.map((q) => (
-      <figure>
-        <p class="tt">{q.title}</p>
-        <blockquote>“{short(q.text)}”</blockquote>
-        <figcaption>{q.who}, from the 15th Anniversary testimonies</figcaption>
-      </figure>
-    ))}
-    <div class="cta">
-      <p>Did God answer a prayer you brought to the mountain?</p>
-      <a class="btn-plum" href="/testimonies">Tell what God has done</a>
+  <div class="shout" data-shout aria-labelledby="sh-h">
+    <div class="in sh">
+      <p class="sh-l" id="sh-h">What God has done</p>
+      <ul class="visually-hidden">{shouts.map((x) => <li>{x.t.title}. “{x.line} Praise God!” {x.t.who}, from the 15th Anniversary testimonies.</li>)}</ul>
+      <div class="stack" aria-hidden="true">
+        {shouts.map((x, i) => (
+          <figure class:list={['say', { on: i === 0 }]} data-say={i}>
+            <p class="tt">{x.t.title}</p>
+            <blockquote><span class="ln">{x.line}</span> <span class="pg">Praise God!</span></blockquote>
+            <figcaption>{x.t.who}, from the 15th Anniversary testimonies</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="sh-foot">
+        <div class="dots" aria-hidden="true">{shouts.map((_, i) => <button type="button" tabindex="-1" data-go={i} class:list={{ on: i === 0 }}><i></i></button>)}</div>
+        <div class="cta">
+          <a class="more" href="/testimonies">Read every testimony</a>
+          <a class="btn-gold" href="/testimonies">Tell what God has done</a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -107,6 +114,8 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
     onView(root.querySelector('[data-nums]'), () => root.querySelectorAll<HTMLElement>('.d').forEach((d, i) => { const c = d.querySelector<HTMLElement>('.col')!; c.style.transitionDelay = `${i * 70}ms`; c.style.transform = `translateY(-${d.dataset.v}em)`; }), 0.4);
     // The dancers come in from the sides as the section arrives.
     // The banner unrolls, then the headline beats four times on it.
+    // Hidden only once the script is here to show it again (no script: the banner is simply there).
+    root.classList.add('wait');
     // Watch the section, not the banner: a fully clipped element never reports itself as visible.
     onView(root, () => {
       root.classList.add('in-view');
@@ -162,13 +171,32 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   dlg.querySelector('[data-x]')!.addEventListener('click', () => dlg.close());
   dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
   dlg.addEventListener('close', () => { clearTimeout(timer); opener?.focus(); });
+
+  // The shout: one testimony at a time, changing every twelve beats. Stops while pointed at.
+  {
+    const box = root.querySelector<HTMLElement>('[data-shout]')!;
+    const says = [...box.querySelectorAll<HTMLElement>('[data-say]')];
+    const dots = [...box.querySelectorAll<HTMLElement>('[data-go]')];
+    let k = 0, t = 0, held = false;
+    const go = (n: number) => {
+      k = (n + says.length) % says.length;
+      says.forEach((x, i) => x.classList.toggle('on', i === k));
+      dots.forEach((x, i) => x.classList.toggle('on', i === k));
+    };
+    dots.forEach((d) => d.addEventListener('click', () => { go(Number(d.dataset.go)); }));
+    if (!calm()) {
+      box.addEventListener('pointerenter', () => { held = true; box.classList.add('held'); });
+      box.addEventListener('pointerleave', () => { held = false; box.classList.remove('held'); });
+      onView(box, () => { t = window.setInterval(() => { if (!held && !document.hidden) go(k + 1); }, BEAT * 12); }, 0.3);
+    }
+  }
 </script>
 
 <style>
-  .pr { background: var(--gold); color: var(--plum); padding: clamp(80px, 10vw, 150px) 0 clamp(72px, 9vw, 130px); overflow: hidden; }
+  .pr { background: var(--gold); color: var(--plum); padding: clamp(56px, 7vw, 110px) 0 clamp(72px, 9vw, 130px); overflow: hidden; }
   .in { max-width: var(--content); margin-inline: auto; padding-inline: var(--gutter); }
   /* ---- The banner: the anniversary cloth, held up at an angle, edge to edge. */
-  .head { position: relative; display: grid; place-items: center; rotate: -2.5deg; margin: 0 -40px clamp(48px, 7vw, 96px); padding: clamp(56px, 9vw, 130px) calc(var(--gutter) + 40px); overflow: hidden; box-shadow: 0 30px 60px -30px rgb(43 10 51 / 0.55); }
+  .head { position: relative; display: grid; place-items: center; rotate: -2.5deg; margin: 0 -40px clamp(40px, 5vw, 72px); padding: clamp(56px, 8vw, 120px) calc(var(--gutter) + 40px); overflow: hidden; box-shadow: 0 30px 60px -30px rgb(43 10 51 / 0.55); }
   .cloth { position: absolute; inset: 0; background: linear-gradient(rgb(60 18 96 / 0.4), rgb(60 18 96 / 0.4)), var(--fabric) 0 50% / auto 140% repeat-x; }
   /* Selvedge: a thin white stitch line inside each long edge. */
   .head::before, .head::after { content: ''; position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed rgb(241 232 250 / 0.7); z-index: 1; }
@@ -179,14 +207,14 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   h2 em { display: inline-block; margin-top: 0.5em; padding: 0.28em 0.8em 0.34em; border-radius: 4px; background: var(--plum); font: italic 400 clamp(1.05rem, 0.8rem + 1.1vw, 1.9rem) / 1.15 var(--font-display); text-transform: none; color: #fff; box-shadow: 0 0 0 2px var(--plum), inset 0 0 0 1px rgb(241 232 250 / 0.5); outline: 1.5px dashed rgb(241 232 250 / 0.55); outline-offset: -6px; }
   @media (prefers-reduced-motion: no-preference) {
     /* It unrolls from the left, then the cloth drifts slowly as if it moves in the wind. */
-    .pr:not(.in-view) .head { clip-path: inset(0 100% 0 0); }
+    .pr.wait:not(.in-view) .head { clip-path: inset(0 100% 0 0); }
     .head { transition: clip-path 1000ms cubic-bezier(.7,0,.2,1); }
     .pr.in-view .cloth { animation: praise-drift 90s linear infinite; }
-    .pr:not(.in-view) h2 { opacity: 0; }
+    .pr.wait:not(.in-view) h2 { opacity: 0; }
     h2 { transition: opacity 400ms ease-out 700ms; }
   }
   @keyframes praise-drift { to { background-position: 0 50%, -2400px 50%; } }
-  .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0 0 clamp(40px, 6vw, 72px); border-top: 4px solid var(--plum); padding-top: 20px; }
+  .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0 0 clamp(32px, 4.5vw, 56px); border-top: 4px solid var(--plum); padding-top: 20px; }
   .nums div { display: flex; flex-direction: column-reverse; justify-content: start; gap: 6px; }
   .nums dt { font-weight: 600; }
   .odo { margin: 0; font: 400 clamp(2.6rem, 1rem + 5vw, 6.5rem) / 1 var(--font-loud); height: 1em; overflow: hidden; font-variant-numeric: tabular-nums; }
@@ -197,7 +225,7 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   .odo :global(.col) { position: absolute; left: 50%; top: 0; display: flex; flex-direction: column; align-items: center; translate: -50% 0; transition: transform 1700ms cubic-bezier(.16,1,.3,1); }
   .odo :global(.d span), .odo :global(.c) { height: 1em; line-height: 1; }
   .tip { font-size: var(--step-small); font-weight: 600; margin-bottom: 14px; }
-  .reels { display: grid; gap: 12px; transform: rotate(-2.5deg); margin: 0 -40px clamp(56px, 8vw, 110px); }
+  .reels { display: grid; gap: 12px; transform: rotate(-2.5deg); margin: 0 -40px clamp(48px, 6vw, 88px); }
   .reel { display: flex; gap: 12px; width: max-content; will-change: transform; }
   .reels.still { overflow-x: auto; transform: none; margin-inline: 0; padding-inline: var(--gutter); }
   .tile { flex: none; border: 0; padding: 0; width: clamp(200px, 24vw, 330px); aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: var(--plum); cursor: pointer; }
@@ -205,14 +233,32 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms; }
   .tile:hover :global(img) { transform: scale(1.06); }
   .tile:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
-  .testi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
-  .testi figure { margin: 0; display: grid; gap: 12px; }
-  .tt { font: 400 1.4rem / 1 var(--font-loud); text-transform: uppercase; }
-  .testi blockquote { margin: 0; font: 500 clamp(1.35rem, 1rem + 1vw, 1.9rem) / 1.2 var(--font-body); letter-spacing: -0.01em; }
-  .testi figcaption { font: italic 400 1.05rem var(--font-display); }
-  .cta { display: grid; gap: 14px; justify-items: start; align-self: end; }
-  .btn-plum { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: var(--radius-pill); background: var(--plum); color: var(--gold); font-weight: 600; text-decoration: none; }
-  .btn-plum:hover { background: #000; }
+  /* ---- The shout: testimonies, as loud as the numbers. Plum band, gold words. */
+  .shout { background: var(--plum); color: #fff; margin-bottom: calc(-1 * clamp(72px, 9vw, 130px)); padding: clamp(48px, 6vw, 88px) 0 clamp(52px, 6.5vw, 96px); }
+  .sh { display: grid; gap: clamp(18px, 2.4vw, 28px); }
+  .sh-l { font-weight: 700; color: var(--gold); }
+  .stack { display: grid; }
+  .say { grid-area: 1 / 1; margin: 0; display: grid; gap: 14px; align-content: start; opacity: 0; visibility: hidden; transition: opacity 500ms ease, visibility 0s 500ms; }
+  .say.on { opacity: 1; visibility: visible; transition: opacity 500ms ease 150ms, visibility 0s; }
+  .tt { font: 400 clamp(1.1rem, 0.9rem + 0.6vw, 1.5rem) / 1 var(--font-loud); text-transform: uppercase; color: #e9d9f2; }
+  .say blockquote { margin: 0; font: 400 clamp(2.4rem, 1rem + 4.2vw, 5.6rem) / 0.92 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--gold); max-width: 22ch; }
+  .pg { color: #fff; }
+  .say figcaption { font: italic 400 clamp(1rem, 0.9rem + 0.3vw, 1.2rem) var(--font-display); color: #e9d9f2; }
+  @media (prefers-reduced-motion: no-preference) {
+    .say .ln, .say .pg { display: inline-block; transform: translateY(0.4em); opacity: 0; transition: transform 600ms cubic-bezier(.2,.9,.2,1), opacity 400ms; }
+    .say.on .ln { transform: none; opacity: 1; transition-delay: 200ms; }
+    .say.on .pg { transform: none; opacity: 1; transition-delay: 700ms; }
+  }
+  .sh-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid rgb(255 255 255 / 0.25); padding-top: 20px; }
+  .dots { display: flex; gap: 8px; }
+  .dots button { width: 44px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+  .dots i { display: block; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
+  .dots .on i { background: var(--gold); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  .more { color: #fff; font-weight: 600; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .btn-gold { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: var(--radius-pill); background: var(--gold); color: var(--plum); font-weight: 700; text-decoration: none; }
+  .btn-gold:hover { background: #fff; }
+  .shout :focus-visible { outline-color: var(--gold); }
   .pr :focus-visible { outline-color: var(--plum); }
   .story { padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #000; color: #fff; margin: 0; }
   .story[open] { display: flex; flex-direction: column; }
@@ -229,8 +275,7 @@ const short = (t: string) => t.split('\n').pop()!.split(/(?<=[.!])\s/).slice(-2)
   .cap b { display: block; font: 400 1.7rem / 1 var(--font-loud); text-transform: uppercase; margin-bottom: 4px; }
   .story :focus-visible { outline-color: #fff; }
   @media (max-width: 900px) {
-    .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
-    .testi { grid-template-columns: 1fr; }
+    .nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .head { rotate: -3deg; margin-inline: -30px; padding: 64px calc(var(--gutter) + 30px); }
     .ft { font-size: clamp(3.6rem, 19vw, 5.4rem); line-height: 0.92; }
   }
