@@ -34,3 +34,6 @@ payload/
 Thumbs.db
 desktop.ini
 *.log
+
+/part2.mp3
+*.zip
