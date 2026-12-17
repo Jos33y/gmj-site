@@ -1,0 +1,221 @@
+---
+// Testimonies, 02: tell yours. Plum ground, gold for the action, after the gold of 01 (the Praise pair).
+// Built like the Pray request so the two read as one family: two steps that fit a short laptop
+// screen. First, write it or record it (two equal choices with hand-drawn icons; writing goes straight
+// on the plum over ruled lines). Then name, place, may we share it, and Send. Revelation 12:11 beside.
+// Recording and sending live in the page script (src/pages/testimonies.astro); this file adds the steps.
+import { passage, verseHtml } from '@/lib/passage';
+import { prayConfigured } from '@/lib/pray/api';
+
+const verse = passage('Revelation 12:11')[0]!;
+---
+<section class="ts" id="share" aria-labelledby="share-h" data-ts>
+  <div class="wrap in">
+    <div class="side">
+      <p class="chap"><b>02</b>Tell yours</p>
+      <h2 id="share-h" class="say">Tell what God has done.</h2>
+      <blockquote class="verse">
+        <p set:html={verseHtml(verse.text)} />
+        <footer>Revelation 12:11</footer>
+      </blockquote>
+      <p class="soft small">The team reads and listens to every testimony before anything is shared.</p>
+    </div>
+
+    <div class="panel">
+      <form class="form" data-t-form novalidate>
+        <div class="step one" data-step="1">
+          <fieldset class="modes">
+            <legend class="visually-hidden">How would you like to share it?</legend>
+            <label class="mode">
+              <input type="radio" name="mode" value="write" checked />
+              <span class="tile">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29.5 25.5 13l4 4L13 33.5l-5 1z M23 15.5l4 4 M6 37q9-2.5 17 0t13-.5" /></svg>
+                <span>Write it</span>
+              </span>
+            </label>
+            <label class="mode">
+              <input type="radio" name="mode" value="voice" />
+              <span class="tile">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5c-4 0-6.2 2.6-6.2 6.3v8.4c0 3.7 2.2 6.3 6.2 6.3s6.3-2.7 6.3-6.4v-8.2C26.3 7.6 24 5 20 5z M9.5 18.5c0 6.3 4.6 10.8 10.5 10.8s10.6-4.4 10.6-10.9 M20 29.5v5.5 M13.5 36q6.5-1.6 13 0" /></svg>
+                <span>Record it</span>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="write-in" data-write>
+            <label class="visually-hidden" for="t-body">Your testimony</label>
+            <textarea id="t-body" class="write" name="body" rows="4" maxlength="4000" data-t-body placeholder="Tell it as it happened: what you prayed about, and how God answered."></textarea>
+          </div>
+
+          <div class="voice" data-voice hidden>
+            <div class="rec-row">
+              <button type="button" class="rec" data-rec aria-label="Start recording"><span class="rec-dot" aria-hidden="true"></span></button>
+              <p class="rec-time" data-rec-time aria-live="polite">Press to start</p>
+            </div>
+            <audio controls data-playback hidden></audio>
+            <button type="button" class="ghost again" data-rerecord hidden>Record again</button>
+            <p class="soft small" data-rec-note>Up to three minutes. Find a quiet spot and hold your phone close. Your browser will ask to use the microphone.</p>
+          </div>
+
+          <div class="row"><button class="go" type="button" data-next>Next</button></div>
+        </div>
+
+        <div class="step two" data-step="2">
+          <div class="pair">
+            <label class="field"><span class="label">First name <span class="opt">(optional)</span></span><input name="name" maxlength="60" autocomplete="given-name" /></label>
+            <label class="field"><span class="label">Where you are <span class="opt">(optional)</span></span><input name="place" maxlength="60" placeholder="Town or country" /></label>
+          </div>
+          <fieldset class="who">
+            <legend class="label">May we share it?</legend>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="share" value="site" checked /><span>Yes, share it</span></label>
+              <label class="pill"><input type="radio" name="share" value="ministry" /><span>Only for the ministry</span></label>
+            </div>
+            <p class="note small site">On the website and in services, with your first name and place only. The team may shorten it.</p>
+            <p class="note small ministry">The team will read it and give thanks with you, but it stays private.</p>
+          </fieldset>
+          <div class="row">
+            <button class="ghost" type="button" data-back>Back</button>
+            <button class="go" type="submit" data-t-send disabled={!prayConfigured}>Send my testimony</button>
+          </div>
+        </div>
+        <p class="error" role="alert" data-t-error hidden></p>
+        {!prayConfigured && <p class="soft small">Testimonies open here very soon.</p>}
+      </form>
+
+      <div class="sent" data-t-sent hidden tabindex="-1">
+        <p class="say sm">Thank you, and glory to God.</p>
+        <p>Your testimony is with the ministry team. If you agreed to share it, it may appear on this page once they have read it.</p>
+        <button class="ghost" type="button" data-t-again>Share another testimony</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Two steps once script is here (without it both show). Next checks there is something to send.
+  const root = document.querySelector<HTMLElement>('[data-ts]');
+  const form = root?.querySelector<HTMLFormElement>('[data-t-form]');
+  if (root && form) {
+    const body = form.querySelector<HTMLTextAreaElement>('[data-t-body]')!;
+    const error = form.querySelector<HTMLElement>('[data-t-error]')!;
+    const playback = form.querySelector<HTMLAudioElement>('[data-playback]')!;
+    const rec = form.querySelector<HTMLButtonElement>('[data-rec]')!;
+    form.classList.add('steps');
+    const voice = () => (form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value === 'voice');
+    form.querySelector('[data-next]')!.addEventListener('click', () => {
+      let msg = '';
+      if (!voice() && body.value.trim().length < 10) msg = 'Write your testimony first.';
+      if (voice() && rec.classList.contains('on')) msg = 'Stop the recording first.';
+      else if (voice() && playback.hidden) msg = 'Record your testimony first.';
+      if (msg) { error.textContent = msg; error.hidden = false; (voice() ? rec : body).focus(); return; }
+      error.hidden = true;
+      form.classList.add('on2');
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    });
+    form.querySelector('[data-back]')!.addEventListener('click', () => { form.classList.remove('on2'); (voice() ? rec : body).focus(); });
+    form.addEventListener('reset', () => form.classList.remove('on2'));
+  }
+</script>
+
+<style>
+  .ts { background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.76); --lilac: #E9D9F2; }
+  .ts :focus-visible { outline-color: var(--gold); }
+  .in { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10)); align-items: start; }
+  .side { display: grid; gap: var(--space-4); align-content: start; }
+  .chap { color: var(--lilac); }
+  .say { font: 400 clamp(2.4rem, min(4.6vw, 10svh), 4.8rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--gold); text-wrap: balance; }
+  .verse { margin: 0; display: grid; gap: var(--space-2); max-width: 30ch; }
+  .verse p { font: 400 clamp(1.05rem, 1.4vw, 1.3rem) / 1.5 var(--font-display); color: var(--lilac); }
+  .verse :global(em) { font-style: italic; }
+  .verse footer { font: 700 1.35rem / 1 var(--font-hand); color: var(--gold); }
+  .soft { color: var(--soft); }
+
+  .panel { padding-top: var(--space-2); }
+  .form, .sent { display: grid; gap: var(--space-4); }
+  .sent:focus { outline: none; }
+  .step { display: grid; gap: var(--space-4); }
+
+  .modes { border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .mode { position: relative; cursor: pointer; }
+  .mode input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .tile {
+    display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-5);
+    border-radius: var(--box-radius); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+    font: 400 clamp(1.2rem, 1.6vw, 1.5rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em;
+    transition: background-color var(--dur-fast) var(--ease-light), color var(--dur-fast) var(--ease-light);
+  }
+  .tile svg { width: 34px; height: 34px; flex: none; }
+  .tile path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mode:hover .tile { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6); }
+  .mode input:checked + .tile { background: var(--gold); color: var(--plum); box-shadow: var(--box-lift); }
+  .mode input:focus-visible + .tile { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .write {
+    width: 100%; display: block; resize: none; border: 0; border-radius: 0; padding: 0;
+    background: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.28) calc(1.6em - 1px), rgb(255 255 255 / 0.28) 1.6em) 0 0 / 100% 1.6em local;
+    color: #fff; font: 400 clamp(1.1rem, 1.4vw, 1.3rem) / 1.6 var(--font-display);
+    height: calc(1.6em * 5); overflow-y: auto; caret-color: var(--gold);
+  }
+  .write::placeholder { color: rgb(255 255 255 / 0.62); font-style: italic; }
+  .write:focus { outline: none; background-image: linear-gradient(transparent calc(1.6em - 1px), rgb(246 185 43 / 0.7) calc(1.6em - 1px), rgb(246 185 43 / 0.7) 1.6em); }
+  @media (max-height: 640px) and (min-width: 900px) { .write { height: calc(1.6em * 4); } }
+
+  .voice { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--box-radius); background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .rec-row { display: flex; align-items: center; gap: var(--space-4); }
+  .rec { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--gold); display: grid; place-items: center; cursor: pointer; flex: none; box-shadow: var(--box-lift); }
+  .rec-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--plum); transition: border-radius var(--dur-fast) var(--ease-light), transform var(--dur-fast) var(--ease-light); }
+  .rec.on { animation: ts-beat 1s ease-in-out infinite; }
+  .rec.on .rec-dot { border-radius: 4px; transform: scale(0.85); }
+  @keyframes ts-beat { 50% { box-shadow: 0 0 0 10px rgb(246 185 43 / 0.25); } }
+  .rec-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  audio { width: 100%; }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+  .go {
+    min-height: 48px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill);
+    background: var(--gold); color: var(--plum); font-weight: 700; cursor: pointer; box-shadow: var(--box-lift);
+    transition: background-color var(--dur-fast) var(--ease-light);
+  }
+  .go:hover:not(:disabled) { background: #fff; }
+  .go:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+  .ghost { min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill); border: 1px solid rgb(255 255 255 / 0.5); background: transparent; color: #fff; font-weight: 600; cursor: pointer; justify-self: start; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+  .field { display: grid; gap: var(--space-1); }
+  .label { font-weight: 600; }
+  .opt { font-weight: 400; color: var(--soft); }
+  .field input {
+    width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.45); border-radius: 0;
+    background: transparent; color: #fff; font: 400 1.1rem / 1.4 var(--font-display);
+  }
+  .field input::placeholder { color: rgb(255 255 255 / 0.58); }
+  .field input:focus { outline: none; border-bottom: 2px solid var(--gold); }
+  .who { border: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pill { position: relative; cursor: pointer; }
+  .pill input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .pill span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45); font-weight: 600; }
+  .pill input:checked + span { background: #fff; color: var(--plum); box-shadow: none; }
+  .pill input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .note { color: var(--soft); }
+  .who:has(input[value='site']:checked) .ministry, .who:has(input[value='ministry']:checked) .site { display: none; }
+  .error { color: var(--plum); background: var(--gold); font-weight: 700; justify-self: start; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); }
+
+  .steps:not(.on2) .two, .steps.on2 .one { display: none; }
+  .form:not(.steps) [data-back], .form:not(.steps) [data-next] { display: none; }
+
+  .sent .say.sm { font-size: clamp(2.2rem, min(4vw, 9svh), 4rem); }
+  .sent p:not(.say) { font-size: var(--step-lead); max-width: 36ch; }
+
+  @media (max-width: 899px) {
+    .in { grid-template-columns: 1fr; gap: var(--space-4); }
+    /* Phones: the form comes straight after the heading; the verse and the note follow it. */
+    .side { display: contents; }
+    .panel { order: 1; padding-top: var(--space-3); }
+    .verse { order: 2; margin-top: var(--space-6); }
+    .side > .soft { order: 3; }
+    .say { font-size: clamp(2.4rem, 11vw, 3.8rem); }
+  }
+  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: var(--space-4); } .tile { padding: var(--space-3) var(--space-4); } }
+</style>
