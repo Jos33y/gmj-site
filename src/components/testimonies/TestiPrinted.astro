@@ -11,7 +11,7 @@ import { anniversaryTestimonies } from '@/content/testimonies';
     <div class="head">
       <p class="chap"><b>01</b>Testimonies</p>
       <h1 id="tp-h" class="say">What God has done.</h1>
-      <p class="lead-in">The testimonies the ministry chose for the 15th Anniversary brochure, in the words they were given.</p>
+      <p class="lead-in">Read them, then <a href="#share">tell yours</a>.</p>
     </div>
 
     <ol class="grid">
@@ -32,7 +32,7 @@ import { anniversaryTestimonies } from '@/content/testimonies';
             <button class="close" type="button" data-close>Close</button>
           </div>
           <blockquote>{t.text.split('\n').map((para) => <p>{para}</p>)}</blockquote>
-          <p class="src">{t.who}, from the 15th Anniversary brochure</p>
+          <p class="src">{t.who}, 15th Anniversary testimonies</p>
         </article>
       ))}
     </div>
@@ -80,6 +80,8 @@ import { anniversaryTestimonies } from '@/content/testimonies';
   .head { display: grid; gap: var(--space-3); max-width: 46rem; }
   .say { font: 400 clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--plum); }
   .lead-in { font-size: var(--step-lead); line-height: var(--lh-lead); max-width: 40ch; }
+  .lead-in a { font-weight: 700; text-decoration-color: rgb(43 10 51 / 0.45); text-underline-offset: 0.2em; }
+  .lead-in a:hover { text-decoration-color: currentColor; }
 
   .grid { list-style: none; padding: 0; margin-top: clamp(var(--space-6), 5svh, var(--space-8)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
   .card {
