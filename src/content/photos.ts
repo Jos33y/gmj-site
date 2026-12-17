@@ -18,6 +18,7 @@ import programmeBibles from '@/assets/photos/programme-bibles.jpg';
 import hallFull from '@/assets/photos/hall-arms-raised.jpg';
 import ministers from '@/assets/photos/ministers-praying.jpg';
 import covenantCloths from '@/assets/photos/covenant-handkerchiefs.jpg';
+import prayWomen from '@/assets/photos/pray-women-blue.jpg';
 
 export const photos = {
   hallHands: { src: hallHands, alt: 'A full hall on the mountain, hands raised in worship down the length of the aisle', caption: '15th Anniversary, November 2026' },
@@ -37,6 +38,7 @@ export const photos = {
   hallFull: { src: hallFull, alt: 'A full hall on the mountain, every arm raised in praise', caption: 'Early 2026' },
   ministers: { src: ministers, alt: 'Three of the ministers praying with joy in the hall, eyes closed', caption: 'Covenant of His Mercy, May 2026' },
   covenantCloths: { src: covenantCloths, alt: 'Worshippers waving white handkerchiefs above their heads in praise', caption: 'Covenant of His Mercy, May 2026' },
+  prayWomen: { src: prayWomen, alt: 'Women in royal blue crying out in prayer in the hall, eyes closed, hands open', caption: '3-Day Programme, 2026' },
   prophetPreaching: { src: prophetPreaching, alt: 'Prophet S.S.A. Oruku preaching at the altar, with sunflowers behind him', caption: 'Early 2026' },
 } as const;
 

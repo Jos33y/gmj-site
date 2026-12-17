@@ -1,0 +1,219 @@
+---
+// Pray, 01: ask for prayer. The Pray page takes the seal's cool family (royal, deep royal, cyan,
+// white); red stays on the top bar and footer. The request itself is the hero: no box, the words
+// written large on the blue over ruled lines. Two steps so it fits one laptop screen: write, then
+// who prays and who you are. Beside it women in royal blue crying out in prayer (catalogue 158),
+// dissolving into the blue. Without script both steps show, one under the other.
+import { Picture } from 'astro:assets';
+import { photos } from '@/content/photos';
+import { site } from '@/config/site';
+import { prayConfigured } from '@/lib/pray/api';
+
+const p = photos.prayWomen;
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+---
+<section class="ask" aria-labelledby="ask-h" data-ask>
+  <div class="frame" aria-hidden="true">
+    <Picture src={p.src} alt="" widths={[640, 1000, 1316]} sizes="(max-width: 899px) 100vw, 56vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+  </div>
+
+  <div class="in">
+    <p class="chap"><b>01</b>Ask for prayer</p>
+    <h1 id="ask-h" class="say">What shall we pray about?</h1>
+
+    <div class="panel" data-pray-panel>
+      <form class="form" data-pray-form novalidate>
+        <div class="step one" data-step="1">
+          <label class="visually-hidden" for="ask-body">Your prayer request</label>
+          <textarea id="ask-body" class="write" name="body" rows="4" maxlength="2000" required data-body placeholder="Write it in your own words, for yourself or for someone you love."></textarea>
+          <div class="row">
+            <button class="go" type="button" data-next>Next</button>
+            <p class="hand">Only the prayer team reads it</p>
+            <span class="left small" data-left aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="step two" data-step="2">
+          <p class="yours small" data-yours hidden><span data-yours-text></span> <button class="edit" type="button" data-edit>Edit</button></p>
+          <fieldset class="who">
+            <legend class="label">Who should pray?</legend>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="who" value="team" checked /><span>The prayer team</span></label>
+              <label class="pill"><input type="radio" name="who" value="family" /><span>The team and the family</span></label>
+            </div>
+            <p class="note small team">Your request stays private. It is stored encrypted and deleted after 90 days.</p>
+            <p class="note small family">Once the team has read it, a short version may go on the prayer wall with your first name and place.</p>
+          </fieldset>
+          <div class="pair">
+            <label class="field"><span class="label">First name <span class="opt">(optional)</span></span><input name="name" maxlength="60" autocomplete="given-name" /></label>
+            <label class="field"><span class="label">Where you are <span class="opt">(optional)</span></span><input name="place" maxlength="60" placeholder="Town or country" autocomplete="address-level2" /></label>
+          </div>
+          <div class="row">
+            <button class="back" type="button" data-back>Back</button>
+            <button class="go" type="submit" data-send disabled={!prayConfigured}>Send to the prayer team</button>
+          </div>
+        </div>
+        <p class="error" role="alert" data-error hidden></p>
+        {!prayConfigured && <p class="small soft">Prayer requests open here very soon. Until then, call a helpline and the prayer team will pray with you.</p>}
+      </form>
+
+      <div class="sent" data-sent hidden tabindex="-1">
+        <h2 class="say sm">It is with the prayer team.</h2>
+        <p data-sent-text>They will pray over it.</p>
+        <button class="back" type="button" data-again>Send another request</button>
+      </div>
+    </div>
+
+    <p class="talk">Rather talk to someone? <span class="lines">{site.helplines.map((n) => <a href={tel(n)}>{n}</a>)}</span></p>
+  </div>
+</section>
+
+<script>
+  // Two steps once script is here (no-JS shows both). Submission lives in the page script.
+  const root = document.querySelector<HTMLElement>('[data-ask]');
+  const form = root?.querySelector<HTMLFormElement>('[data-pray-form]');
+  if (root && form) {
+    const body = form.querySelector<HTMLTextAreaElement>('[data-body]')!;
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const yours = form.querySelector<HTMLElement>('[data-yours]')!;
+    const yoursText = form.querySelector<HTMLElement>('[data-yours-text]')!;
+    form.classList.add('steps');
+    const show = (n: 1 | 2) => {
+      form.classList.toggle('on2', n === 2);
+      if (n === 2) {
+        const t = body.value.trim().replace(/\s+/g, ' ');
+        yoursText.textContent = `“${t.length > 90 ? `${t.slice(0, 88).trimEnd()}…` : t}”`;
+        yours.hidden = false;
+        form.querySelector<HTMLInputElement>('input[name="who"]:checked')?.focus();
+      } else body.focus();
+    };
+    form.querySelector('[data-next]')!.addEventListener('click', () => {
+      if (body.value.trim().length < 3) {
+        error.textContent = 'Write your prayer request first.';
+        error.hidden = false; body.focus(); return;
+      }
+      error.hidden = true; show(2);
+    });
+    form.querySelector('[data-back]')!.addEventListener('click', () => show(1));
+    form.querySelector('[data-edit]')!.addEventListener('click', () => show(1));
+    form.addEventListener('reset', () => { form.classList.remove('on2'); yours.hidden = true; });
+  }
+</script>
+
+<style>
+  .ask {
+    position: relative; isolation: isolate; overflow: clip;
+    background: var(--royal); color: #fff;
+    min-height: min(calc(100svh - 72px), 860px);
+    display: grid; align-items: center;
+    padding: clamp(var(--space-7), 5svh, var(--space-9)) var(--gutter);
+    --soft: rgb(255 255 255 / 0.78);
+  }
+  .ask :focus-visible { outline-color: #fff; }
+  .frame {
+    position: absolute; inset: 0 0 0 auto; width: 56%; z-index: -1;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(180deg, #000 82%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 42%), linear-gradient(180deg, #000 82%, transparent 100%);
+    mask-composite: intersect;
+  }
+  .frame :global(picture), .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 30%; }
+
+  .in { width: 100%; max-width: var(--content); margin-inline: auto; display: grid; gap: clamp(var(--space-4), 2.6svh, var(--space-5)); align-content: center; }
+  .in > * { max-width: min(36rem, 50%); }
+  .chap { color: var(--soft); }
+  .say {
+    font: 400 clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem) / 0.95 var(--font-loud);
+    text-transform: uppercase; letter-spacing: 0.005em; color: #fff; text-wrap: balance;
+  }
+  .say.sm { font-size: clamp(2.2rem, min(4vw, 9svh), 4rem); }
+
+  .form, .sent { display: grid; gap: var(--space-4); }
+  .sent:focus { outline: none; }
+  .step { display: grid; gap: var(--space-4); }
+  .write {
+    width: 100%; display: block; resize: none; border: 0; border-radius: 0; padding: 0;
+    background: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.3) calc(1.6em - 1px), rgb(255 255 255 / 0.3) 1.6em) 0 0 / 100% 1.6em local;
+    color: #fff; font: 400 clamp(1.15rem, 1.5vw, 1.4rem) / 1.6 var(--font-display);
+    height: calc(1.6em * 4); overflow-y: auto; caret-color: var(--cyan);
+  }
+  .write::placeholder { color: rgb(255 255 255 / 0.66); font-style: italic; }
+  .write:focus { outline: none; }
+  .write:focus-visible { outline: none; background-image: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.62) calc(1.6em - 1px), rgb(255 255 255 / 0.62) 1.6em); }
+  @media (max-height: 640px) and (min-width: 900px) { .write { height: calc(1.6em * 3); } }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+  .go {
+    min-height: 48px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill);
+    background: #fff; color: var(--royal-deep); font-weight: 700; cursor: pointer;
+    box-shadow: var(--box-lift); transition: transform var(--dur-fast) var(--ease-light), background-color var(--dur-fast) var(--ease-light);
+  }
+  .go:hover:not(:disabled) { background: #E6F5FA; }
+  .go:active { transform: translateY(1px); }
+  .go:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+  .back, .edit {
+    min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill);
+    border: 1px solid rgb(255 255 255 / 0.55); background: transparent; color: #fff; font-weight: 600; cursor: pointer;
+  }
+  .edit { min-height: 32px; padding: 0 var(--space-3); margin-left: var(--space-2); }
+  .hand { font: 700 1.45rem / 1 var(--font-hand); color: var(--cyan); rotate: -2deg; }
+  .left { color: var(--soft); }
+  .yours { color: var(--soft); font-style: italic; display: flex; align-items: center; gap: var(--space-2); }
+  .yours > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edit { flex: none; font-style: normal; }
+
+  .who { border: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .label { font-weight: 600; }
+  .opt { font-weight: 400; color: var(--soft); }
+  .pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pill { position: relative; cursor: pointer; }
+  .pill input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .pill span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5);
+    border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); font-weight: 600;
+    transition: background-color var(--dur-fast) var(--ease-light), color var(--dur-fast) var(--ease-light);
+  }
+  .pill input:checked + span { background: #fff; color: var(--royal-deep); box-shadow: none; }
+  .pill input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
+  .note { color: var(--soft); }
+  .who:has(input[value='team']:checked) .family, .who:has(input[value='family']:checked) .team { display: none; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+  .field { display: grid; gap: var(--space-1); }
+  .field input {
+    width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.5); border-radius: 0;
+    background: transparent; color: #fff; font: 400 1.1rem / 1.4 var(--font-display);
+  }
+  .field input::placeholder { color: rgb(255 255 255 / 0.6); }
+  .field input:focus { outline: none; border-bottom: 2px solid #fff; }
+  .soft { color: var(--soft); }
+  .error { color: #fff; font-weight: 700; background: var(--royal-deep); justify-self: start; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); }
+
+  /* Two steps when script is here. On the second the headline steps down to one line and the
+     helplines step aside, so the whole form still fits a short laptop screen. */
+  .step.two { gap: var(--space-3) var(--space-4); }
+  .ask:has(.on2) .say { font-size: clamp(2.2rem, min(3.4vw, 7.5svh), 3.6rem); }
+  .ask:has(.on2) .talk, .ask:has(.sent:not([hidden])) .talk { display: none; }
+  /* Sent: the answer takes the question's place (the question stays for screen readers). */
+  .ask:has(.sent:not([hidden])) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sent { gap: var(--space-5); }
+  .sent .say.sm { font-size: clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem); }
+  .sent p { font-size: var(--step-lead); max-width: 34ch; }
+  .sent .back { justify-self: start; }
+  .steps:not(.on2) .two, .steps.on2 .one { display: none; }
+  .form:not(.steps) .back, .form:not(.steps) [data-next] { display: none; }
+
+  .talk { color: var(--soft); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; }
+  .lines { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .lines a { color: #fff; font-weight: 600; white-space: nowrap; text-decoration-color: rgb(255 255 255 / 0.45); }
+  .lines a:hover { text-decoration-color: #fff; }
+
+  @media (max-width: 899px) {
+    .ask { min-height: 0; align-items: start; padding-top: min(62vw, 340px); }
+    .frame { inset: 0 0 auto 0; width: 100%; height: min(78vw, 430px);
+      -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%); }
+    .frame :global(img) { object-position: 60% 20%; }
+    .in > * { max-width: 100%; }
+    .say { font-size: clamp(2.6rem, 12vw, 4rem); }
+  }
+  @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: var(--space-4); } }
+</style>
