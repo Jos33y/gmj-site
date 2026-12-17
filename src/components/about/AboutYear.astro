@@ -121,10 +121,11 @@ const panels = [
   .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: clamp(18px, 3.6vh, 36px) max(var(--gutter), (100% - var(--content)) / 2) clamp(14px, 2.6vh, 24px); }
   .hd .chap { color: var(--crimson); }
 
-  /* Day on the mountain: the year brightens from January to November, gold to the white of morning.
+  /* Day on the mountain: the year brightens from January to November, pale gold to the white of
+     morning: soft enough that crimson never sits on full yellow.
      Blood ink, crimson for the names and the big figures. */
-  .pn { --bg: var(--gold); --fg: var(--blood); --hi: var(--crimson); --soft: #3A1A0E; position: relative; background: var(--bg); color: var(--fg); isolation: isolate; }
-  .c-dawn { --bg: var(--dawn); }
+  .pn { --bg: var(--dawn); --fg: var(--blood); --hi: var(--crimson); --soft: #3A1A0E; position: relative; background: var(--bg); color: var(--fg); isolation: isolate; }
+  .c-dawn { --bg: #FDEFD3; }
   .c-morning { --bg: #FFFFFF; }
   .pn + .pn { box-shadow: inset 1px 0 0 rgb(20 1 3 / 0.14); }
 
