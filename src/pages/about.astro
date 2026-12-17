@@ -1,5 +1,6 @@
 ---
 import Page from '@/layouts/Page.astro';
+import AboutOpen from '@/components/about/AboutOpen.astro';
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
@@ -25,15 +26,7 @@ const seasonCards = [
 ];
 ---
 <Page title="About" description={`${site.name}, ${site.place}, Abule Egba, Lagos. ${site.positioning} Founded by ${site.founder.styled} after the call of 11 November 2011.`}>
-  <section class="intro day">
-    <div class="wrap">
-      <h1 class="statement">{site.positioning}</h1>
-      <div class="cols">
-        <p class="lead">{site.name} keeps a place of prayer in Abule Egba, Lagos: a mountain in the middle of the city, which the ministry also calls the {site.altName}. People from every church come up the mountain to pray, and many more pray with us online.</p>
-        <p class="lead muted">The name says how the day begins: with a greeting to Jesus. Services start early, the Prophetic Hour meets at seven on Monday mornings, and the family that prays here wakes up across the world.</p>
-      </div>
-    </div>
-  </section>
+  <AboutOpen />
 
   <section class="prophet night" aria-labelledby="prophet-h">
     <div class="wrap pgrid">
@@ -131,9 +124,6 @@ const seasonCards = [
 </Page>
 
 <style>
-  .intro { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
-  .statement { font: 500 clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem) / 1.04 var(--font-display); letter-spacing: -0.02em; max-width: 18ch; }
-  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7); margin-top: var(--space-7); max-width: 64rem; }
   .prophet { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
   .pgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
   .portrait { margin: 0; }
@@ -178,7 +168,7 @@ const seasonCards = [
   .tcopy h2 { max-width: 16ch; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
   @media (max-width: 960px) {
-    .cols, .pgrid, .theme, .seasons { grid-template-columns: 1fr; }
+    .pgrid, .theme, .seasons { grid-template-columns: 1fr; }
     .ygrid { grid-template-columns: 1fr; }
     .rings { max-width: 280px; }
   }
