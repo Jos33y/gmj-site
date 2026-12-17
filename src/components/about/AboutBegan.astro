@@ -1,32 +1,45 @@
 ---
 // About: how it began, in six turns, from the Prophet's welcome address in the 15th Anniversary
-// brochure (gmj/anniversary-brochure-2026.md). Pinned on white: the turns stand on the left in
-// Anton, and as the page scrolls each one is read in turn: read turns go solid, the current one
-// red, the rest outlined. Its words show on the right.
-// Without script, or with reduced motion: a plain list, every turn's words under its title.
+// brochure (gmj/anniversary-brochure-2026.md). Pinned: each turn floods the screen with its own
+// colour from the site's system, its title set huge, its words beside it. The last turn, Shode
+// Street, lands on the hall itself, printed two-tone in gold.
+// Without script, or with reduced motion: six colour bands, one under the other.
 // The brochure does not make clear whether Sola Martins or Fagba came first: name both, no order.
+import { Picture } from 'astro:assets';
+import { photos } from '@/content/photos';
+
 const turns = [
-  { t: 'He said no', p: 'On 11 November 2011 he received a vision and a mandate: a prayer mountain in the city. He did not want it. He was under pressure, his health was poor, and he kept giving God conditions, until it became clear that refusing could cost him his life.' },
-  { t: 'A loudspeaker on his car', p: 'He began with evangelism after work, preaching through a public address system mounted on his car. People gave their lives to Christ and churches invited him to minister. Then he stopped.' },
-  { t: 'Carry on', p: 'A Regional Overseer of Deeper Life Bible Church called to ask whether he was still preaching, and told him to carry on. So he asked God to let him pray with his staff instead, every Thursday morning in front of his office.' },
-  { t: 'Pushed out', p: 'Signs and wonders followed, and so did opposition. The meeting had to leave the office. God provided other places, at Sola Martins and at Fagba, and later on Agbe Road.' },
-  { t: 'Bedridden', p: 'A second serious accident kept him in bed for about three months. There he settled it: the assignment was not optional. He asked God to confirm it with signs and wonders, as John 4:48 says.' },
-  { t: 'Shode Street', p: 'From Agbe Road the ministry came at last to its own ground, 6/8 Shode Street, Abule Egba. Fifteen years on, it is a prayer mountain in the middle of the city.' },
+  { c: 'night', l: ['He said', 'no'], p: 'On 11 November 2011 he received a vision and a mandate: a prayer mountain in the city. He did not want it. He was under pressure, his health was poor, and he kept giving God conditions, until it became clear that refusing could cost him his life.' },
+  { c: 'red', l: ['A loudspeaker', 'on his car'], p: 'He began with evangelism after work, preaching through a public address system mounted on his car. People gave their lives to Christ and churches invited him to minister. Then he stopped.' },
+  { c: 'royal', l: ['Carry', 'on'], p: 'A Regional Overseer of Deeper Life Bible Church called to ask whether he was still preaching, and told him to carry on. So he asked God to let him pray with his staff instead, every Thursday morning in front of his office.' },
+  { c: 'plum', l: ['Pushed', 'out'], p: 'Signs and wonders followed, and so did opposition. The meeting had to leave the office. God provided other places, at Sola Martins and at Fagba, and later on Agbe Road.' },
+  { c: 'navy', l: ['Bedridden'], p: 'A second serious accident kept him in bed for about three months. There he settled it: the assignment was not optional. He asked God to confirm it with signs and wonders, as John 4:48 says.' },
+  { c: 'gold', l: ['Shode', 'Street'], p: 'From Agbe Road the ministry came at last to its own ground, 6/8 Shode Street, Abule Egba. Fifteen years on, it is a prayer mountain in the middle of the city.' },
 ];
+const n = turns.length;
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+const ph = photos.hallRear;
 ---
-<section class="hib" aria-labelledby="began-h" data-hib style={`--n:${turns.length}`}>
+<section class="hib" aria-labelledby="began-h" data-hib data-c={turns[0]!.c} style={`--n:${n}`}>
   <div class="stage">
+    <div class="print" aria-hidden="true">
+      <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" />
+    </div>
     <div class="in">
-      <h2 id="began-h" class="h">How it began <span>in his own account</span></h2>
+      <h2 id="began-h" class="h">How it began, <span>in his own account</span> <span class="count" aria-hidden="true" data-count>01 / {pad(n - 1)}</span></h2>
       <ol class="turns">
         {turns.map((x, i) => (
-          <li style={`--i:${i}`} data-turn>
-            <h3 class="t">{x.t}</h3>
+          <li class={`c-${x.c}`} data-turn data-c={x.c}>
+            <h3 class="t" data-t>{x.l.map((s) => <span><b>{s}</b></span>)}</h3>
             <p class="p">{x.p}</p>
           </li>
         ))}
       </ol>
-      <div class="bar" aria-hidden="true">{turns.map(() => <i><b data-fill /></i>)}</div>
+      <div class="index" aria-hidden="true">
+        {turns.map((x, i) => (
+          <span class="ix" data-go={i}><i><b data-fill /></i><em>{pad(i)}</em> <small>{x.l.join(' ')}</small></span>
+        ))}
+      </div>
     </div>
   </div>
 </section>
@@ -38,61 +51,131 @@ const turns = [
     sec.classList.add('pin');
     const items = [...sec.querySelectorAll<HTMLElement>('[data-turn]')];
     const fills = [...sec.querySelectorAll<HTMLElement>('[data-fill]')];
+    const ixs = [...sec.querySelectorAll<HTMLElement>('[data-go]')];
+    const count = sec.querySelector<HTMLElement>('[data-count]')!;
     const stage = sec.querySelector<HTMLElement>('.stage')!;
     const n = items.length;
     let raf = 0, cur = -1;
     const hdr = () => parseFloat(getComputedStyle(sec).getPropertyValue('--hdr')) || 72;
+    const run = () => sec.offsetHeight - stage.offsetHeight;
     const draw = () => {
       raf = 0;
-      const run = sec.offsetHeight - stage.offsetHeight;
-      const pr = run > 0 ? Math.min(1, Math.max(0, (hdr() - sec.getBoundingClientRect().top) / run)) : 0;
+      const r = run();
+      const pr = r > 0 ? Math.min(1, Math.max(0, (hdr() - sec.getBoundingClientRect().top) / r)) : 0;
       const f = pr * n;
       const on = Math.min(n - 1, Math.floor(f));
       fills.forEach((el, i) => { el.style.scale = `${Math.min(1, Math.max(0, f - i))} 1`; });
       if (on === cur) return;
+      const back = on < cur;
       cur = on;
+      sec.dataset.c = items[on]!.dataset.c;
+      sec.classList.toggle('back', back);
+      count.textContent = `${String(on + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
       items.forEach((el, i) => { el.classList.toggle('on', i === on); el.classList.toggle('past', i < on); });
+      ixs.forEach((el, i) => el.classList.toggle('on', i === on));
     };
+    // The index under the words: a tap goes to that turn.
+    ixs.forEach((el) => el.addEventListener('click', () => {
+      const i = Number(el.dataset.go);
+      const top = scrollY + sec.getBoundingClientRect().top - hdr();
+      scrollTo({ top: top + run() * ((i + 0.5) / n), behavior: 'smooth' });
+    }));
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
-    addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(draw); });
+    // Each title as large as its column allows, no larger than the height allows.
+    const titles = [...sec.querySelectorAll<HTMLElement>('[data-t]')];
+    const size = () => {
+      const ix = sec.querySelector<HTMLElement>('.index')!;
+      sec.style.setProperty('--ib', `${stage.offsetHeight - ix.offsetTop + 14}px`);
+      titles.forEach((t) => { t.style.fontSize = ''; });
+      const cap = parseFloat(getComputedStyle(titles[0]!).fontSize);
+      titles.forEach((t) => {
+        t.style.fontSize = '100px';
+        const widest = Math.max(...[...t.querySelectorAll('b')].map((b) => b.offsetWidth));
+        // Shode Street shares its column with its words: a smaller cap there.
+        const c = t.closest('.c-gold') ? cap * (innerWidth < 800 ? 0.5 : 0.62) : cap;
+        t.style.fontSize = `${Math.min(c, (100 * t.clientWidth) / widest)}px`;
+      });
+    };
+    addEventListener('resize', () => { size(); if (!raf) raf = requestAnimationFrame(draw); });
+    document.fonts?.ready.then(size);
+    size();
     draw();
   }
 </script>
 
 <style>
-  /* ---- Still: a plain list on white. */
-  .hib { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 460px); background: #fff; color: var(--blood); overflow-x: clip; }
-  .in { max-width: var(--content); margin-inline: auto; padding: clamp(56px, 8vw, 112px) var(--gutter); box-sizing: content-box; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(28px, 5vw, 88px); row-gap: clamp(16px, 2.4vh, 28px); }
-  .h { grid-column: 1 / -1; font: 600 var(--step-body) / 1.3 var(--font-body); color: var(--seal-red); letter-spacing: 0; }
-  .h span { color: var(--blood); font-weight: 500; }
-  .turns { grid-column: 1 / -1; list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(20px, 3vw, 36px); max-width: 52rem; }
-  .t { font: 400 clamp(2rem, 1.2rem + 3vw, 3.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--blood); }
-  .p { margin-top: 10px; font: 400 clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem) / 1.4 var(--font-display); max-width: 40ch; }
-  .bar { display: none; }
+  /* Each turn's colour, from the site's system: background, words, title. */
+  .hib, .hib .c-night { --bg: var(--blood); --fg: #F6EDEE; --hi: #fff; }
+  .hib[data-c='red'], .hib .c-red { --bg: var(--seal-red); --fg: #fff; --hi: #fff; }
+  .hib[data-c='royal'], .hib .c-royal { --bg: var(--royal); --fg: #fff; --hi: var(--gold); }
+  .hib[data-c='plum'], .hib .c-plum { --bg: var(--plum); --fg: #F1E6F4; --hi: #fff; }
+  .hib[data-c='navy'], .hib .c-navy { --bg: #020824; --fg: #DCE1F5; --hi: #fff; }
+  .hib[data-c='gold'], .hib .c-gold { --bg: var(--gold); --fg: var(--blood); --hi: var(--blood); }
 
-  /* ---- Pinned: the turns on the left, the current one's words on the right. */
+  /* ---- Still: six colour bands, one under the other. */
+  .hib { --hdr: 72px; --frame: max(calc(100svh - var(--hdr)), 460px); background: var(--blood); color: #fff; overflow-x: clip; }
+  .print { display: none; }
+  .in { padding: 0; }
+  .h { max-width: var(--content); margin-inline: auto; padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(20px, 3vw, 32px); box-sizing: content-box; font: 600 var(--step-body) / 1.3 var(--font-body); color: var(--gold); letter-spacing: 0; }
+  .h span { color: #fff; font-weight: 500; }
+  .count { display: none; }
+  .turns { list-style: none; padding: 0; margin: 0; }
+  .turns li { background: var(--bg); color: var(--fg); padding: clamp(36px, 6vw, 72px) max(var(--gutter), (100% - var(--content)) / 2); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
+  .t { font: 400 clamp(2.6rem, 1rem + 6vw, 7rem) / 0.9 var(--font-loud); text-transform: uppercase; letter-spacing: 0; color: var(--hi); }
+  .t span { display: block; }
+  .p { font: 400 clamp(1.1rem, 0.95rem + 0.6vw, 1.5rem) / 1.4 var(--font-display); max-width: 38ch; }
+  .index { display: none; }
+  @media (max-width: 799px) { .turns li { grid-template-columns: 1fr; } }
+
+  /* ---- Pinned: one turn at a time, the whole screen in its colour. */
   .pin { height: calc(var(--frame) + var(--n) * 42svh); }
-  .pin .stage { position: sticky; top: var(--hdr); height: var(--frame); display: grid; container-type: inline-size; --gap: clamp(28px, 5vw, 88px); --col: calc((min(100cqi, var(--content) + 2 * var(--gutter)) - 2 * var(--gutter) - var(--gap)) * 7 / 12); }
-  .pin .in { width: min(100%, calc(var(--content) + 2 * var(--gutter))); box-sizing: border-box; justify-self: center; height: 100%; padding-block: clamp(24px, 6vh, 64px); grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
-  .pin .turns { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap); row-gap: 0; align-content: center; max-width: none; }
+  .pin .stage { position: sticky; top: var(--hdr); height: var(--frame); background: var(--bg); color: var(--fg); transition: background-color 600ms cubic-bezier(.2,.8,.2,1), color 600ms; }
+  /* The colour reaches up behind the header when it slides away. */
+  .pin .stage::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--hdr); background: inherit; }
+  .pin .in { position: relative; z-index: 1; height: 100%; max-width: calc(var(--content) + 2 * var(--gutter)); margin-inline: auto; padding: clamp(20px, 5vh, 56px) var(--gutter) clamp(16px, 3.4vh, 36px); box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(24px, 4vw, 72px); }
+  .pin .h { grid-column: 1 / -1; max-width: none; margin: 0; padding: 0; color: var(--fg); display: flex; flex-wrap: wrap; gap: 0 0.35em; }
+  .pin .h span { color: inherit; font-weight: 500; }
+  .pin .count { display: inline; margin-left: 0.6em; font: 400 1.4rem / 1 var(--font-loud); color: var(--hi); transition: color 600ms; }
+  .pin .turns { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: clamp(24px, 4vw, 72px); grid-template-rows: minmax(0, 1fr); }
   .pin .turns li { display: contents; }
-  /* Six lines must fit the height and the longest (A LOUDSPEAKER ON HIS CAR) the column. */
-  .pin .t { grid-column: 1; font-size: min(calc((var(--frame) - 120px) / (var(--n) * 0.98)), 6.4rem, calc(var(--col) / 11.4)); line-height: 0.98; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgb(20 1 3 / 0.5); transition: color 400ms ease, -webkit-text-stroke-color 400ms ease, translate 500ms cubic-bezier(.2,.8,.2,1); }
-  .pin .past .t { color: var(--blood); -webkit-text-stroke-color: var(--blood); }
-  .pin .on .t { color: var(--seal-red); -webkit-text-stroke-color: var(--seal-red); translate: 0.12em 0; }
-  .pin .p { grid-column: 2; grid-row: 1 / span var(--n); align-self: center; margin: 0; font-size: clamp(1.15rem, 0.8rem + 1vw, 1.75rem); line-height: 1.35; opacity: 0; translate: 0 18px; transition: opacity 180ms ease, translate 180ms ease; pointer-events: none; }
-  .pin .on .p { opacity: 1; translate: 0 0; transition: opacity 500ms ease 160ms, translate 700ms cubic-bezier(.2,.8,.2,1) 160ms; pointer-events: auto; }
-  .pin .bar { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; }
-  .bar i { display: block; height: 4px; background: rgb(20 1 3 / 0.12); overflow: hidden; }
-  .bar b { display: block; height: 100%; background: var(--seal-red); scale: 0 1; transform-origin: left; }
+  /* The title: each turn fills its column (script fits it, capped by the height). Lines slide in
+     their own slots: the leaving turn up and out, the arriving one up into place. */
+  .pin .t { grid-area: 1 / 1; align-self: center; font-size: min(calc((var(--frame) - 170px) / 2.3), 12rem); line-height: 0.9; white-space: nowrap; color: var(--hi); transition: color 600ms; }
+  .pin .t span { display: block; overflow: hidden; padding-top: 0.04em; }
+  .pin .t b { display: inline-block; font-weight: inherit; translate: 0 110%; transition: translate 450ms cubic-bezier(.7,0,.3,1); }
+  .pin .past .t b { translate: 0 -110%; }
+  .pin .on .t b { translate: 0 0; transition: translate 750ms cubic-bezier(.2,.8,.2,1) 150ms; }
+  .pin .on .t span + span b { transition-delay: 250ms; }
+  .pin .p { grid-area: 1 / 2; align-self: center; margin: 0; font-size: clamp(1.15rem, 0.75rem + 1.1vw, 1.8rem); line-height: 1.32; color: var(--fg); opacity: 0; translate: 0 16px; transition: opacity 200ms ease, translate 200ms ease, color 600ms; }
+  .pin .on .p { opacity: 1; translate: 0 0; transition: opacity 500ms ease 260ms, translate 700ms cubic-bezier(.2,.8,.2,1) 260ms, color 600ms; }
 
-  /* Phones: the turns on top, the words beneath them. */
+  /* The index: six bars that fill as the story is read, each with its turn; a tap goes there. */
+  .pin .index { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; }
+  .ix { display: grid; gap: 6px; cursor: pointer; color: var(--fg); opacity: 0.62; transition: opacity 300ms; font-size: var(--step-small); line-height: 1.2; }
+  .ix.on { opacity: 1; }
+  .ix i { display: block; height: 4px; background: color-mix(in srgb, var(--fg) 25%, transparent); overflow: hidden; }
+  .ix b { display: block; height: 100%; background: var(--hi); scale: 0 1; transform-origin: left; }
+  .ix em { font: 400 1rem / 1 var(--font-loud); font-style: normal; }
+  .ix small { font-size: inherit; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Shode Street: the hall itself, a whole photograph running off the right edge; the words move
+     under the title. */
+  .pin .print { display: block; position: absolute; top: calc(-1 * var(--hdr)); bottom: var(--ib, 64px); right: 0; width: 38%; clip-path: inset(0 0 0 100%); transition: clip-path 900ms cubic-bezier(.7,0,.2,1); pointer-events: none; }
+  .pin .print :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
+  .pin[data-c='gold'] .print { clip-path: inset(0 0 0 0); transition-delay: 150ms; }
+  .pin .c-gold .t { align-self: start; margin-top: clamp(8px, 3vh, 32px); }
+  .pin .c-gold .p { grid-area: 1 / 1; align-self: end; margin-bottom: clamp(12px, 2.4vh, 24px); max-width: 34ch; font-size: clamp(1.05rem, 0.8rem + 0.7vw, 1.4rem); }
+
+  /* Phones: the title on top, the words under it, the bars at the foot. */
   @media (max-width: 799px) {
-    .in { grid-template-columns: minmax(0, 1fr); }
-    .pin .in { grid-template-rows: auto auto auto; align-content: center; }
-    .pin .turns { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--n), auto) auto; align-content: start; }
-    .pin .t { grid-column: 1; font-size: min(calc((100cqi - 2 * var(--gutter)) / 10.6), 5svh); }
-    .pin .p { grid-column: 1; grid-row: calc(var(--n) + 1); align-self: start; margin-top: clamp(16px, 3vh, 28px); font-size: 1.2rem; min-height: 10.5em; }
-    .pin .bar { grid-column: 1; }
+    .pin .in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+    .pin .turns { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; row-gap: clamp(16px, 3vh, 28px); }
+    .pin .t { grid-area: 1 / 1; align-self: end; font-size: min(calc((100vw - 2 * var(--gutter)) / 3), 17svh); }
+    .pin .p { grid-area: 2 / 1; align-self: start; font-size: 1.2rem; }
+    .pin .print { top: auto; height: 34%; width: 100%; clip-path: inset(100% 0 0 0); }
+    .pin .c-gold .t { align-self: end; margin-top: 0; }
+    .pin .c-gold .p { grid-area: 2 / 1; align-self: start;  margin-bottom: 0; }
+    .pin[data-c='gold'] .turns { align-content: start; padding-top: clamp(8px, 2vh, 20px); }
+    .ix small { display: none; }
   }
 </style>
