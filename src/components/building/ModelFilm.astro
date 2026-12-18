@@ -54,6 +54,7 @@ const parts = ['The glass gable over the entrance', 'Steps up from the forecourt
   .go { font-weight: 700; color: inherit; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   @media (max-width: 860px) {
     .words { grid-template-columns: 1fr; margin-top: -14px; }
-    .screen { max-height: none; }
+    .screen { max-height: none; aspect-ratio: 4 / 5; }
+    .screen video { object-position: 38% 50%; }
   }
 </style>

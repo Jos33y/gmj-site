@@ -48,7 +48,17 @@ export function layWall(names: WallName[], cap: number, minBody = 6): Course[] {
     };
     const up: Course[] = [];
     let row = 0;
-    for (let i = 0; i < nBody; i++) up.push(fill(1, false, row++));
+    // No names yet: the foundation opens with YOUR NAME in its middle, like the door of the house.
+    if (!names.length) {
+      const you: Block = { kind: 'you', u: Math.min(16, cap) };
+      const side = Math.max(0, Math.round(cap) - you.u);
+      const l = Math.floor(side / 2), rr = side - l;
+      const split = (n: number): Block[] => { const out: Block[] = []; while (n > 0) { const u = n <= 9 ? n : Math.min(n, 4 + Math.round(r() * 5)); out.push({ kind: 'ghost', u }); n -= u; } return out; };
+      queue.length = 0;
+      up.push({ w: 1, gable: false, blocks: [...split(l), you, ...split(rr)] });
+      row++;
+    }
+    while (up.length < nBody) up.push(fill(1, false, row++));
     for (const w of GABLE) up.push(fill(w, true, row++));
     if (!queue.length || nBody > 400) return up.reverse(); // listed top to bottom for the page
   }

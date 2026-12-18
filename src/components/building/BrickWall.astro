@@ -17,7 +17,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
         <p class="chap"><b>04</b> The wall</p>
         <h2 id="w-h" class="loud-m">Every name, a block.</h2>
       </div>
-      <p class="note" data-wall-note aria-live="polite">The first names go up as transfers are confirmed. Yours could be one of them. Names only, never amounts.</p>
+      <p class="note" data-wall-note aria-live="polite"><strong>Be the first name on the wall.</strong> Names go up as transfers are confirmed. Names only, never amounts.</p>
     </div>
 
     <div class="house" data-house>
@@ -107,6 +107,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
   .bw .whead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; }
   .bw .whead > div { display: grid; gap: 10px; }
   .bw .note { max-width: 34rem; color: rgb(255 255 255 / 0.9); }
+  .bw .note strong { color: var(--gold); }
 
   /* The house: courses centred, each its share of the full width; the dark mortar follows the outline. */
   .bw .house { margin-top: clamp(24px, 4vw, 44px); display: grid; justify-items: center; color: var(--gold); }
@@ -124,6 +125,9 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
   .bw .name small { font-weight: 600; font-size: 0.78rem; line-height: 1.2; }
   .bw .you { gap: 0.1em; grid-auto-flow: column; justify-content: center; align-items: center; border: 2px dashed var(--gold); background: rgb(246 185 43 / 0.08); color: var(--gold); text-decoration: none; font: 400 1.1rem / 1 var(--font-loud); text-transform: uppercase; }
   .bw .you:hover { background: rgb(246 185 43 / 0.2); }
+  /* With no names yet the door glows, so the empty house reads as an invitation. */
+  .bw .you { animation: bw-glow 2.4s ease-in-out infinite; }
+  @keyframes bw-glow { 50% { box-shadow: 0 0 0 4px rgb(246 185 43 / 0.25), 0 0 28px rgb(246 185 43 / 0.35); } }
   .bw .you:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .bw .caret { width: 2px; height: 1em; background: var(--gold); animation: bw-blink 1s steps(1) infinite; }
   @keyframes bw-blink { 50% { opacity: 0; } }
@@ -140,5 +144,5 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
   .bw .after { margin-top: 20px; color: rgb(255 255 255 / 0.9); }
   .bw .after a { color: #fff; font-weight: 700; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   @media (max-width: 560px) { .bw .b { min-height: 2.5rem; } .bw .course { gap: 4px; padding: 4px 4px 0; } .bw .course:last-child { padding-bottom: 4px; } }
-  @media (prefers-reduced-motion: reduce) { .bw .caret { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .bw .caret, .bw .you { animation: none; } }
 </style>

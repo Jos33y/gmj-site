@@ -83,12 +83,13 @@ const halves = [
   .h-tithe .h-copy:hover, .h-tithe .h-copy.done { background: #fff; }
   .h-build .h-copy { background: var(--plum); color: #fff; }
   .h-build .h-copy:hover, .h-build .h-copy.done { background: var(--blood); }
+  .h-build .h-acts { flex-direction: column; align-items: flex-start; }
   .h-link { font-weight: 700; color: var(--plum); text-decoration-color: var(--blood); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .h-tithe :focus-visible { outline-color: var(--gold); }
   .h-build :focus-visible { outline-color: var(--plum); }
 
   /* The blueprint behind the gold: the front elevation drawing itself in plum, low on the right. */
-  .plan { position: absolute; right: -4%; bottom: -2%; width: min(62%, 640px); opacity: 0.32; pointer-events: none;
+  .plan { position: absolute; right: -4%; bottom: -2%; width: min(54%, 560px); opacity: 0.3; pointer-events: none;
     --night-text: var(--plum); --night-text-muted: var(--plum); --night-line: rgb(43 10 51 / 0.18); --sky-gold-200: var(--blood); --night-heading: var(--plum); }
   .plan :global(.sheet) { display: none; }
 
