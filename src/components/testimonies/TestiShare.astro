@@ -126,7 +126,7 @@ const ph = photos.testimonyOrange;
 </script>
 
 <style>
-  .ts { position: relative; isolation: isolate; overflow: clip; background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.9); --lilac: #E9D9F2; }
+  .ts { scroll-margin-top: -80px; position: relative; isolation: isolate; overflow: clip; background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.9); --lilac: #E9D9F2; }
   .ts :focus-visible { outline-color: var(--gold); }
   .in { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10)); align-items: center; }
   .side { display: grid; gap: var(--space-4); align-content: end; align-self: stretch; padding-top: clamp(11rem, 34svh, 20rem); }
@@ -175,12 +175,14 @@ const ph = photos.testimonyOrange;
     --fill: rgb(255 255 255 / 0.08);
     background: linear-gradient(transparent calc(1.6em - 1px), rgb(255 255 255 / 0.2) calc(1.6em - 1px), rgb(255 255 255 / 0.2) 1.6em) 0 0 / 100% 1.6em local content-box, linear-gradient(var(--fill), var(--fill)) padding-box;
     color: #fff; font: 400 clamp(1.1rem, 1.4vw, 1.3rem) / 1.6 var(--font-display);
-    height: calc(1.6em * 5); overflow-y: auto; caret-color: var(--gold);
+    --rows: calc(1.6em * 5); height: var(--rows); overflow-y: auto; caret-color: var(--gold);
   }
+  /* Grows with what is written, up to 9 lines, then scrolls. Browsers without field-sizing keep the fixed height. */
+  @supports (field-sizing: content) { .write { field-sizing: content; min-height: var(--rows); height: auto; max-height: calc(1.6em * 9); } }
   .write::placeholder { color: rgb(255 255 255 / 0.78); font-style: italic; }
   .write:focus { outline: none; border-color: var(--gold); --fill: rgb(255 255 255 / 0.12); box-shadow: 0 0 0 2px var(--gold); }
   @media (max-height: 640px) and (min-width: 900px) {
-    .write { height: calc(1.6em * 3); }
+    .write { --rows: calc(1.6em * 3); }
     .ts { padding-block: var(--space-6); }
     .side { padding-top: 8.5rem; gap: var(--space-3); }
     .say { font-size: clamp(2.2rem, 9svh, 4.8rem); }

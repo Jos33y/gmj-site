@@ -41,13 +41,13 @@ const verse = passage('James 5:16')[0]!;
 </section>
 
 <style>
-  .pwall { background: #fff; color: var(--day-text); padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 5vw, var(--space-9)); }
+  .pwall { --wall-soft: rgb(14 21 48 / 0.86); background: #fff; color: var(--day-text); padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 5vw, var(--space-9)); }
   .pwall :focus-visible { outline-color: var(--royal); }
   .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-6) clamp(var(--space-7), 6vw, var(--space-10)); align-items: end; }
   .h-l { display: grid; gap: var(--space-4); }
   .chap { color: var(--royal); }
   .say { font: 400 clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--royal-deep); }
-  .lead-in { font-size: var(--step-lead); line-height: var(--lh-lead); color: var(--day-text-muted); max-width: 40ch; }
+  .lead-in { font-size: var(--step-lead); line-height: var(--lh-lead); color: var(--wall-soft); max-width: 40ch; }
   .verse { margin: 0; display: grid; gap: var(--space-2); max-width: 34ch; justify-self: end; }
   .verse p { font: 400 clamp(1.15rem, 1.6vw, 1.45rem) / 1.45 var(--font-display); color: var(--royal-deep); }
   .verse :global(em) { font-style: italic; }
@@ -68,7 +68,7 @@ const verse = passage('James 5:16')[0]!;
     background: var(--day-surface-sunk); box-shadow: inset 0 0 0 1px rgb(14 21 48 / 0.06);
   }
   .wall :global(.e-text) { font: 400 1.2rem / 1.5 var(--font-display); color: var(--day-text); }
-  .wall :global(.e-meta) { font-size: var(--step-small); color: var(--day-text-muted); }
+  .wall :global(.e-meta) { font-size: var(--step-small); color: var(--wall-soft); }
   .wall :global(.e-row) { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-1); }
   .wall :global(.e-row .pray-btn) { order: 2; }
   .wall :global(.e-count) { min-height: 26px; flex-wrap: wrap; }
@@ -81,7 +81,7 @@ const verse = passage('James 5:16')[0]!;
   .wall :global(.pray-btn:hover:not(:disabled)) { background: var(--royal-deep); }
   .wall :global(.pray-btn:active:not(:disabled)) { transform: translateY(1px); }
   .wall :global(.pray-btn[aria-pressed='true']) { background: transparent; color: var(--royal); box-shadow: inset 0 0 0 1.5px var(--royal); cursor: default; }
-  .wall :global(.e-count) { display: flex; align-items: center; gap: var(--space-2); color: var(--day-text-muted); font-size: var(--step-small); }
+  .wall :global(.e-count) { display: flex; align-items: center; gap: var(--space-2); color: var(--wall-soft); font-size: var(--step-small); }
   .wall :global(.tally) { height: 26px; width: auto; flex: none; overflow: visible; }
   .wall :global(.tally path) { fill: none; stroke: var(--royal); stroke-width: 2.4; stroke-linecap: round; }
   .wall :global(.tally .new) { stroke-dasharray: 40; stroke-dashoffset: 40; animation: pwall-draw 600ms var(--ease-light) 80ms forwards; }
@@ -94,14 +94,14 @@ const verse = passage('James 5:16')[0]!;
   .e-mark { width: 64px; height: auto; }
   .e-mark path { fill: none; stroke: var(--royal); stroke-width: 2.2; stroke-linecap: round; opacity: 0.5; }
   .e-big { font: 400 1.6rem / 1.1 var(--font-loud); text-transform: uppercase; color: var(--royal-deep); letter-spacing: 0.01em; }
-  .e-small { margin-top: var(--space-2); color: var(--day-text-muted); max-width: 52ch; }
+  .e-small { margin-top: var(--space-2); color: var(--wall-soft); max-width: 52ch; }
   .e-go {
     display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-pill);
     background: var(--royal); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap;
   }
   .e-go:hover { background: var(--royal-deep); }
 
-  .note { margin-top: var(--space-7); color: var(--day-text-muted); max-width: 52ch; }
+  .note { margin-top: var(--space-7); color: var(--wall-soft); max-width: 52ch; }
   .more {
     margin-top: var(--space-4); min-height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-pill);
     border: 0; box-shadow: inset 0 0 0 1.5px var(--royal); background: transparent; color: var(--royal); font-weight: 700; cursor: pointer;
