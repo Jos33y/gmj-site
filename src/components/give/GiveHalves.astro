@@ -1,0 +1,114 @@
+---
+// Give 01: two halves, one screen, like the Programmes hero. Plum for tithe, offering and seed; gold for
+// the new building, with the front elevation drawing itself faintly behind it. Each account number is set
+// large enough to read across a hall, with a big button to copy it. Phones: the two halves stack.
+import Edifice from '@/components/building/Edifice.astro';
+import { site } from '@/config/site';
+
+const g = site.giving;
+const spaced = (n: string) => n.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+const said = (n: string) => n.split('').join(' ');
+const halves = [
+  { k: 'tithe', a: g.general, title: ['Tithe, offering', 'and seed.'], what: 'For the everyday work of the mountain.' },
+  { k: 'build', a: g.building, title: ['The new', 'building.'], what: `For the new house, dedicated in ${site.building.dedication}.` },
+];
+---
+<section class="halves" aria-labelledby="give-h">
+  <div class="head-row">
+    <div class="wrap head">
+      <div class="h-l">
+        <p class="chap"><b>01</b> Give</p>
+        <h1 id="give-h" class="loud-m">Give with thanks.</h1>
+      </div>
+      <p class="verse">God loveth a cheerful giver. <span>2 Corinthians 9:7</span></p>
+    </div>
+  </div>
+  <div class="stage">
+    {halves.map((h) => (
+      <div class={`half h-${h.k}`}>
+        {h.k === 'build' && <div class="plan" aria-hidden="true"><Edifice compact /></div>}
+        <div class="in">
+          <h2 id={`gh-${h.k}`} class="h-title"><span>{h.title[0]}</span> <span>{h.title[1]}</span></h2>
+          <p class="h-what">{h.what}</p>
+          <p class="h-bank">{h.a.bank}</p>
+          <p class="h-num" aria-label={`Account number ${said(h.a.number)}`}>{spaced(h.a.number)}</p>
+          <p class="h-name">{h.a.name}</p>
+          <p class="h-acts">
+            <button class="h-copy" type="button" data-copy={h.a.number}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.2" /></svg>
+              <span data-label>Copy account number</span>
+            </button>
+            {h.k === 'build' && <a class="h-link" href="/building">Put your name on the wall: pledge a brick</a>}
+          </p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.halves [data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const label = b.querySelector<HTMLElement>('[data-label]')!;
+    const was = label.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy!); label.textContent = 'Copied. Now open your bank app.'; b.classList.add('done'); }
+    catch { label.textContent = b.dataset.copy!; }
+    setTimeout(() => { label.textContent = was; b.classList.remove('done'); }, 3000);
+  }));
+</script>
+
+<style>
+  /* Exactly one screen on laptops: the heading row, then the two halves taking the rest. */
+  .halves { display: flex; flex-direction: column; min-height: clamp(420px, calc(100svh - 72px), 860px); background: var(--blood); color: #fff; padding-top: clamp(14px, min(2.4vw, 3svh), 32px); }
+  .head-row { padding-inline: var(--gutter); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 28px; margin-bottom: clamp(12px, 2.4svh, 24px); }
+  .h-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+  .head h1 { font-size: clamp(2rem, min(3.6vw, 7.5svh), 3.6rem); }
+  .verse { font: italic 500 clamp(1.15rem, 0.9rem + 0.8vw, 1.6rem) / 1.2 var(--font-display); color: var(--gold); }
+  .verse span { font: 600 var(--step-small) / 1 var(--font-body); font-style: normal; color: rgb(255 255 255 / 0.88); margin-left: 8px; white-space: nowrap; }
+
+  .stage { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; }
+  .half { position: relative; overflow: hidden; display: grid; align-items: center; padding: clamp(22px, min(4vw, 5svh), 64px) max(var(--gutter), clamp(24px, 4vw, 64px)); }
+  .h-tithe { background: var(--plum); color: #fff; --ink-soft: rgb(255 255 255 / 0.9); --num: var(--gold); }
+  .h-build { background: var(--gold); color: var(--plum); --ink-soft: rgb(43 10 51 / 0.86); --num: var(--plum); }
+  .in { position: relative; z-index: 1; display: grid; gap: 4px; justify-items: start; }
+  .h-title { font: 400 clamp(1.7rem, min(3vw, 6svh), 3rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; }
+  .h-title span { display: block; }
+  .h-what { margin-top: 6px; color: var(--ink-soft); font-weight: 500; max-width: 36ch; }
+  .h-bank { margin-top: clamp(10px, 2.4svh, 26px); font-weight: 700; font-size: var(--step-lead); }
+  .h-num { font: 400 clamp(3rem, min(6.4vw, 13svh), 7.4rem) / 0.95 var(--font-loud); letter-spacing: 0.03em; color: var(--num); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .h-name { color: var(--ink-soft); font-weight: 600; }
+  .h-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: clamp(12px, 2.6svh, 26px); }
+  .h-copy { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px 0 20px; border: 0; border-radius: var(--radius-pill); font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+  .h-tithe .h-copy { background: var(--gold); color: var(--plum); }
+  .h-tithe .h-copy:hover, .h-tithe .h-copy.done { background: #fff; }
+  .h-build .h-copy { background: var(--plum); color: #fff; }
+  .h-build .h-copy:hover, .h-build .h-copy.done { background: var(--blood); }
+  .h-link { font-weight: 700; color: var(--plum); text-decoration-color: var(--blood); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .h-tithe :focus-visible { outline-color: var(--gold); }
+  .h-build :focus-visible { outline-color: var(--plum); }
+
+  /* The blueprint behind the gold: the front elevation drawing itself in plum, low on the right. */
+  .plan { position: absolute; right: -4%; bottom: -2%; width: min(62%, 640px); opacity: 0.32; pointer-events: none;
+    --night-text: var(--plum); --night-text-muted: var(--plum); --night-line: rgb(43 10 51 / 0.18); --sky-gold-200: var(--blood); --night-heading: var(--plum); }
+  .plan :global(.sheet) { display: none; }
+
+  /* Short laptops and netbooks: the title on one line and tighter spacing, so both halves fit under the menu. */
+  @media (min-width: 861px) and (max-height: 720px) {
+    .half { padding-block: clamp(14px, 3svh, 28px); }
+    .h-title { font-size: clamp(1.5rem, 5.4svh, 2.3rem); }
+    .h-title span { display: inline; }
+    .h-what { margin-top: 2px; }
+    .h-bank { margin-top: clamp(6px, 1.6svh, 14px); }
+    .h-num { font-size: clamp(2.8rem, 12svh, 5.4rem); }
+    .h-acts { margin-top: clamp(8px, 1.8svh, 16px); }
+  }
+  /* Tablets standing up and phones: the halves stack, each its own band. */
+  @media (max-width: 860px) {
+    .halves { min-height: 0; }
+    .stage { grid-template-columns: 1fr; }
+    .half { padding-block: 32px 36px; }
+    .h-num { font-size: clamp(2.6rem, 13vw, 5rem); }
+    .plan { width: 92%; opacity: 0.22; }
+  }
+  @media (max-width: 380px) { .h-num { font-size: min(12.4vw, 2.8rem); letter-spacing: 0.01em; } }
+</style>

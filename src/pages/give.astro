@@ -1,65 +1,55 @@
 ---
 import Page from '@/layouts/Page.astro';
-import Account from '@/components/give/Account.astro';
-import { Picture } from 'astro:assets';
-import { photos } from '@/content/photos';
+import GiveHalves from '@/components/give/GiveHalves.astro';
 import { site } from '@/config/site';
 
-const g = site.giving;
 const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+const steps = [
+  { t: 'Copy the number.', d: 'Use the Copy account number button above, on the account for what you are giving towards.' },
+  { t: 'Check the name.', d: 'Before you confirm, your bank app shows the name on the account. Make sure it matches the name above.' },
+  { t: 'Send, and say what it is for.', d: 'Write Tithe, Offering or Seed in the narration. For the building, pledge a brick first and put the short reference it gives you, so the team can put your name on the wall.' },
+];
 ---
 <Page title="Give" description={`Give to ${site.name}: tithe, offering and seed, and the new building at ${site.place}. Bank details to transfer from anywhere in Nigeria.`}>
-  <section class="give tone tone-plum" aria-labelledby="give-h">
-    <div class="wrap">
-      <div class="g-head">
-        <p class="chap"><b>01</b> Give</p>
-        <h1 id="give-h" class="loud-h">Give with thanks.</h1>
-        <p class="lead">Every gift is received with thanks and prayed over. Transfer from any Nigerian bank to the account for what you are giving towards.</p>
-      </div>
-      <div class="accounts">
-        <Account {...g.general} tone="box" />
-        <Account {...g.building} tone="gold" />
-        <a class="b-link" href="/building">
-          <span class="b-text">
-            <span class="b-head">Put your name on a block of the new building</span>
-            <span class="b-go">Pledge a brick and see the wall</span>
-          </span>
-          <Picture class="b-photo" src={photos.buildingModel.src} alt="" widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 56vw" formats={['avif', 'webp']} loading="lazy" />
-        </a>
-      </div>
-    </div>
-  </section>
+  <GiveHalves />
 
-  <section class="band tone tone-white" aria-labelledby="help-h">
-    <div class="wrap help">
+  <section class="send tone tone-white" aria-labelledby="help-h">
+    <div class="wrap">
       <p class="chap"><b>02</b> Before you send</p>
-      <h2 id="help-h" class="loud-m">Check, then send.</h2>
-      <ul class="notes">
-        <li>Check the account name on your banking app matches the one above before you confirm.</li>
-        <li>For the building, pledge on the <a href="/building">building page</a> first. You get a short reference to put in the transfer narration, so the team can put your name on the wall.</li>
-        <li>Giving from outside Nigeria, or need a receipt? Call <a href={tel(site.helplines[0])}>{site.helplines[0]}</a> or email <a href={`mailto:${site.email}`}>{site.email}</a>.</li>
-      </ul>
+      <h2 id="help-h" class="loud-m">Three steps.</h2>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li>
+            <span class="n" aria-hidden="true">{i + 1}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}{i === 2 && <> <a href="/building">Pledge a brick</a>.</>}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="abroad">
+        <p><b>Giving from outside Nigeria, or need a receipt?</b> Call or email the ministry and they will help you.</p>
+        <p class="ab-acts">
+          <a class="call" href={tel(site.helplines[0])}>Call {site.helplines[0]}</a>
+          <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      </div>
     </div>
   </section>
 </Page>
 
 <style>
-  .give { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) clamp(var(--space-8), 7vw, var(--space-10)); }
-  .g-head { display: grid; gap: var(--space-3); max-width: 60ch; }
-  .g-head .lead { max-width: 52ch; margin-top: var(--space-2); }
-  .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: stretch; margin-top: clamp(var(--space-6), 4vw, var(--space-8)); }
-  .b-link { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: stretch; min-height: 15rem; background: rgb(0 0 0 / 0.22); border-radius: var(--box-radius); box-shadow: var(--box-line); overflow: hidden; color: #fff; text-decoration: none; }
-  .b-text { padding: var(--space-6); align-content: center; position: relative; z-index: 1; }
-  .b-link :global(picture) { display: block; position: relative; }
-  .b-link :global(.b-photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 38%); mask: linear-gradient(90deg, transparent, #000 38%); }
-  @media (max-width: 760px) { .b-link :global(picture) { height: 13rem; order: -1; } .b-link :global(.b-photo) { -webkit-mask: linear-gradient(0deg, transparent, #000 45%); mask: linear-gradient(0deg, transparent, #000 45%); } }
-  .b-text { display: grid; gap: var(--space-3); }
-  .b-head { font: 400 clamp(1.6rem, 1.1rem + 1.4vw, 2.4rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; max-width: 16ch; }
-  .b-go { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-decoration-color: var(--gold); }
-  .b-link:hover .b-go { color: var(--gold); }
-  .b-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-  .help { display: grid; gap: var(--space-3); }
-  .notes { overflow-wrap: anywhere; margin-top: var(--space-4); display: grid; gap: var(--space-3); max-width: 64ch; padding-left: 1.1em; }
-  .notes a { text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
-  @media (max-width: 760px) { .accounts, .b-link { grid-template-columns: 1fr; } }
+  .send { padding: clamp(40px, min(6vw, 9svh), 88px) var(--gutter); }
+  .send .wrap { display: grid; gap: 10px; }
+  .steps { list-style: none; padding: 0; margin-top: clamp(18px, 3vw, 32px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); counter-reset: none; }
+  .steps li { display: grid; align-content: start; gap: 8px; padding-top: 18px; border-top: 3px solid var(--plum); }
+  .n { font: 400 clamp(3.4rem, 2.6rem + 2.4vw, 5rem) / 0.85 var(--font-loud); color: var(--plum); }
+  .steps h3 { font: 500 clamp(1.35rem, 1.1rem + 0.8vw, 1.8rem) / 1.15 var(--font-display); }
+  .steps p { color: var(--t-ink); max-width: 36ch; }
+  .steps a, .mail { font-weight: 700; color: inherit; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .abroad { margin-top: clamp(28px, 4vw, 48px); padding: clamp(18px, 2.6vw, 28px); border-radius: var(--box-radius); background: #F1F3F8; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
+  .abroad > p:first-child { max-width: 44ch; }
+  .ab-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; overflow-wrap: anywhere; }
+  .call { display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border-radius: var(--radius-pill); background: var(--plum); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .call:hover { background: var(--blood); }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } .steps li { grid-template-columns: auto 1fr; column-gap: 18px; } .n { grid-row: span 2; } }
 </style>
