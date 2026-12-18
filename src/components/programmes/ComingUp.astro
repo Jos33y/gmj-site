@@ -70,7 +70,7 @@ const iso = (d: Date) => d.toISOString();
     <div class="side">
       <p class="chap"><b>02</b> Coming up</p>
       <h2 id="cu-h" class="loud-m">On the calendar.</h2>
-      <p class="sub">Lagos time. Tap a day to turn the calendar to it.</p>
+      <p class="sub">Lagos time. Choose a day to turn the calendar to it.</p>
     </div>
     <ol class="agenda" data-agenda>
         {pages.map((p, i) => (
@@ -113,9 +113,10 @@ const iso = (d: Date) => d.toISOString();
                 {p.note && <p class="pg-note">{p.note}</p>}
               </div>
               {p.word && <div class="pg-word"><p class="pg-wlab">The word for {p.word.month}</p><p class="pg-theme word">{p.word.theme}</p>{p.word.ref && <p class="pg-ref">{p.word.ref}</p>}</div>}
+              <p class="pg-where">{p.inPerson ? (p.online ? 'On the mountain in Abule Egba, and live on YouTube.' : 'On the mountain in Abule Egba.') : 'Online, wherever you are.'}</p>
               <p class="pg-acts">
-                <a class="pg-btn" href={p.gcal} target="_blank" rel="noopener">Add to my calendar</a>
-                {p.online && <a class="pg-link" href={`${site.channels.youtube}/live`} rel="noopener">Watch live</a>}
+                <a class="pg-btn" data-add href={p.gcal} target="_blank" rel="noopener">Add to my calendar</a>
+                {p.online && <a class="pg-link" data-watch href={`${site.channels.youtube}/live`} rel="noopener">Watch live</a>}
               </p>
             </div>
             <span class="stamp" data-on hidden>On now</span>
@@ -147,7 +148,15 @@ const iso = (d: Date) => d.toISOString();
     const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
     root.querySelector<HTMLElement>('[data-turn]')!.hidden = pages.length < 2;
-    pages.forEach((p) => { if (Date.parse(p.dataset.starts!) <= t) p.querySelector<HTMLElement>('[data-on]')!.hidden = false; });
+    // A gathering under way: the stamp, "Now" in the list, and watching becomes the page's main button.
+    pages.forEach((p, i) => {
+      if (Date.parse(p.dataset.starts!) > t) return;
+      p.querySelector<HTMLElement>('[data-on]')!.hidden = false;
+      const time = items[i]?.querySelector<HTMLElement>('.a-time');
+      if (time) { time.textContent = 'Now'; time.classList.add('now'); }
+      const watch = p.querySelector<HTMLAnchorElement>('[data-watch]'), add = p.querySelector<HTMLAnchorElement>('[data-add]');
+      if (watch && add) { watch.className = 'pg-btn live'; watch.textContent = 'Watch live now'; add.className = 'pg-link'; watch.after(add); }
+    });
     let cur = 0;
     const set = (i: number) => {
       cur = Math.max(0, Math.min(pages.length - 1, i));
@@ -247,6 +256,11 @@ const iso = (d: Date) => d.toISOString();
   .pg-note { margin-top: 6px; color: rgb(20 1 3 / 0.82); text-wrap: pretty; }
   .pg-prog { font-size: var(--step-small); color: rgb(20 1 3 / 0.75); }
   .pg-ref { font: italic 500 var(--step-small) / 1.3 var(--font-display); color: rgb(20 1 3 / 0.8); }
+  .pg-where { grid-column: 1 / -1; margin-top: 14px; font-weight: 600; color: rgb(20 1 3 / 0.78); }
+  .pg-btn.live { background: var(--seal-red); }
+  .pg-btn.live::before { content: ''; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: #fff; animation: on-pulse 1.6s ease-in-out infinite; }
+  @keyframes on-pulse { 50% { opacity: 0.3; } }
+  .a-time.now { color: var(--gold); font-weight: 700; }
   .pg-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; }
   .pg-btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: var(--radius-pill); background: var(--blood); color: #fff; font-weight: 700; text-decoration: none; }
   .pg-btn:hover { background: var(--seal-red); }
@@ -264,8 +278,9 @@ const iso = (d: Date) => d.toISOString();
 
   /* Wide screens: every page is the same size, as on a real pad; the buttons sit at its foot. */
   @media (min-width: 861px) {
-    .pg-body { grid-template-rows: auto auto 1fr; }
-    .pg-acts { grid-row: 3; align-self: end; }
+    .pg-body { grid-template-rows: auto auto 1fr auto; }
+    .pg-where { grid-row: 3; align-self: end; }
+    .pg-acts { grid-row: 4; }
   }
   /* Short screens (small netbooks): a tighter page, so the calendar and its buttons still fit under the menu. */
   @media (min-width: 861px) and (max-height: 560px) {
@@ -296,6 +311,9 @@ const iso = (d: Date) => d.toISOString();
     .pg-when { align-self: end; }
     .pg-title, .pg-theme, .pg-prog, .pg-ref, .pg-wlab, .pg-note { grid-column: 1 / -1; }
     .pg-house { display: none; }
+    /* The stamp sits in the colour strip on a phone, where the month was, so it never covers the time. */
+    .stamp { top: 9px; right: 14px; transform: rotate(4deg); font-size: 1.1rem; padding: 4px 10px; background: #fff; }
+    .page:has(.stamp:not([hidden])) .pg-month { visibility: hidden; }
     .turn .long { display: none; }
     .turn .short { display: inline; }
   }
@@ -305,5 +323,5 @@ const iso = (d: Date) => d.toISOString();
     .agenda { margin-top: 18px; }
     .all:not([hidden]) { margin-top: 6px; }
   }
-  @media (prefers-reduced-motion: reduce) { .page { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .page { transition: none; } .pg-btn.live::before { animation: none; } }
 </style>

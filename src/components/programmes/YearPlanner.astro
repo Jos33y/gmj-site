@@ -34,13 +34,15 @@ const gcal = (e: YearEntry, s: Span, details: string) => {
 };
 
 type Row = { e: YearEntry; tone: string; when: string; text: string; link: { href: string; label: string }; art: { img?: ImageMetadata; alt?: string; pos?: string; big?: string; small?: string } };
+// "Saturday 2 January to Friday 22 January": both ends in full, so no one reads "2 to 22" as a weekday range.
+const fullSpan = (s: Span) => `${weekdayOf(s.start)} ${spanText({ start: s.start, end: s.start })} to ${weekdayOf(s.end)} ${spanText({ start: s.end, end: s.end })}`;
 const by = Object.fromEntries(entries.map((e) => [e.id, e])) as Record<YearEntry['id'], YearEntry>;
 const first = (e: YearEntry) => e.dates[0]!;
 const rows: Row[] = [
-  { e: by.shiloh, tone: 'plum', when: `${weekdayOf(first(by.shiloh).start)} ${spanText(first(by.shiloh))}`,
+  { e: by.shiloh, tone: 'plum', when: fullSpan(first(by.shiloh)),
     text: '21 days of prayer and fasting to open the year, with sessions on the mountain morning, afternoon, evening and midnight.',
     link: { href: '/watch/shiloh', label: 'Watch Shiloh services' }, art: { big: '21', small: 'days' } },
-  { e: by.hours, tone: 'gold', when: 'Tap a date to add it to your calendar.',
+  { e: by.hours, tone: 'gold', when: 'Choose a date to add it to your calendar.',
     text: 'The 3-Day Programme in the third week of March, June, September and December: Wednesday from 7:00am, Thursday from 6:00am, the Friday vigil from 9:00pm till dawn.',
     link: { href: '/watch/3-day-programme', label: 'Watch the 3-Day Programme' },
     art: { img: hoursImg, alt: 'Prophet S.S.A. Oruku ministering to members in blue during the 3-Day Programme', pos: '30% 40%' } },
