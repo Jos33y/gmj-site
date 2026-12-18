@@ -187,7 +187,7 @@ const iso = (d: Date) => d.toISOString();
   /* The wall: royal. The calendar: white paper, its pages in the hero's four colours. */
   .coming { background: var(--royal-deep); color: #fff; padding: clamp(28px, min(5vw, 6svh), 72px) var(--gutter); }
   .coming :focus-visible { outline-color: var(--gold); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); grid-template-areas: 'side cal' 'agenda cal' 'all cal'; grid-template-rows: auto auto 1fr; gap: 0 clamp(28px, 5vw, 72px); align-items: start; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(32rem, 34vw, 38rem)); grid-template-areas: 'side cal' 'agenda cal' 'all cal'; grid-template-rows: auto auto 1fr; gap: 0 clamp(28px, 5vw, 72px); align-items: start; }
   .side { grid-area: side; }
   .agenda { grid-area: agenda; }
   .cal { grid-area: cal; }
@@ -267,6 +267,20 @@ const iso = (d: Date) => d.toISOString();
     .pg-body { grid-template-rows: auto auto 1fr; }
     .pg-acts { grid-row: 3; align-self: end; }
   }
+  /* Short screens (small netbooks): a tighter page, so the calendar and its buttons still fit under the menu. */
+  @media (min-width: 861px) and (max-height: 560px) {
+    .coming { padding-block: 20px; }
+    .pg-top { padding-block: 10px 8px; }
+    .hanger { height: 20px; }
+    .pg-num { font-size: clamp(3.6rem, 14svh, 4.6rem); }
+    .pg-time { font-size: 1.35rem; }
+    .pg-title { margin-top: 4px; }
+    .pg-theme { font-size: 1.25rem; }
+    .pg-theme.word { font-size: 1.1rem; }
+    .pg-word { margin-top: 8px; padding-top: 6px; }
+    .pg-acts { margin-top: 10px; }
+    .turn { margin-top: 12px; }
+  }
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; grid-template-areas: 'side' 'cal' 'agenda' 'all'; gap: 20px; }
     .agenda { max-height: none; }
@@ -284,6 +298,12 @@ const iso = (d: Date) => d.toISOString();
     .pg-house { display: none; }
     .turn .long { display: none; }
     .turn .short { display: inline; }
+  }
+  /* Tablets standing up: the heading across the top, the calendar and the list side by side under it. */
+  @media (min-width: 640px) and (max-width: 860px) {
+    .grid { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); grid-template-areas: 'side side' 'cal agenda' 'cal all'; grid-template-rows: auto auto 1fr; gap: 20px clamp(20px, 4vw, 36px); }
+    .agenda { margin-top: 18px; }
+    .all:not([hidden]) { margin-top: 6px; }
   }
   @media (prefers-reduced-motion: reduce) { .page { transition: none; } }
 </style>
