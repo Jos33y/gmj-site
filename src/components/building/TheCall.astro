@@ -85,8 +85,9 @@ const hi = new Set(['your', 'name']);
       const io = new IntersectionObserver(([e]) => {
         if (!e?.isIntersecting) return;
         io.disconnect();
-        const t0 = performance.now() + 500;
-        run(() => (performance.now() - t0) / 1000);
+        // The silent first lay runs at 1.45 times his pace, so the wall is up in about 4.5 seconds.
+        const t0 = performance.now() + 300;
+        run(() => ((performance.now() - t0) / 1000) * 1.45);
       }, { threshold: 0.35 });
       io.observe(root);
     } else finish();

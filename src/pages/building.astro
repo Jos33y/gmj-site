@@ -32,6 +32,13 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
       </div>
 
       <div class="panel">
+        <div class="preview" aria-hidden="true">
+          <p class="pv-label">Your block on the wall</p>
+          <div class="pv-wall">
+            <span class="g" style="--w:5"></span><span class="pv-brick" data-pv><b data-pv-name>Your name</b><span data-pv-place hidden></span></span><span class="g" style="--w:4"></span>
+            <span class="g" style="--w:7"></span><span class="g" style="--w:9"></span><span class="g" style="--w:6"></span>
+          </div>
+        </div>
         <form class="form" data-brick-form novalidate>
           <label class="field">
             <span class="label">Name on the block</span>
@@ -101,6 +108,23 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
     amount.value = digits ? Number(digits).toLocaleString('en-NG') : '';
   });
 
+  // The brick at the top of the form shows the name as it is typed, as it will read on the wall.
+  const pv = $('[data-pv]');
+  const pvName = $('[data-pv-name]');
+  const pvPlace = $('[data-pv-place]');
+  const nameIn = form.querySelector<HTMLInputElement>('[name=name]')!;
+  const placeIn = form.querySelector<HTMLInputElement>('[name=place]')!;
+  const paint = () => {
+    const n = nameIn.value.trim();
+    pvName.textContent = n || 'Your name';
+    pv.classList.toggle('empty', !n);
+    pvPlace.textContent = placeIn.value.trim();
+    pvPlace.hidden = !placeIn.value.trim();
+  };
+  nameIn.addEventListener('input', paint);
+  placeIn.addEventListener('input', paint);
+  paint();
+
   const messages: Record<string, string> = {
     name: 'Write the name for the block, at least two letters.',
     contact: 'Add a phone number or email so the team can confirm your transfer.',
@@ -123,6 +147,7 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
       });
       $('[data-ref]').textContent = ref;
       form.hidden = true; done.hidden = false; done.focus();
+      pv.classList.add('laid');
     } catch (x) {
       const code = x instanceof PrayError ? x.code : 'server';
       err.textContent = messages[code] ?? 'The pledge did not go through. Try again in a moment.';
@@ -163,6 +188,19 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
   .steps { display: grid; gap: var(--space-3); padding-left: 1.3em; max-width: 40ch; }
   .panel { background: #fff; color: var(--plum); border-radius: var(--box-radius); box-shadow: inset 0 0 0 1px rgb(43 10 51 / 0.1), 0 18px 40px rgb(43 10 51 / 0.22); padding: clamp(var(--space-5), 4vw, var(--space-7)); }
   .form, .done { display: grid; gap: var(--space-5); }
+  /* The live brick: a strip of the wall from 04 with the visitor's own block in it. */
+  .preview { display: grid; gap: 8px; margin-bottom: var(--space-5); }
+  .pv-label { font-weight: 700; }
+  .pv-wall { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 8px; background: #1c0621; }
+  .pv-wall .g { flex: 1 0 calc(var(--w) * 0.9rem); min-height: 3.4rem; border-radius: 3px; background: #4a1a55; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25); }
+  .pv-brick { flex: 0 1 auto; min-width: 0; max-width: 100%; display: grid; align-content: center; justify-items: center; min-height: 3.4rem; padding: 6px 18px; border-radius: 3px; background: var(--gold); color: var(--plum); text-align: center; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18), 0 0 0 3px rgb(246 185 43 / 0.35); }
+  .pv-brick b { font: 400 clamp(1.3rem, 1rem + 1vw, 1.7rem) / 1.05 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; overflow-wrap: anywhere; }
+  .pv-brick span { font-weight: 600; font-size: var(--step-small); }
+  .pv-brick.empty { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+  .pv-brick.laid { animation: pv-lay 600ms cubic-bezier(.3, 1.5, .5, 1) both; }
+  @keyframes pv-lay { from { transform: translateY(-40%) rotate(-3deg); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .pv-brick.laid { animation: none; } }
+  @media (max-width: 560px) { .pv-wall .g:nth-child(n + 4) { display: none; } .pv-wall .g { flex-basis: 2.4rem; } }
   .done:focus { outline: none; }
   .field { display: grid; gap: var(--space-2); }
   .label { font-weight: 600; }
