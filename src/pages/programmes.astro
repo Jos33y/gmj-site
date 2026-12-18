@@ -1,6 +1,6 @@
 ---
 import Page from '@/layouts/Page.astro';
-import PulseHero from '@/components/programmes/PulseHero.astro';
+import BeatHero from '@/components/programmes/BeatHero.astro';
 import { upcoming, lagosDate, addDays } from '@/lib/schedule/engine';
 import { fmtTime } from '@/lib/schedule/format';
 
@@ -40,7 +40,7 @@ const months: { name: string; items: MItem[] }[] = [
 ];
 ---
 <Page title="Programmes" description="When to pray on the mountain: Prophetic Hour every Monday, Thursday Service every Thursday, the 3-Day Monthly Programme and Cross Over on the last day of each month.">
-  <PulseHero />
+  <BeatHero />
 
   <section class="next tone tone-royal" aria-labelledby="next-h">
     <div class="wrap">

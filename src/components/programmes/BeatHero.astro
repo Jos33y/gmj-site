@@ -1,0 +1,103 @@
+---
+// Programmes hero: the beat. Four real moments of the mountain's rhythm, each a photograph in true colour
+// fading into its own colour: royal Monday at dawn, red Thursday, gold three days, blood last night.
+// On load the stage cuts through them one at a time on the prayer beat (120 a minute, three beats
+// each), then opens into all four side by side and holds. No-JS and reduced motion show the four at once.
+import { Image } from 'astro:assets';
+import monday from '@/assets/photos/beat-monday.jpg';
+import thursday from '@/assets/photos/beat-thursday.jpg';
+import threeDays from '@/assets/photos/beat-three-days.jpg';
+import lastNight from '@/assets/photos/beat-last-night.jpg';
+
+const beats = [
+  { k: 'mon', a: 'Monday.', b: 'At dawn.', what: 'Prophetic Hour, online', img: monday, pos: '42% 22%', alt: 'Prophet S.S.A. Oruku in white, his arm raised in prayer' },
+  { k: 'thu', a: 'Thursday.', b: 'All day.', what: 'Thursday Service, on the mountain', img: thursday, pos: '64% 12%', alt: 'Two men in the hall praising with all their strength, one arm raised high' },
+  { k: 'three', a: 'Third week.', b: 'Three days.', what: '3-Day Programme', img: threeDays, pos: '45% 35%', alt: 'The family in the hall during the June 3-Day Programme, hands on their heads in prayer' },
+  { k: 'night', a: 'Last night.', b: 'Till morning.', what: 'Cross Over, into the new month', img: lastNight, pos: '45% 18%', alt: 'A woman crying out in prayer, eyes closed, in the hall at night' },
+];
+---
+<section class="beat" aria-labelledby="pr-h" data-beat>
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('intro');</script>
+  <div class="head-row">
+    <div class="wrap head">
+      <p class="chap"><b>01</b> The rhythm</p>
+      <h1 id="pr-h" class="loud-m">The rhythm of the mountain.</h1>
+    </div>
+  </div>
+  <ol class="stage" data-stage>
+    {beats.map((x, i) => (
+      <li class={`panel p-${x.k}`} data-i={i}>
+        <Image class="ph" src={x.img} alt={x.alt} widths={[480, 900, 1316]} sizes="(max-width: 700px) 100vw, 50vw" style={`object-position:${x.pos}`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+        <div class="words">
+          <p class="say"><span>{x.a}</span> <span>{x.b}</span></p>
+          <p class="what">{x.what}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-beat]');
+  if (root?.classList.contains('intro')) {
+    const panels = [...root.querySelectorAll<HTMLElement>('.panel')];
+    const BEAT = 500;
+    const show = (i: number) => panels.forEach((p, j) => { p.classList.toggle('on', j === i); if (j === i) p.classList.add('seen'); });
+    show(0);
+    // Three beats on each moment, then the four open side by side.
+    panels.forEach((_, i) => setTimeout(() => show(i), 2 * BEAT + i * 3 * BEAT));
+    setTimeout(() => { root.classList.remove('intro'); root.classList.add('open'); }, 2 * BEAT + panels.length * 3 * BEAT);
+  }
+</script>
+
+<style>
+  /* The hero is exactly one screen: the heading, and the stage taking the rest. */
+  .beat { position: relative; display: flex; flex-direction: column; height: clamp(440px, calc(100svh - 72px), 860px); background: var(--blood); color: #fff; padding-top: clamp(14px, min(2.4vw, 3svh), 32px); }
+  .head-row { padding-inline: var(--gutter); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: clamp(10px, 2svh, 20px); }
+  .head h1 { font-size: clamp(2rem, min(3.6vw, 7.5svh), 3.6rem); }
+
+  /* The four moments side by side. Each photograph keeps its true colour and fades into its own colour. */
+  .stage { list-style: none; margin: 0; padding: 0; display: flex; flex: 1 1 auto; min-height: 0; }
+  .panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; container-type: inline-size; background: var(--c); transition: flex-grow 700ms cubic-bezier(.65, 0, .25, 1); }
+  .p-mon { --c: var(--royal-deep); }
+  .p-thu { --c: #B8131A; }
+  .p-three { --c: #C98A1A; }
+  .p-night { --c: var(--blood); }
+  .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask: linear-gradient(180deg, #000 30%, rgb(0 0 0 / 0.55) 62%, transparent 92%); mask: linear-gradient(180deg, #000 30%, rgb(0 0 0 / 0.55) 62%, transparent 92%); }
+  .words { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(14px, 4cqi, 40px); display: grid; gap: 6px; }
+  .say { font: 400 clamp(1.7rem, 11cqi, 7rem) / 0.92 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; text-shadow: 0 2px 18px rgb(0 0 0 / 0.35); }
+  .say span { display: block; }
+  .p-three .say span:last-child { color: var(--blood); text-shadow: none; }
+  .p-mon .say span:last-child { color: var(--cyan); }
+  .p-thu .say span:last-child { color: #FFD3D5; }
+  .p-night .say span:last-child { color: var(--gold); }
+  .what { font-weight: 700; font-size: var(--step-small); color: rgb(255 255 255 / 0.92); }
+  .p-three .what { color: var(--blood); }
+  .panel + .panel { box-shadow: -1px 0 0 rgb(0 0 0 / 0.25); }
+
+  /* The beat: one moment fills the stage, then the next, on the prayer pulse; then all four. */
+  .intro .panel { flex-grow: 0; transition: none; }
+  .intro .panel.on { flex-grow: 1; }
+  .intro .panel.on .ph { animation: beat-in 600ms cubic-bezier(.2, .8, .2, 1) both; }
+  .intro .panel.on .say span { animation: beat-word 420ms cubic-bezier(.2, 1.4, .4, 1) both; }
+  .intro .panel.on .say span:last-child { animation-delay: 500ms; }
+  .open .panel { flex-grow: 1; }
+  @keyframes beat-in { from { transform: scale(1.08); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+  @keyframes beat-word { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Phones: the four stack, each a band of its own photograph and colour. */
+  @media (max-width: 700px) {
+    .beat { height: auto; }
+    .stage { flex-direction: column; flex: none; }
+    .panel { flex: none; height: clamp(150px, 26svh, 210px); transition: none; }
+    .intro .panel { flex-grow: 0; }
+    .ph { -webkit-mask: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.6) 40%, #000 70%); mask: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.6) 40%, #000 70%); }
+    .words { top: 0; right: 35%; align-content: center; }
+    .say { font-size: clamp(1.7rem, 9vw, 2.4rem); }
+    .panel + .panel { box-shadow: 0 -1px 0 rgb(0 0 0 / 0.25); }
+    /* The beat on a phone: each band lights in turn and stays lit. */
+    .intro .panel { opacity: 0.18; transition: opacity 250ms; }
+    .intro .panel.seen { opacity: 1; }
+  }
+</style>
