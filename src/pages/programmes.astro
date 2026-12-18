@@ -22,20 +22,22 @@ const where = (o: (typeof items)[number]) => o.inPerson && o.online ? 'On the mo
 const iso = (d: Date) => d.toISOString();
 ---
 <Page title="Programmes" description="When to pray on the mountain: Prophetic Hour every Monday, Thursday Service every Thursday, the 3-Day Monthly Programme and Cross Over on the last day of each month.">
-  <section class="intro night">
+  <section class="intro tone tone-royal" aria-labelledby="pr-h">
     <div class="wrap intro-grid">
       <div class="intro-copy">
-        <h1>The rhythm of the mountain</h1>
+        <p class="chap"><b>01</b> Every week</p>
+        <h1 id="pr-h" class="loud-h">The rhythm of the mountain.</h1>
         <p class="lead">Every Monday begins with the Prophetic Hour online. Every Thursday the mountain opens at six. Once a month we stay three days, and on the last night of every month we cross over together in prayer.</p>
       </div>
       <RhythmChart />
     </div>
   </section>
 
-  <section class="band day" aria-labelledby="next-h">
+  <section class="band tone tone-white cool" aria-labelledby="next-h">
     <div class="wrap">
       <div class="next-head">
-        <h2 id="next-h">The next five weeks</h2>
+        <div><p class="chap"><b>02</b> Coming up</p>
+        <h2 id="next-h" class="loud-m">The next five weeks.</h2></div>
         <p class="small muted" data-local-note>Times are Lagos time (WAT).</p>
       </div>
 
@@ -88,9 +90,10 @@ const iso = (d: Date) => d.toISOString();
     </div>
   </section>
 
-  <section class="band day sunk" aria-labelledby="year-h">
+  <section class="band tone tone-cyan" aria-labelledby="year-h">
     <div class="wrap">
-      <h2 id="year-h">Through the year</h2>
+      <p class="chap"><b>03</b> Every month and year</p>
+      <h2 id="year-h" class="loud-m">Through the year.</h2>
       <div class="ygrid">
         <div>
           <h3 class="y-head">Every month</h3>
@@ -158,45 +161,47 @@ const iso = (d: Date) => d.toISOString();
 
 <style>
   .ygrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6) clamp(var(--space-6), 5vw, var(--space-9)); margin-top: var(--space-6); }
-  .y-head { font-size: var(--step-h4); margin: var(--space-5) 0 var(--space-3); }
+  .y-head { font: 400 1.5rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; margin: var(--space-6) 0 var(--space-3); }
   .ygrid > div > .y-head:first-child { margin-top: 0; }
   .ylist { margin: 0; display: grid; }
   .ylist div { display: grid; grid-template-columns: 13rem 1fr; gap: var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--day-line); }
   .ylist dt { font-weight: 600; }
   .ylist dd { margin: 0; color: var(--day-text-muted); }
+  .ylist a { text-decoration-thickness: 2px; }
   @media (max-width: 900px) { .ygrid { grid-template-columns: 1fr; } .ylist div { grid-template-columns: 1fr; gap: var(--space-1); } }
   .intro { padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter) clamp(var(--space-8), 7vw, var(--space-10)); }
   .intro-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
   .on-now { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--space-3); padding: 2px 10px; border-radius: var(--radius-pill); background: var(--seal-red); color: #fff; font-size: var(--step-small); font-weight: 600; vertical-align: middle; }
   :global(.pillars li.done .p-day)::after { content: ', done'; font-weight: 400; }
   .intro-copy { display: grid; gap: var(--space-5); position: sticky; top: 104px; }
-  .intro h1 { font-size: var(--step-h1); max-width: 11ch; }
-  .intro .lead { color: var(--night-text); max-width: 34ch; }
+  .intro h1 { max-width: 11ch; }
+  .intro-copy .chap { margin-bottom: calc(-1 * var(--space-3)); }
+  .intro .lead { max-width: 34ch; }
 
   .next-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-7); }
   .week { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-5); padding-block: var(--space-6); }
   .week + .week { border-top: 1px solid var(--day-line); }
-  .week-name { font: 600 var(--step-small) / 1.4 var(--font-body); color: var(--day-text-muted); padding-top: 0.6rem; }
+  .week-name { font: 700 var(--step-small) / 1.4 var(--font-body); color: var(--royal); padding-top: 0.6rem; }
   .timetable { list-style: none; padding: 0; display: grid; gap: var(--space-7); }
   .entry { display: grid; grid-template-columns: 4.5rem 8.5rem minmax(0, 1fr); gap: var(--space-5); align-items: start; }
   .entry[hidden] { display: none; }
   .date { display: grid; justify-items: start; line-height: 1; }
-  .num { font: 500 clamp(2.25rem, 1.8rem + 1.5vw, 3rem) / 0.9 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -0.02em; }
+  .num { font: 400 clamp(2.4rem, 1.9rem + 1.5vw, 3.2rem) / 0.9 var(--font-loud); color: var(--royal-deep); }
   .dm { font-size: var(--step-caption); color: var(--day-text-muted); margin-top: var(--space-2); }
   .when { padding-top: 0.25rem; }
-  .t { font: 560 var(--step-h3) / 1.1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+  .t { font: 400 clamp(1.6rem, 1.3rem + 0.8vw, 2.1rem) / 1 var(--font-loud); letter-spacing: 0.01em; }
   .local { margin-top: var(--space-1); }
   .what { display: grid; gap: var(--space-2); padding-top: 0.3rem; max-width: 62ch; }
   .title { font-weight: 600; font-size: var(--step-h4); }
   .theme { font: 400 var(--step-lead) / 1.4 var(--font-display); color: var(--day-highlight); }
   .scripture { font-family: var(--font-display); font-style: italic; color: var(--day-text-muted); }
   .where { color: var(--day-text-muted); }
-  .entry[data-kind='three-day'] .num, .entry[data-kind='cross-over'] .num { color: var(--day-highlight); }
+  .entry[data-kind='three-day'] .num, .entry[data-kind='cross-over'] .num { color: var(--seal-red); }
   .pillars { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-3); }
-  .pillars li { padding-top: var(--space-3); border-top: 3px solid var(--sky-gold-400); display: grid; gap: 2px; align-content: start; }
-  .pillars li:last-child { border-top-color: var(--sky-indigo-600); }
+  .pillars li { padding-top: var(--space-3); border-top: 3px solid var(--gold); display: grid; gap: 2px; align-content: start; }
+  .pillars li:last-child { border-top-color: var(--royal-deep); }
   /* Days already past: muted text that still passes contrast, and a faded bar. */
-  .pillars :global(li.done) { color: var(--day-text-muted); border-top-color: color-mix(in srgb, var(--sky-gold-400) 40%, transparent); }
+  .pillars :global(li.done) { color: var(--day-text-muted); border-top-color: color-mix(in srgb, var(--gold) 40%, transparent); }
   .pillars :global(li.done *) { color: inherit; }
   .p-day { font-weight: 600; }
 

@@ -96,3 +96,31 @@ p { text-wrap: pretty; }
 /* Chapter labels: the About page's sections open the same way, a number and a name. */
 .chap { display: flex; align-items: baseline; gap: 0.7em; margin: 0; font: 600 var(--step-small) / 1.2 var(--font-body); letter-spacing: 0; color: inherit; }
 .chap b { flex: none; font: 400 1.25em / 1 var(--font-loud); }
+
+/* Page tones (baseline pass, 18 Dec): a colour block sets its own ink, soft text, lines, focus and action pill,
+   and maps the older night and day roles onto itself so components written for navy follow it. */
+.tone {
+  background: var(--t-bg); color: var(--t-ink);
+  --muted: var(--t-soft); --rule: var(--t-line);
+  --night-text: var(--t-ink); --night-text-muted: var(--t-soft); --night-heading: var(--t-head, var(--t-ink)); --night-line: var(--t-line); --night-focus: var(--t-focus);
+  --day-text: var(--t-ink); --day-text-muted: var(--t-soft); --day-line: var(--t-line); --day-focus: var(--t-focus); --day-highlight: var(--t-hi); --day-heading: var(--t-head, var(--t-ink));
+  --action-fill: var(--t-act); --action-text: var(--t-act-ink); --action-fill-hover: var(--t-act-hover);
+}
+.tone :focus-visible { outline-color: var(--t-focus); }
+.tone h1, .tone h2, .tone h3 { color: var(--t-head, var(--t-ink)); }
+.tone-crimson { --t-bg: var(--crimson); --t-ink: #fff; --t-soft: rgb(255 255 255 / 0.88); --t-line: rgb(255 255 255 / 0.26); --t-focus: var(--gold); --t-hi: var(--gold); --t-act: #fff; --t-act-ink: var(--crimson); --t-act-hover: var(--gold); }
+.tone-plum { --t-bg: var(--plum); --t-ink: #fff; --t-soft: rgb(255 255 255 / 0.88); --t-line: rgb(255 255 255 / 0.24); --t-focus: var(--gold); --t-hi: var(--gold); --t-act: var(--gold); --t-act-ink: var(--plum); --t-act-hover: #fff; }
+.tone-blood { --t-bg: var(--blood); --t-ink: #fff; --t-soft: rgb(255 255 255 / 0.86); --t-line: rgb(255 255 255 / 0.22); --t-focus: var(--gold); --t-hi: var(--gold); --t-act: var(--gold); --t-act-ink: var(--blood); --t-act-hover: #fff; }
+.tone-royal { --t-bg: var(--royal-deep); --t-ink: #fff; --t-soft: rgb(255 255 255 / 0.9); --t-line: rgb(255 255 255 / 0.26); --t-focus: var(--cyan); --t-hi: var(--cyan); --t-act: #fff; --t-act-ink: var(--royal-deep); --t-act-hover: var(--cyan); }
+.tone-gold { --t-bg: var(--gold); --t-ink: var(--plum); --t-soft: rgb(43 10 51 / 0.84); --t-line: rgb(43 10 51 / 0.2); --t-focus: var(--plum); --t-hi: var(--blood); --t-act: var(--plum); --t-act-ink: #fff; --t-act-hover: var(--blood); }
+.tone-cyan { --t-bg: var(--cyan); --t-ink: var(--royal-deep); --t-soft: rgb(28 39 132 / 0.92); --t-line: rgb(28 39 132 / 0.24); --t-focus: var(--royal-deep); --t-hi: var(--royal-deep); --t-act: var(--royal-deep); --t-act-ink: #fff; --t-act-hover: var(--blood); }
+.tone-white { --t-bg: #fff; --t-ink: var(--blood); --t-soft: rgb(20 1 3 / 0.74); --t-line: rgb(20 1 3 / 0.14); --t-focus: var(--seal-red); --t-hi: var(--crimson); --t-act: var(--seal-red); --t-act-ink: #fff; --t-act-hover: var(--crimson); }
+.tone-white.cool { --t-ink: #0E1530; --t-soft: rgb(14 21 48 / 0.74); --t-line: rgb(14 21 48 / 0.14); --t-head: var(--royal-deep); --t-hi: var(--royal); --t-focus: var(--royal); --t-act: var(--royal-deep); --t-act-hover: var(--royal); }
+
+/* The loud voice for page and section headings (Anton caps), and the house box. */
+.loud-h { font: 400 clamp(2.6rem, min(5.4vw, 11.5svh), 5.6rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
+.loud-m { font: 400 clamp(2.1rem, 1.2rem + 2.6vw, 3.8rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; }
+.loud-s { font: 400 clamp(1.45rem, 1.1rem + 0.9vw, 1.9rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; }
+.loud-n { font-family: var(--font-loud); font-weight: 400; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.hbox { border-radius: var(--box-radius); box-shadow: var(--box-line), var(--box-lift); }
+.chap + .loud-h, .chap + .loud-m { margin-top: 0.35em; }

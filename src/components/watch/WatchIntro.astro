@@ -9,11 +9,11 @@ interface Props { title: string; lead: string; latest: Service; crumb?: boolean 
 const { title, lead, latest, crumb } = Astro.props;
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${latest.date}T12:00:00Z`));
 ---
-<section class="intro night">
+<section class="intro tone tone-crimson">
   <div class="wrap grid">
     <div class="copy">
-      {crumb && <p class="crumb small"><a href="/watch">Watch</a></p>}
-      <h1>{title}</h1>
+      {crumb ? <p class="crumb small"><a href="/watch">Watch</a></p> : <p class="chap"><b>01</b> Streamed live</p>}
+      <h1 class="loud-h">{title}{title.endsWith('.') ? '' : '.'}</h1>
       <p class="lead">{lead}</p>
       <NextLive />
       <div class="actions">
@@ -31,12 +31,14 @@ const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', 
   .intro { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
   .grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
   .copy { display: grid; gap: var(--space-4); align-content: start; }
-  .lead { max-width: 40ch; color: var(--night-text); }
+  .lead { max-width: 40ch; color: var(--t-ink); }
+  h1 { max-width: 12ch; }
   .crumb a { color: var(--night-text-muted); text-decoration: none; }
   .crumb a:hover { text-decoration: underline; }
   .actions { margin-top: var(--space-2); }
   .latest { display: grid; gap: var(--space-3); }
   .l-cap { color: var(--night-text-muted); }
-  .l-cap a { color: var(--night-text); }
+  .l-cap a { color: var(--t-ink); text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+  .latest :global(.player) { border-radius: 14px; overflow: hidden; box-shadow: var(--box-lift); }
   @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
 </style>

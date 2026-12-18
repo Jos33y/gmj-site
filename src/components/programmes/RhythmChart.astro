@@ -82,15 +82,15 @@ const groups = [
   .axis-track { position: relative; height: 1.25rem; }
   .axis-track span { position: absolute; transform: translateX(-50%); font-size: var(--step-caption); color: var(--night-text-muted); white-space: nowrap; }
   .group { display: grid; gap: 6px; }
-  .g-name { font: 560 var(--step-h4) / 1.2 var(--font-display); color: var(--night-heading); margin-bottom: var(--space-2); }
+  .g-name { font: 400 1.4rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; color: var(--cyan); margin-bottom: var(--space-2); }
   .g-note, .cap { font-size: var(--step-small); color: var(--night-text-muted); }
   .g-note { margin-top: var(--space-2); padding-left: var(--pad); }
   .cap { max-width: 60ch; }
   .dname { font-size: var(--step-small); color: var(--night-text); }
   .row.empty .dname { color: color-mix(in srgb, var(--night-text-muted) 70%, transparent); }
-  .track { position: relative; height: 2.25rem; border-radius: 3px; background: var(--sky-night-950); overflow: hidden; }
+  .track { position: relative; height: 2.25rem; border-radius: 6px; background: rgb(3 6 40 / 0.42); overflow: hidden; }
   .daylight { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--sky-gold-300) 9%, transparent); border-inline: 1px solid color-mix(in srgb, var(--sky-gold-300) 22%, transparent); }
-  .bar { position: absolute; top: 4px; bottom: 4px; border-radius: 2px; display: flex; align-items: center; padding-inline: 8px; overflow: hidden; color: var(--sky-night-950); }
+  .bar { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; display: flex; align-items: center; padding-inline: 8px; overflow: hidden; color: var(--sky-night-950); }
   .bar[data-kind='prophetic-hour'] { background: var(--sky-gold-300); }
   .bar[data-kind='thursday'] { background: var(--sky-gold-200); }
   .bar[data-kind='three-day'] { background: var(--sky-ember-400); }
@@ -105,7 +105,7 @@ const groups = [
   @media (max-width: 720px) {
     .rhythm { --pad: 5.25rem; }
     .track { height: auto; min-height: 2.25rem; overflow: visible; background: none; display: grid; }
-    .track::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 0.875rem; background: var(--sky-night-950); border-radius: 3px; }
+    .track::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 0.875rem; background: rgb(3 6 40 / 0.42); border-radius: 4px; }
     .daylight { bottom: auto; height: 0.875rem; }
     .bar { top: 2px; bottom: auto; height: 0.625rem; padding: 0; overflow: visible; }
     .bar-label, .bar.outside .bar-label { position: absolute; top: 0.9rem; left: 0; right: auto; color: var(--night-text); white-space: normal; width: max-content; max-width: 60vw; }

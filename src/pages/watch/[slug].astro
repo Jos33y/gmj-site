@@ -66,7 +66,7 @@ const jsonLd = s ? JSON.stringify({
 {s && (
   <Page title={pageTitle} description={description}>
     <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
-    <section class="service night">
+    <section class="service tone tone-crimson">
       <div class="wrap">
         <p class="crumb small"><a href="/watch">Watch</a><span aria-hidden="true">/</span><a href={`/watch/${progSlug}`}>{programmes[s.kind].label}</a></p>
         <div class="stage">
@@ -86,7 +86,7 @@ const jsonLd = s ? JSON.stringify({
       </div>
     </section>
 
-    <section class="band day" aria-label="More services">
+    <section class="band tone tone-white" aria-label="More services">
       <div class="wrap more">
         {days.length > 1 && (
           <div class="block">
@@ -136,21 +136,22 @@ const jsonLd = s ? JSON.stringify({
   .crumb a { color: inherit; text-decoration: none; }
   .crumb a:hover { color: var(--night-text); text-decoration: underline; }
   .stage { max-width: 70rem; display: grid; gap: var(--space-5); }
-  .stage :global(.c-title) { color: var(--night-heading); }
+  .stage :global(.c-title) { color: #fff; font: 400 clamp(2rem, 1.2rem + 2.6vw, 3.6rem) / 0.98 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; }
+  .stage :global(.frame) { border-radius: 14px; box-shadow: var(--box-lift); }
   .parts { display: grid; gap: var(--space-3); }
   .parts ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .part {
     display: inline-flex; gap: var(--space-2); align-items: baseline; min-height: 44px; padding: 0 var(--space-4);
     border-radius: var(--radius-pill); border: 1px solid var(--night-line); background: transparent; cursor: pointer; font-weight: 600;
   }
-  .part[aria-pressed='true'] { background: var(--night-text); color: var(--night-surface); border-color: transparent; }
+  .part[aria-pressed='true'] { background: #fff; color: var(--crimson); border-color: transparent; }
   .part[aria-pressed='true'] .muted { color: inherit; opacity: 0.7; }
   .yt { color: var(--night-text-muted); }
-  .yt a { color: var(--night-text); font-weight: 600; }
+  .yt a { color: #fff; font-weight: 600; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
 
   .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-8) clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
   .block { display: grid; gap: var(--space-4); align-content: start; }
-  .b-head { font-size: var(--step-h3); line-height: var(--lh-h3); }
+  .b-head { font: 400 clamp(1.45rem, 1.1rem + 0.9vw, 1.9rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; }
   .days { list-style: none; padding: 0; border-top: 3px solid var(--day-text); }
   .days a { display: grid; gap: 2px; padding: var(--space-3) 0; border-bottom: 1px solid var(--day-line); text-decoration: none; }
   .days a[aria-current='page'] .d-when::after { content: ', this service'; font-weight: 400; color: var(--day-text-muted); }

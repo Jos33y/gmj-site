@@ -3,7 +3,7 @@
 // crimson to gold, as long as the hours that day was streamed. Rally days are the short dashed lines.
 // Every line links to that day's service.
 import type { Edition } from '@/content/seasons';
-import { seal, sky } from '@/design/tokens';
+import { sky } from '@/design/tokens';
 
 interface Props { editions: Edition[] }
 const years = [...Astro.props.editions].sort((a, b) => a.year - b.year);
@@ -26,7 +26,7 @@ const when = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', 
   <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="rain-cap">
     <defs>
       <linearGradient id="rain-g" x1="0" y1={TOP} x2="0" y2={TOP + MAXLEN} gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color={seal.redOnNight} />
+        <stop offset="0" stop-color="#FFD9C2" />
         <stop offset="1" stop-color={sky.gold300} />
       </linearGradient>
     </defs>
@@ -58,7 +58,7 @@ const when = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', 
   .hit { stroke: transparent; }
   .drop { stroke-width: 4; stroke-linecap: round; }
   .drop.rally { stroke-width: 2.5; stroke-dasharray: 0.06 0.05; }
-  .bead { fill: var(--sky-gold-200); }
+  .bead { fill: var(--gold); }
   a:hover .drop, a:focus-visible .drop { stroke-width: 6; }
   a:hover .bead, a:focus-visible .bead { fill: #fff; }
   a:focus-visible { outline: none; }

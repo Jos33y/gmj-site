@@ -1,6 +1,6 @@
 ---
 // One bank account, with the number large enough to read across a hall and a button to copy it.
-interface Props { label: string; bank: string; number: string; name: string; tone?: 'day' | 'night' }
+interface Props { label: string; bank: string; number: string; name: string; tone?: 'day' | 'night' | 'box' | 'gold' }
 const { label, bank, number, name, tone = 'day' } = Astro.props;
 const spaced = number.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
 ---
@@ -35,4 +35,20 @@ const spaced = number.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
   .a-name { color: var(--day-text-muted); }
   .night .a-name { color: var(--night-text-muted); }
   .a-copy { justify-self: start; margin-top: var(--space-4); }
+  /* House boxes on a colour block (baseline pass): tone on tone, or gold for the building fund. */
+  .box, .gold { border-radius: var(--box-radius); box-shadow: var(--box-line), var(--box-lift); padding: clamp(var(--space-5), 3vw, var(--space-7)); }
+  .box { background: rgb(255 255 255 / 0.07); color: #fff; }
+  .gold { background: var(--gold); color: var(--plum); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), var(--box-lift); }
+  .box .a-label, .gold .a-label { font: 400 1.5rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; }
+  .box .a-num, .gold .a-num { font: 400 clamp(2.6rem, 1.8rem + 2.6vw, 4rem) / 1 var(--font-loud); letter-spacing: 0.03em; margin-top: var(--space-2); }
+  .box .a-num { color: var(--gold); }
+  @media (max-width: 480px) { .box .a-num, .gold .a-num { font-size: min(11.5vw, 2.6rem); white-space: nowrap; } }
+  .box .a-name { color: rgb(255 255 255 / 0.88); }
+  .gold .a-name { color: var(--plum); }
+  .box .a-copy { border-color: rgb(255 255 255 / 0.6); color: #fff; }
+  .box .a-copy:hover { background: #fff; color: var(--plum); }
+  .gold .a-copy { background: var(--plum); color: #fff; border-color: var(--plum); }
+  .gold .a-copy:hover { background: var(--blood); }
+  .box :focus-visible, .gold :focus-visible { outline-color: #fff; }
+  .gold :focus-visible { outline-color: var(--plum); }
 </style>

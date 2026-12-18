@@ -19,12 +19,12 @@ const jsonLd = JSON.stringify({
   author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name },
 });
 ---
-<Page title={d.title} description={d.dek} header="day" noindex={d.draft}>
+<Page title={d.title} description={d.dek} noindex={d.draft}>
   <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
-  <article class="day">
+  <article class="tone tone-white">
     <header class="head wrap">
       <p class="crumb small"><a href="/blog">From the mountain</a><span aria-hidden="true">/</span>{kindLabel[d.kind]}</p>
-      <h1>{d.title}</h1>
+      <h1 class="loud-m">{d.title}</h1>
       <p class="dek">{d.dek}</p>
       <p class="meta small"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} minute read</span>{d.draft && <span class="draft">Draft</span>}</p>
     </header>
@@ -45,7 +45,7 @@ const jsonLd = JSON.stringify({
     </div>
   </article>
   {next && next.id !== post.id && (
-    <section class="band day sunk">
+    <section class="band tone tone-blood">
       <div class="wrap nextp">
         <p class="small muted">Next post</p>
         <a class="n-link" href={`/blog/${next.id}`}>{next.data.title}</a>
@@ -57,8 +57,8 @@ const jsonLd = JSON.stringify({
 <style>
   .head { padding-top: clamp(var(--space-8), 7vw, var(--space-10)); padding-bottom: var(--space-7); display: grid; gap: var(--space-4); justify-items: start; }
   .crumb { display: flex; gap: var(--space-2); color: var(--day-text-muted); }
-  .crumb a { color: var(--day-text); font-weight: 600; }
-  .head h1 { font-size: var(--step-h1); line-height: var(--lh-h1); max-width: 20ch; }
+  .crumb a { color: var(--crimson); font-weight: 700; }
+  .head h1 { max-width: 18ch; }
   .dek { font: 400 var(--step-lead) / 1.45 var(--font-display); max-width: 52ch; color: var(--day-text-muted); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--day-text-muted); }
   .draft { color: var(--seal-red-deep); font-weight: 600; }
@@ -75,6 +75,6 @@ const jsonLd = JSON.stringify({
   .s-head { font-weight: 600; margin-bottom: var(--space-2); }
   .rel { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
   .nextp { display: grid; gap: var(--space-2); }
-  .n-link { font: 500 var(--step-h3) / 1.2 var(--font-display); color: var(--day-text); }
+  .n-link { font: 400 clamp(1.8rem, 1.2rem + 1.8vw, 2.8rem) / 1 var(--font-loud); text-transform: uppercase; color: #fff; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
   @media (max-width: 900px) { .body { grid-template-columns: 1fr; } .side { position: static; } }
 </style>

@@ -13,10 +13,11 @@ const rows: Row[] = list.slice(0, PAGE).map((s) => [s.slug, s.kind, s.programme,
 const years = [...new Set(list.map((s) => s.date.slice(0, 4)))];
 const allCount = services.filter((s) => s.kind !== 'declaration').length;
 ---
-<section class="archive band day" aria-labelledby="archive-h" data-archive data-kind={kind ?? ''} data-page={PAGE} data-total={list.length}>
+<section class="archive band tone tone-white" aria-labelledby="archive-h" data-archive data-kind={kind ?? ''} data-page={PAGE} data-total={list.length}>
   <div class="wrap">
     <div class="head">
-      <h2 id="archive-h">{kind ? 'Every service' : 'The archive'}</h2>
+      <div><p class="chap"><b>02</b> Every service</p>
+      <h2 id="archive-h" class="loud-m">{kind ? 'Every one of them.' : 'The archive.'}</h2></div>
       <nav class="filters" aria-label="Programmes">
         <ul>
           <li><a href="/watch#archive-h" aria-current={kind ? undefined : 'page'}>All<span class="n">{allCount}</span></a></li>
@@ -134,7 +135,7 @@ const allCount = services.filter((s) => s.kind !== 'declaration').length;
   .count { margin-top: var(--space-5); min-height: 1.5em; }
   .list { margin-top: var(--space-4); }
   .list :global(.month + .month) { margin-top: var(--space-7); }
-  .list :global(.m-head) { font: 600 var(--step-small) / 1.3 var(--font-body); color: var(--day-text-muted); padding-bottom: var(--space-2); border-bottom: 1px solid var(--day-line); }
+  .list :global(.m-head) { font: 400 1.35rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; color: var(--blood); padding-bottom: var(--space-2); border-bottom: 1px solid var(--day-line); }
   .list :global(.rows) { list-style: none; padding: 0; }
   .list :global(.row a) {
     display: grid; grid-template-columns: 6rem 8.5rem minmax(0, 1fr) auto; gap: var(--space-4); align-items: center;
@@ -142,10 +143,10 @@ const allCount = services.filter((s) => s.kind !== 'declaration').length;
   }
   .list :global(.row a:hover) { background: var(--day-surface-sunk); }
   .list :global(.row a:hover .r-title) { text-decoration: underline; text-decoration-thickness: 1px; }
-  .list :global(.r-thumb) { display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; background: var(--day-surface-sunk); }
+  .list :global(.r-thumb) { display: block; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--day-surface-sunk); }
   .list :global(.r-thumb img) { width: 100%; height: 100%; object-fit: cover; display: block; }
   .list :global(.r-date) { display: flex; align-items: baseline; gap: var(--space-2); }
-  .list :global(.r-dn) { font: 500 var(--step-h3) / 1 var(--font-display); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+  .list :global(.r-dn) { font: 400 clamp(1.6rem, 1.2rem + 1vw, 2.1rem) / 1 var(--font-loud); font-variant-numeric: tabular-nums; min-width: 1.4em; color: var(--crimson); }
   .list :global(.r-wd) { font-size: var(--step-small); color: var(--day-text-muted); }
   .list :global(.r-text) { display: grid; gap: 2px; }
   .list :global(.r-prog) { font-size: var(--step-small); color: var(--day-text-muted); }
@@ -159,8 +160,13 @@ const allCount = services.filter((s) => s.kind !== 'declaration').length;
     .filters a { white-space: nowrap; }
   }
   @media (max-width: 560px) {
-    .list :global(.row a) { grid-template-columns: 2.6rem 6.5rem minmax(0, 1fr); gap: var(--space-3); }
-    .list :global(.r-len) { grid-column: 3; margin-top: calc(-1 * var(--space-2)); }
-    .list :global(.r-wd) { display: none; }
+    /* Phones, large text included: the flyer on the left at a fixed size, the day, title and length beside it. */
+    .list :global(.row a) { grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: 'thumb date' 'thumb text' 'thumb len'; gap: 2px var(--space-3); align-items: start; padding-inline: 0; }
+    .list :global(.r-thumb) { grid-area: thumb; align-self: start; }
+    .list :global(.r-date) { grid-area: date; }
+    .list :global(.r-dn) { font-size: 1.3rem; min-width: 0; }
+    .list :global(.r-text) { grid-area: text; }
+    .list :global(.r-title) { font-size: var(--step-body); }
+    .list :global(.r-len) { grid-area: len; }
   }
 </style>

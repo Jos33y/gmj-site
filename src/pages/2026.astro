@@ -20,10 +20,11 @@ const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''
 const months = chapters.map((c) => c.name);
 ---
 <Page title="2026 on the Mountain" image="/og/2026.jpg" description={`${yearTheme.theme}: the year at ${site.place}, month by month, from Shiloh to Cross Over Night.`}>
-  <section class="hero night">
+  <section class="hero tone tone-blood" aria-labelledby="y-h">
     <div class="wrap h-grid">
       <div class="h-copy">
-        <h1>2026 on the Mountain</h1>
+        <p class="chap"><b>01</b> The year</p>
+        <h1 id="y-h" class="loud-h">2026 on the Mountain.</h1>
         <p class="y-theme">{yearTheme.theme}</p>
         {yearTheme.verse.text && (
           <blockquote class="verse">
@@ -39,14 +40,14 @@ const months = chapters.map((c) => c.name);
   </section>
 
   <div class="climb">
-    <aside class="peak night" aria-label="The year so far">
+    <aside class="peak tone tone-blood" aria-label="The year so far">
       <div class="peak-inner"><YearMountain months={months} /></div>
     </aside>
 
-    <div class="chapters">
+    <div class="chapters tone tone-white">
       {chapters.map((c, i) => (
         <section class:list={['chapter', { big: c.season }]} data-chapter={i} data-label={c.name} aria-labelledby={`m-${i}`}>
-          <h2 id={`m-${i}`} class="m-name">{c.name}</h2>
+          <h2 id={`m-${i}`} class="m-name loud-m">{c.name}.</h2>
           <p class="m-label small">{c.label}</p>
           <p class="m-theme">{c.theme}</p>
           {c.verse && (
@@ -87,7 +88,7 @@ const months = chapters.map((c) => c.name);
 
       <section class="chapter summit-ch" data-chapter="12" data-label="Cross Over" aria-labelledby="co-h" data-finale
         data-start={crossOverStart} data-midnight={midnight} data-end={crossOverEnd}>
-        <h2 id="co-h" class="m-name">Cross Over Night</h2>
+        <h2 id="co-h" class="m-name loud-m">Cross Over Night.</h2>
         <p class="m-label small">31 December, from {startText} in Lagos, and online</p>
         <p class="m-theme" data-co-status>We end the year together on the mountain, and cross into 2027 in prayer.</p>
         <p class="countdown" data-co-count hidden></p>
@@ -104,10 +105,11 @@ const months = chapters.map((c) => c.name);
     </div>
   </div>
 
-  <section class="band day share" aria-labelledby="share-h">
+  <section class="band tone tone-gold share" aria-labelledby="share-h">
     <div class="wrap s-grid">
       <div class="s-copy">
-        <h2 id="share-h">Your 2026 on the Mountain</h2>
+        <p class="chap"><b>02</b> Share it</p>
+        <h2 id="share-h" class="loud-m">Your 2026 on the Mountain.</h2>
         <p class="muted">Make a card for your WhatsApp status and give God the glory for the year.{prayConfigured ? ' If you have been saying good morning to Jesus on this phone, your mornings are counted in.' : ''}</p>
         <label class="field"><span class="label">Your first name <span class="opt">(optional)</span></span><input data-card-name maxlength="40" autocomplete="given-name" /></label>
         <div class="s-actions">
@@ -218,18 +220,19 @@ const months = chapters.map((c) => c.name);
   let assets: { seal: HTMLImageElement | null; mtn: HTMLImageElement | null } | null = null;
   async function draw() {
     const display = v('--font-display'), body = v('--font-body');
-    await Promise.all([document.fonts.load(`500 80px ${display}`), document.fonts.load(`400 36px ${body}`), document.fonts.load(`600 36px ${body}`)]).catch(() => {});
+    const loud = v('--font-loud');
+    await Promise.all([document.fonts.load(`400 80px ${loud}`), document.fonts.load(`500 80px ${display}`), document.fonts.load(`400 36px ${body}`), document.fonts.load(`600 36px ${body}`)]).catch(() => {});
     assets ??= { seal: await loadImg('/brand/seal.svg'), mtn: await mountainImage() };
     const ctx = canvas.getContext('2d')!;
     const W = 1080, H = 1920, X = 96, M = W - X * 2;
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, v('--sky-night-950')); g.addColorStop(0.55, v('--sky-night-800')); g.addColorStop(0.85, v('--sky-indigo-600')); g.addColorStop(1, v('--sky-dusk-500'));
+    g.addColorStop(0, '#140103'); g.addColorStop(0.55, '#2A0207'); g.addColorStop(0.85, '#4A050B'); g.addColorStop(1, '#8E0A12');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (assets.mtn) { ctx.globalAlpha = 0.9; ctx.drawImage(assets.mtn, 140, 1060, 800, 950); ctx.globalAlpha = 1; }
     if (assets.seal) ctx.drawImage(assets.seal, X, 120, 150, 150);
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = v('--sky-gold-200'); ctx.font = `500 92px ${display}`;
-    let y = wrap(ctx, 'My 2026 on the Mountain', X, 400, M, 104);
+    ctx.fillStyle = '#F6B92B'; ctx.font = `400 128px ${loud}`;
+    let y = wrap(ctx, 'MY 2026 ON THE MOUNTAIN.', X, 420, M, 128);
     const name = nameIn.value.trim();
     if (name) { ctx.fillStyle = '#fff'; ctx.font = `600 40px ${body}`; y = wrap(ctx, name, X, y + 4, M, 52); }
     y += 40;
@@ -280,35 +283,35 @@ const months = chapters.map((c) => c.name);
   .hero { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
   .h-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: end; }
   .h-copy { display: grid; gap: var(--space-4); }
-  .hero h1 { font-size: var(--step-display); line-height: var(--lh-display); max-width: 10ch; }
-  .y-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--night-text); max-width: 24ch; }
-  .verse { margin: var(--space-2) 0 0; padding-left: var(--space-5); border-left: 2px solid var(--night-heading); max-width: 44ch; display: grid; gap: var(--space-2); }
+  .hero h1 { max-width: 10ch; }
+  .y-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--gold); max-width: 24ch; }
+  .verse { margin: var(--space-2) 0 0; padding-left: var(--space-5); border-left: 2px solid var(--gold); max-width: 44ch; display: grid; gap: var(--space-2); }
   .verse p { font: 400 var(--step-body) / 1.6 var(--font-display); }
   .verse footer { color: var(--night-text-muted); }
   .h-sum { color: var(--night-text); max-width: 38ch; }
-  .h-sum strong { font-weight: 600; color: var(--night-heading); }
+  .h-sum strong { font-weight: 600; color: var(--gold); }
 
   .climb { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
   .peak { position: relative; }
   .peak-inner { position: sticky; top: 72px; height: calc(100vh - 72px); display: grid; place-items: center; padding: var(--space-7) var(--space-6); }
   .chapters { padding: 0 var(--gutter) 0 clamp(var(--space-6), 5vw, var(--space-9)); }
   .chapter { display: grid; gap: var(--space-4); padding-block: clamp(var(--space-8), 9vh, var(--space-10)); border-bottom: 1px solid var(--day-line); max-width: 44rem; }
-  .m-name { font-size: var(--step-h1); line-height: var(--lh-h1); }
+  .m-name { color: var(--crimson); }
   .m-label { color: var(--day-text-muted); font-weight: 600; margin-top: calc(-1 * var(--space-2)); }
-  .m-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--day-highlight); max-width: 28ch; }
+  .m-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--blood); max-width: 28ch; }
   .m-verse { margin: 0; padding-left: var(--space-5); border-left: 2px solid var(--day-line); display: grid; gap: var(--space-1); max-width: 52ch; }
   .m-verse p { font: 400 var(--step-body) / 1.6 var(--font-display); }
   .m-verse footer { color: var(--day-text-muted); }
   .m-prophecy { max-width: 52ch; }
   .m-prophecy span { display: block; font-weight: 600; color: var(--day-text-muted); }
-  .season { padding: var(--space-5); background: var(--day-surface-sunk); border-radius: var(--radius-sm); display: grid; gap: var(--space-2); }
-  .season h3 { font-size: var(--step-h3); }
+  .season { padding: var(--space-5) var(--space-6); background: #FBF1EE; border-radius: var(--box-radius); box-shadow: inset 0 0 0 1px rgb(122 7 16 / 0.1); display: grid; gap: var(--space-2); }
+  .season h3 { font: 400 1.6rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; color: var(--crimson); }
   .season p { max-width: 54ch; }
-  .season a { font-weight: 600; }
+  .season a, .facts a { font-weight: 600; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
   .m-photos { display: grid; gap: var(--space-4); }
   .m-photos.two { grid-template-columns: 1fr 1fr; }
   .m-photos figure { margin: 0; display: grid; gap: var(--space-2); }
-  .m-photos :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
+  .m-photos :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
   .m-photos.two { grid-template-columns: 3fr 2fr; align-items: stretch; }
   .m-photos.two figure { grid-template-rows: 1fr auto; }
   .m-photos.two :global(picture), .m-photos.two :global(img) { height: 100%; }
@@ -321,21 +324,20 @@ const months = chapters.map((c) => c.name);
 
   .summit-ch { border-bottom: 0; min-height: 80vh; align-content: center; }
   .countdown { font: 500 var(--step-h4) / 1.4 var(--font-body); }
-  .word27 { display: grid; gap: var(--space-2); padding: var(--space-5); border-radius: var(--radius-sm); background: var(--night-surface); color: var(--night-text); }
-  .word27 .small { color: var(--night-text-muted); }
-  .w-theme { font: 500 var(--step-h2) / 1.15 var(--font-display); color: var(--night-heading); }
+  .word27 { display: grid; gap: var(--space-2); padding: var(--space-6); border-radius: var(--box-radius); background: var(--blood); color: #fff; box-shadow: var(--box-line), var(--box-lift); }
+  .word27 .small { color: rgb(255 255 255 / 0.86); }
+  .w-theme { font: 400 clamp(2rem, 1.3rem + 2vw, 3.2rem) / 1 var(--font-loud); text-transform: uppercase; color: var(--gold); }
   .co-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
 
-  .share { background: var(--day-surface-sunk); }
   .s-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
   .s-copy { display: grid; gap: var(--space-4); align-content: start; max-width: 32rem; }
   .field { display: grid; gap: var(--space-2); }
   .label { font-weight: 600; }
   .opt { font-weight: 400; color: var(--day-text-muted); }
-  .field input { width: 100%; min-height: 48px; border: 1px solid var(--day-line); border-radius: var(--radius-sm); padding: 0 var(--space-4); background: var(--day-surface); }
+  .field input { width: 100%; min-height: 48px; border: 1px solid rgb(43 10 51 / 0.3); border-radius: 12px; padding: 0 var(--space-4); background: #fff; }
   .field input:focus { outline: 2px solid var(--day-focus); outline-offset: 1px; border-color: transparent; }
   .s-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .card { width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; border-radius: var(--radius-md); justify-self: center; background: var(--night-surface); }
+  .card { width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; border-radius: var(--box-radius); justify-self: center; background: var(--blood); box-shadow: 0 18px 40px rgb(43 10 51 / 0.3); }
 
   @media (max-width: 960px) {
     .h-grid, .s-grid { grid-template-columns: 1fr; }
