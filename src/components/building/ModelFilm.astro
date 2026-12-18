@@ -1,0 +1,59 @@
+---
+// Building 02: the scale model, filmed up close in its glass case (9 July 2026 stream, 5:42:13 to 5:43:00).
+// The ticker the stream carried is cropped off; the clip is a silent 45-second loop whose last second
+// crossfades into its first. Full width, dissolving into the white, the words under it.
+// Plays only while on screen; reduced motion and no-JS show the still with the browser's own controls.
+import { getImage } from 'astro:assets';
+import { site } from '@/config/site';
+import still from '@/assets/photos/building-model-film.jpg';
+
+const poster = await getImage({ src: still, width: 1280, format: 'webp' });
+const parts = ['The glass gable over the entrance', 'Steps up from the forecourt', 'The gatehouse and the car park'];
+---
+<section class="film tone tone-white" aria-labelledby="model-h" data-film>
+  <div class="screen">
+    <video src="/video/building-model.mp4" poster={poster.src} muted loop playsinline preload="none" controls data-video
+      aria-label="The scale model of the new building in its glass case: the glass gable and entrance, the steps, the car park and the gatehouse."></video>
+  </div>
+  <div class="wrap words">
+    <div class="w-l">
+      <p class="chap"><b>02</b> The model</p>
+      <h2 id="model-h" class="loud-m">The house we are building.</h2>
+    </div>
+    <div class="w-r">
+      <ul class="parts">{parts.map((p) => <li>{p}</li>)}</ul>
+      <p class="say">The scale model was presented on the mountain in July 2026. Pledges can be paid at once or weekly or monthly until the dedication.</p>
+      <p><a class="go" href={site.building.designVideo} target="_blank" rel="noopener">Watch the design being presented</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-film]');
+  const v = root?.querySelector<HTMLVideoElement>('[data-video]');
+  if (root && v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.controls = false;
+    v.preload = 'auto';
+    // Only plays while on screen, so it costs nothing further down the page.
+    new IntersectionObserver(([e]) => { if (e?.isIntersecting) v.play().catch(() => { v.controls = true; }); else v.pause(); }, { threshold: 0.25 }).observe(v);
+  }
+</script>
+
+<style>
+  .film { padding-bottom: clamp(36px, 6vw, 80px); }
+  /* The film runs edge to edge and dissolves into the white at its foot. */
+  .screen { position: relative; aspect-ratio: 16 / 9; max-height: min(78svh, 900px); width: 100%; overflow: hidden; background: #fff; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask: linear-gradient(180deg, #000 72%, transparent 100%); mask: linear-gradient(180deg, #000 72%, transparent 100%); }
+  .words { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 18px clamp(24px, 5vw, 72px); align-items: start; margin-top: clamp(-44px, -3vw, -16px); padding-inline: var(--gutter); }
+  .w-l { display: grid; gap: 10px; }
+  .w-r { display: grid; gap: 14px; }
+  .parts { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .parts li { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: var(--step-lead); }
+  .parts li::before { content: ''; flex: none; width: 22px; height: 3px; border-radius: 2px; background: var(--plum); }
+  .say { color: var(--t-ink); max-width: 40ch; }
+  .go { font-weight: 700; color: inherit; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (max-width: 860px) {
+    .words { grid-template-columns: 1fr; margin-top: -14px; }
+    .screen { max-height: none; }
+  }
+</style>

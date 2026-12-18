@@ -1,9 +1,8 @@
 ---
 import Page from '@/layouts/Page.astro';
 import TheCall from '@/components/building/TheCall.astro';
+import ModelFilm from '@/components/building/ModelFilm.astro';
 import Account from '@/components/give/Account.astro';
-import { Picture } from 'astro:assets';
-import { photos } from '@/content/photos';
 import { site } from '@/config/site';
 import { prayConfigured } from '@/lib/pray/api';
 
@@ -17,20 +16,7 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
 <Page title="Buy a brick: the new building" description={`A new edifice for ${site.place}, Abule Egba. Pledge towards the ${billions} building and put your name on a block of it. Dedication ${b.dedication}.`}>
   <TheCall />
 
-  <section class="band tone tone-white" aria-labelledby="model-h">
-    <div class="wrap mgrid">
-      <figure class="model">
-        <Picture src={photos.buildingModel.src} alt={photos.buildingModel.alt} widths={[480, 800, 1200, 1600]} sizes="(max-width: 900px) 100vw, 56vw" formats={['avif', 'webp']} loading="lazy" />
-        <figcaption class="small muted">{photos.buildingModel.caption}</figcaption>
-      </figure>
-      <div class="mcopy">
-        <p class="chap"><b>02</b> The model</p>
-        <h2 id="model-h" class="loud-m">Carried before the family.</h2>
-        <p class="muted">The design was presented on the mountain in July 2026, with the scale model in a glass case. Pledges can be paid at once or in instalments, weekly or monthly, until the dedication.</p>
-        <p><a href={b.designVideo} target="_blank" rel="noopener">Watch the design being presented</a></p>
-      </div>
-    </div>
-  </section>
+  <ModelFilm />
 
   <section class="band tone tone-gold" id="pledge" aria-labelledby="p-h">
     <div class="wrap pgrid">
@@ -171,10 +157,6 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
 
 <style>
 
-  .mgrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
-  .model { margin: 0; display: grid; gap: var(--space-2); }
-  .model :global(img) { width: 100%; height: auto; border-radius: var(--box-radius); box-shadow: var(--box-lift); }
-  .mcopy { display: grid; gap: var(--space-5); }
 
   .pgrid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
   .pcopy { display: grid; gap: var(--space-5); }
@@ -209,12 +191,11 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
   .wall { padding: 6px; border-radius: 8px; background: #1c0621; }
   .wall :global(.ghost) { flex-basis: calc(var(--w) * 1rem); background: #4a1a55; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25), inset 0 2px 0 rgb(255 255 255 / 0.06); }
   .wall :global(.ghost:nth-child(3n)) { background: #521d5e; }
-  .after a, .mcopy a { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
-  .mcopy a { text-decoration-color: var(--seal-red); }
+  .after a { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
   .after { margin-top: var(--space-6); }
 
   @media (max-width: 900px) {
-    .mgrid, .pgrid { grid-template-columns: 1fr; }
+    .pgrid { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } .wall :global(.ghost) { flex-basis: calc(var(--w) * 0.6rem); } }
 </style>
