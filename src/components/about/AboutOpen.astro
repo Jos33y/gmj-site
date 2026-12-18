@@ -69,6 +69,11 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
     const animate = !calm();
     if (animate) sec.classList.add('pin');
     let last = 0, k = 1, bx = 0, by = 0, cx = 0, cy = 0, zmax = 40, raf = 0;
+    // Frame one aims the photo: the band of singing faces and raised hands (image point 50%, 27%)
+    // sits behind the 7's top bar and the crowd runs down its stem, so the figure reads as a full
+    // hall before anyone scrolls. As the zoom runs, the aim eases back to the plain frame two.
+    const AIM = { fx: 0.5, fy: 0.27, gx: 444, gy: 170 }, S0 = 0.9;
+    let tx = 0, ty = 0;
 
     const hdr = () => parseFloat(getComputedStyle(sec!).getPropertyValue('--hdr')) || 72;
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -90,7 +95,31 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
       cx = bx + S.ox * k; cy = by + S.oy * k;
       zmax = (Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) / (S.r * k)) * 1.6;
       photo.style.transformOrigin = `${cx}px ${cy + up}px`;
+      aim(up);
       draw();
+    }
+
+    function aim(up: number) {
+      // The image is laid out at its cover size inside the frame (what object-fit: cover 50% 40% gives),
+      // so moving and scaling it never drags the frame's clipped edge into the 7.
+      const img = photo.querySelector('img');
+      if (!img) return;
+      const iw = img.naturalWidth || 1316, ih = img.naturalHeight || 878;
+      const PW = photo.offsetWidth, PH = photo.offsetHeight;
+      const c = Math.max(PW / iw, PH / ih), RW = iw * c, RH = ih * c;
+      const offX = (PW - RW) * 0.5, offY = (PH - RH) * 0.4;
+      Object.assign(img.style, { inset: 'auto', left: `${offX}px`, top: `${offY}px`, width: `${RW}px`, height: `${RH}px`, maxWidth: 'none', maxHeight: 'none', objectFit: 'fill' });
+      const ox = cx - offX, oy = cy + up - offY; // the 7's centre, in the image's own box
+      img.style.transformOrigin = `${ox}px ${oy}px`;
+      const at = (v: number, o: number) => o + S0 * (v - o); // a point of the image at scale S0
+      // In the image's box: where the aim point lands at S0, and where the 7's top bar is.
+      let dx = (bx + AIM.gx * k - offX) - at(AIM.fx * RW, ox);
+      let dy = (by + AIM.gy * k + up - offY) - at(AIM.fy * RH, oy);
+      // Keep the whole 7 covered by the image.
+      const L = bx - offX, Rr = bx + S.w * k - offX, T = by + up - offY, B = by + S.h * k + up - offY;
+      dx = Math.min(L - at(0, ox), Math.max(Rr - at(RW, ox), dx));
+      dy = Math.min(T - at(0, oy), Math.max(B - at(RH, oy), dy));
+      tx = dx; ty = dy;
     }
 
     function draw() {
@@ -112,7 +141,9 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
       edge.style.opacity = String(1 - smooth(span(pr, 0.08, 0.24)));
       start.style.translate = `0 ${-out * 48}px`;
       svg.style.opacity = String(1 - span(pr, 0.48, 0.6));
-      photo.style.scale = String(1.3 - 0.3 * smooth(zt));
+      const e = smooth(zt);
+      const im = photo.querySelector('img');
+      if (im) { im.style.scale = String(S0 + (1 - S0) * e); im.style.translate = `${tx * (1 - e)}px ${ty * (1 - e)}px`; }
       shade.style.opacity = String(smooth(span(pr, 0.6, 0.78)));
       cap.style.opacity = String(smooth(span(pr, 0.7, 0.8)));
       lines.forEach((el, i) => {
@@ -135,6 +166,8 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
     addEventListener('resize', () => requestAnimationFrame(fit));
     fit();
     document.fonts?.ready.then(fit);
+    const im = photo.querySelector('img');
+    if (im && !im.complete) im.addEventListener('load', fit, { once: true });
   }
 </script>
 
@@ -144,7 +177,7 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
   .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .photo { grid-area: 2 / 1; position: relative; overflow: hidden; background: var(--crimson); }
   .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-  .f1 { grid-area: 1 / 1; position: relative; height: var(--frame); background: var(--still) 58% 62% / cover no-repeat, var(--blood); }
+  .f1 { grid-area: 1 / 1; position: relative; height: var(--frame); background: var(--still) 50% 24% / cover no-repeat, var(--blood); }
   .f2 { grid-area: 2 / 1; position: relative; min-height: min(var(--frame), 760px); display: grid; align-content: end; }
 
   /* ---- Pinned: both frames in one cell; the stage holds still while the section scrolls by. */
@@ -157,7 +190,7 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
   .pin .photo { height: auto; margin-top: calc(-1 * var(--hdr)); }
   .pin .red { top: calc(-1 * var(--hdr)); height: calc(100% + var(--hdr)); }
   .pin .shade { top: calc(-1 * var(--hdr)); }
-  .pin .photo { will-change: scale; }
+  .pin .photo :global(img) { will-change: scale, translate; }
   .pin .start, .pin [data-ln] { will-change: opacity, translate; }
   .pin [data-ln], .pin .shade, .pin .cap { opacity: 0; }
 
@@ -191,8 +224,11 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
 
   /* Phones: the words on top, the figure below them, filling the rest of the screen. */
   @media (max-width: 799px) {
-    .in1 { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 0; }
-    .start { align-content: start; padding-top: clamp(28px, 6vh, 48px); }
+    /* The 7 keeps at least a third of the screen; with large text the opening lines step down. */
+    .in1 { grid-template-columns: 1fr; grid-template-rows: minmax(0, auto) minmax(32%, 1fr); gap: 0; }
+    .start { align-content: start; padding-top: clamp(20px, 5vh, 48px); gap: clamp(8px, 1.6svh, 18px); }
+    .kick { font-size: min(1.05rem, 4.4vw); }
+    .first { font-size: min(1.15rem, 4.8vw); }
     .seven { font-size: min(calc(100cqi / 5.5), 12svh); }
     .box7 { margin-block: clamp(16px, 3vh, 28px) clamp(20px, 4vh, 36px); }
     .cap { right: auto; left: var(--gutter); top: clamp(16px, 3vh, 24px); bottom: auto; }

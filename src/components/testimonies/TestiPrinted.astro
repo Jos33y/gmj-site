@@ -1,21 +1,24 @@
 ---
-// Testimonies, 01: what God has done. The page is Praise, so it takes the homepage's praise colours
+// Testimonies, 02: God answered them (was 01 until 18 Dec). The page is Praise, so it takes the homepage's praise colours
 // (gold ground, plum type), the page after Pray's blue. The four testimonies the ministry printed in
 // the 15th Anniversary brochure open on their answer, in their own words, in Anton; the whole
 // testimony opens in place (details, so it works without script). An open testimony takes the full
 // row so its words read at a proper measure.
 import { anniversaryTestimonies } from '@/content/testimonies';
+// The healing testimony goes last here until the Prophet approves it (the homepage never shows it).
+const healed = (t: { title: string }) => t.title.startsWith('Healed of breast cancer');
+const list = [...anniversaryTestimonies.filter((t) => !healed(t)), ...anniversaryTestimonies.filter(healed)];
 ---
 <section class="tp" aria-labelledby="tp-h" data-tp>
   <div class="wrap">
     <div class="head">
-      <p class="chap"><b>01</b>Testimonies</p>
-      <h1 id="tp-h" class="say">What God has done.</h1>
-      <p class="lead-in">Read them, then <a href="#share">tell yours</a>.</p>
+      <p class="chap"><b>02</b>Answered</p>
+      <h2 id="tp-h" class="say">God answered them.</h2>
+      <p class="lead-in">In their own words. Then <a href="#share">tell yours</a>.</p>
     </div>
 
     <ol class="grid">
-      {anniversaryTestimonies.map((t, i) => (
+      {list.map((t, i) => (
         <li class="card">
           <p class="who">{t.who}</p>
           <p class="line">“{t.line}”</p>
@@ -29,10 +32,10 @@ import { anniversaryTestimonies } from '@/content/testimonies';
     </ol>
 
     <div class="reader" data-reader>
-      {anniversaryTestimonies.map((t, i) => (
+      {list.map((t, i) => (
         <article class="whole" id={`tp-${i + 1}`} aria-labelledby={`tp-${i + 1}-h`} tabindex="-1">
           <div class="w-head">
-            <h2 id={`tp-${i + 1}-h`} class="title">{t.title}</h2>
+            <h3 id={`tp-${i + 1}-h`} class="title">{t.title}</h3>
             <button class="close" type="button" data-close>Close</button>
           </div>
           <blockquote>{t.text.split('\n').map((para) => <p>{para}</p>)}</blockquote>

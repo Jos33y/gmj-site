@@ -1,5 +1,6 @@
 ---
-// Testimonies, 02: tell yours. Plum ground, gold for the action, after the gold of 01 (the Praise pair).
+// Testimonies, 01: tell yours, the page's opening (Joseey, 18 Dec: the strongest section leads). Plum ground,
+// gold for the action; the printed testimonies follow in gold (the Praise pair).
 // Built like the Pray request so the two read as one family: two steps that fit a short laptop
 // screen. A member giving his testimony in the hall (catalogue 125) runs off the left edge, his face at
 // the top, dissolving down into the plum so the heading sits on clean colour. First, write it or record it (two equal choices with hand-drawn icons; writing goes straight
@@ -15,12 +16,12 @@ const ph = photos.testimonyOrange;
 ---
 <section class="ts" id="share" aria-labelledby="share-h" data-ts>
   <div class="frame" aria-hidden="true">
-    <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="(max-width: 899px) 100vw, 48vw" formats={['avif', 'webp']} loading="lazy" />
+    <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="(max-width: 899px) 100vw, 48vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
   </div>
   <div class="wrap in">
     <div class="side">
-      <p class="chap"><b>02</b>Tell yours</p>
-      <h2 id="share-h" class="say">Tell what God has done.</h2>
+      <p class="chap"><b>01</b>Tell yours</p>
+      <h1 id="share-h" class="say">Tell what God has done.</h1>
       <blockquote class="verse">
         <p set:html={verseHtml(verse.text)} />
         <footer>Revelation 12:11</footer>
