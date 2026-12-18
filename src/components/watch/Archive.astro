@@ -173,8 +173,10 @@ const moreOn = rest.find((p) => p.kind === kind);
   .more-progs summary { list-style: none; }
   .more-progs summary::-webkit-details-marker { display: none; }
   .more-progs[open] summary svg { transform: rotate(180deg); }
-  .more-progs ul { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; list-style: none; margin: 0; padding: 6px; min-width: 15rem; background: #fff; border-radius: 16px; box-shadow: inset 0 0 0 1px rgb(20 1 3 / 0.08), 0 18px 40px rgb(20 1 3 / 0.18); }
-  .more-progs li a { display: flex; justify-content: space-between; gap: 16px; padding: 10px 12px; border-radius: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .more-progs ul { position: absolute; top: calc(100% + 6px); left: 0; z-index: 5; list-style: none; margin: 0; padding: 6px; width: max-content; min-width: 14rem; display: grid; gap: 2px; background: #fff; border-radius: 16px; box-shadow: inset 0 0 0 1px rgb(20 1 3 / 0.08), 0 18px 40px rgb(20 1 3 / 0.18); }
+  /* Name on the left, count on the right, sharing one baseline. */
+  .more-progs li a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 20px; padding: 12px 12px; line-height: 20px; border-radius: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .more-progs li a .n { text-align: right; min-width: 2ch; }
   .more-progs li a:hover { background: #F4F0F0; }
   .more-progs li a[aria-current='page'] { background: var(--blood); color: #fff; }
   .more-progs li a[aria-current='page'] .n { color: rgb(255 255 255 / 0.78); }
