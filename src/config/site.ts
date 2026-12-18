@@ -37,6 +37,7 @@ export const site = {
   channels: {
     youtube: 'https://www.youtube.com/@goodmorningjesusministry',
     facebook: 'https://www.facebook.com/goodmorningjesusministry',
+    youtubeChannelId: 'UCPDFaej37me94BAemsV7iKQ', // for the live embed on Watch
   },
   // The mountain's own order: prayer first. The blog is in the footer.
   nav: [

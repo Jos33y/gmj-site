@@ -58,7 +58,7 @@ const jsonLd = s ? JSON.stringify({
 ---
 {p && (
   <Page title={`${p.label} services`} description={description}>
-    <WatchIntro crumb title={p.label} lead={`${p.blurb} ${countOf(kind!, plist.length)} since ${plist[plist.length - 1]!.date.slice(0, 4)}.`} latest={plist[0]!} />
+    <WatchIntro crumb kind={kind} title={p.label} lead={`${p.blurb} ${countOf(kind!, plist.length)} since ${plist[plist.length - 1]!.date.slice(0, 4)}.`} latest={plist[0]!} />
     <Archive kind={kind} />
   </Page>
 )}

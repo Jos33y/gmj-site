@@ -1,44 +1,191 @@
 ---
-// Top of the Watch pages: what this is, when the next stream is, and the latest service ready to play.
+// Top of the Watch pages: On air. A dark room lit by the latest service's own thumbnail (whatever colours the
+// media team chose this time), the loud line saying what is live, next or just ended, the week's next streams,
+// and the ways to watch: here, on YouTube, on Facebook. The line is worked out at build time for no-JS
+// visitors and again every 30 seconds in the browser (src/lib/watch/onair.ts).
 import Player from '@/components/watch/Player.astro';
-import NextLive from '@/components/watch/NextLive.astro';
 import type { Service } from '@/lib/watch/parse';
 import { site } from '@/config/site';
+import { onAir, weekday } from '@/lib/watch/onair';
+import { fmtTime } from '@/lib/schedule/format';
 
-interface Props { title: string; lead: string; latest: Service; crumb?: boolean }
-const { title, lead, latest, crumb } = Astro.props;
+const dayNum = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'Africa/Lagos' }).format(d);
+interface Props { title: string; lead: string; latest: Service; crumb?: boolean; kind?: string | null }
+const { title, lead, latest, crumb, kind } = Astro.props;
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${latest.date}T12:00:00Z`));
+const latestTitle = latest.title === latest.programme ? latest.programme : latest.title;
+const now = new Date();
+const a = onAir(now, kind ?? undefined);
+const liveSrc = `https://www.youtube-nocookie.com/embed/live_stream?channel=${site.channels.youtubeChannelId}&autoplay=1`;
+const fb = `${site.channels.facebook}/live_videos`;
 ---
-<section class="intro tone tone-crimson">
+<section class="onair" aria-labelledby="onair-h" data-onair data-kind={kind ?? ''} data-live-src={liveSrc} data-state={a?.state ?? 'none'}>
+  {latest.thumb && <img class="glow" src={latest.thumb} alt="" width="1280" height="720" aria-hidden="true" loading="eager" decoding="async" onerror="this.remove()" />}
   <div class="wrap grid">
     <div class="copy">
-      {crumb ? <p class="crumb small"><a href="/watch">Watch</a></p> : <p class="chap"><b>01</b> Streamed live</p>}
-      <h1 class="loud-h">{title}{title.endsWith('.') ? '' : '.'}</h1>
-      <p class="lead">{lead}</p>
-      <NextLive />
-      <div class="actions">
-        <a class="btn" href={`${site.channels.youtube}?sub_confirmation=1`} rel="noopener">Subscribe on YouTube</a>
+      {crumb && <p class="crumb small"><a href="/watch">Watch</a><span aria-hidden="true">/</span><span>{title}</span></p>}
+      <h1 id="onair-h" class="visually-hidden">{crumb ? `${title}: every service` : 'Watch services from Mountain in the City'}</h1>
+      <p class="chap state"><b>01</b><span class="dot" aria-hidden="true"></span><span data-o-label>{a?.state === 'live' ? 'Live now' : a?.state === 'ended' ? 'Just ended' : 'Next live'}</span></p>
+      <p class="big loud-h" data-o-big>{a ? a.big : 'Every service, live.'}</p>
+      <div class="what">
+        <p class="w-prog" data-o-what>{a?.what}</p>
+        <p class="w-theme" data-o-theme hidden={!a?.theme}>{a?.theme}</p>
+        <p class="w-when small" data-o-when>{a?.when}</p>
+        <p class="again" data-o-again hidden={a?.state !== 'ended'}><a href={`${site.channels.youtube}/streams`} rel="noopener">Watch it again on YouTube</a></p>
+      </div>
+
+      <div class="acts">
+        <a class="btn" href={`${site.channels.youtube}?sub_confirmation=1`} rel="noopener" data-o-sub>Subscribe on YouTube</a>
+        <a class="btn-line" href={fb} rel="noopener">Live on Facebook</a>
       </div>
     </div>
-    <div class="latest">
-      <Player service={latest} eager />
-      <p class="l-cap small">Latest: <a href={`/watch/${latest.slug}`}>{latest.title === latest.programme ? latest.programme : latest.title}</a>, {day}</p>
+
+    <div class="screen-col">
+      <div class="screen" data-o-screen>
+        <Player service={latest} eager />
+        <p class="cap small" data-o-cap><span class="tag" data-o-tag>Latest</span> <a href={`/watch/${latest.slug}`}>{latestTitle}</a>, {day}</p>
+      </div>
+
+      {a && a.week.length > 0 && (
+        <ol class="week" aria-label="The next live streams" data-o-week>
+          {a.week.map((s) => (
+            <li class:list={{ on: s.on, first: s.first }}>
+              <span class="wk-day">{weekday(s.start, 'short')} {dayNum(s.start)}</span>
+              <span class="wk-time">{fmtTime(s.start)}</span>
+              <span class="wk-what">{s.label || s.title}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   </div>
+  {crumb && <p class="wrap lead-line small">{lead}</p>}
 </section>
 
+<script>
+  import { onAir, countdown, localNote, weekday } from '@/lib/watch/onair';
+  import { fmtTime } from '@/lib/schedule/format';
+  import { lagos } from '@/lib/schedule/engine';
+
+  const root = document.querySelector<HTMLElement>('[data-onair]');
+  if (root) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
+    const offset = at ? lagos(at[1]!, at[2]!).getTime() - Date.now() : 0;
+    const kind = root.dataset.kind || undefined;
+    const week = root.querySelector<HTMLOListElement>('[data-o-week]');
+    let liveSet = false;
+
+    function update() {
+      const now = new Date(Date.now() + offset);
+      const a = onAir(now, kind);
+      root!.dataset.state = a?.state ?? 'none';
+      if (!a) return;
+      $('[data-o-label]').textContent = a.state === 'live' ? 'Live now' : a.state === 'ended' ? 'Just ended' : 'Next live';
+      $('[data-o-big]').textContent = a.big;
+      $('[data-o-what]').textContent = a.what;
+      const th = $('[data-o-theme]'); th.textContent = a.theme ?? ''; th.hidden = !a.theme;
+      const extra = a.state === 'next' ? [countdown(a.stream.start, now), localNote(a.stream.start)] : a.state === 'live' ? [localNote(a.stream.end).replace('That is', 'It ends at')] : [];
+      $('[data-o-when]').textContent = [a.when, ...extra].filter(Boolean).join(' ');
+      $('[data-o-again]').hidden = a.state !== 'ended';
+      // Live: the screen's play button plays the live stream, here on the page.
+      const poster = root!.querySelector<HTMLButtonElement>('[data-play]');
+      if (poster && a.state === 'live' && !liveSet) {
+        liveSet = true;
+        poster.dataset.src = root!.dataset.liveSrc!;
+        poster.setAttribute('aria-label', `Play the live stream: ${a.what}`);
+        $('[data-o-cap]').innerHTML = '<span class="tag live">Live</span> Press play to watch it here';
+      }
+      if (week) week.replaceChildren(...a.week.map((s) => {
+        const li = document.createElement('li');
+        li.className = [s.on ? 'on' : '', s.first ? 'first' : ''].join(' ').trim();
+        for (const [c, t] of [['wk-day', `${weekday(s.start, 'short')} ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'Africa/Lagos' }).format(s.start)}`], ['wk-time', fmtTime(s.start)], ['wk-what', s.label || s.title]]) {
+          const sp = document.createElement('span'); sp.className = c!; sp.textContent = t!; li.append(sp);
+        }
+        return li;
+      }));
+    }
+    update();
+    setInterval(update, 30000);
+  }
+</script>
+
 <style>
-  .intro { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
-  .grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
-  .copy { display: grid; gap: var(--space-4); align-content: start; }
-  .lead { max-width: 40ch; color: var(--t-ink); }
-  h1 { max-width: 12ch; }
-  .crumb a { color: var(--night-text-muted); text-decoration: none; }
+  /* A dark room. The colour comes from the screen, so any flyer belongs. */
+  .onair { position: relative; overflow: clip; isolation: isolate; background: var(--blood); color: #fff; padding: clamp(28px, min(4vw, 6.5svh), 64px) var(--gutter) clamp(28px, min(4vw, 6svh), 56px); --muted: rgb(255 255 255 / 0.88); }
+  .onair :focus-visible { outline-color: var(--gold); }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: clamp(24px, 4.5vw, 72px); align-items: center; }
+  .copy { display: grid; gap: clamp(10px, 1.6svh, 16px); align-content: center; position: relative; z-index: 1; }
+  .crumb { display: flex; gap: 8px; color: rgb(255 255 255 / 0.88); font-weight: 600; }
+  .crumb a { color: inherit; text-decoration: none; }
   .crumb a:hover { text-decoration: underline; }
-  .actions { margin-top: var(--space-2); }
-  .latest { display: grid; gap: var(--space-3); }
-  .l-cap { color: var(--night-text-muted); }
-  .l-cap a { color: var(--t-ink); text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
-  .latest :global(.player) { border-radius: 14px; overflow: hidden; box-shadow: var(--box-lift); }
-  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+  .state { align-items: center; color: var(--gold); font-weight: 700; }
+  .state b { color: #fff; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); flex: none; }
+  [data-state='live'] .state { color: #fff; }
+  [data-state='live'] .dot { background: #FF3B3F; box-shadow: 0 0 0 0 rgb(255 59 63 / 0.7); animation: onair-pulse 1.6s ease-out infinite; }
+  [data-state='ended'] .dot { background: rgb(255 255 255 / 0.6); }
+  .big { font-size: clamp(2.8rem, min(6vw, 12.5svh), 6.4rem); line-height: 0.92; max-width: 11ch; margin-top: -4px; }
+  [data-state='live'] .big { color: #fff; }
+  .what { display: grid; gap: 6px; max-width: 34rem; }
+  .w-prog { font-weight: 700; font-size: var(--step-lead); line-height: 1.3; }
+  .w-theme { font: 500 clamp(1.15rem, 0.95rem + 0.6vw, 1.5rem) / 1.3 var(--font-display); color: var(--gold); text-wrap: balance; }
+  .w-when { color: rgb(255 255 255 / 0.88); }
+  .again a { font-weight: 700; color: #fff; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  .acts { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 6px; }
+  .acts .btn { background: #fff; color: var(--blood); }
+  .acts .btn:hover { background: var(--gold); }
+  .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.6); color: #fff; font-weight: 600; text-decoration: none; }
+  .btn-line:hover { background: #fff; color: var(--blood); box-shadow: none; }
+
+  /* The screen, and its light on the room: the same picture, blown up and blurred behind it. */
+  .screen-col { position: relative; display: grid; gap: 14px; }
+  .screen { position: relative; isolation: isolate; }
+  /* The room's light: the screen's own picture, blown up and blurred across the section, strongest behind the screen. */
+  .glow { position: absolute; z-index: -1; top: -15%; bottom: -15%; left: 22%; right: -12%; width: auto; height: auto; max-width: none; object-fit: cover; object-position: 50% 50%; filter: blur(70px) saturate(1.7) brightness(1.05); opacity: 0.85; pointer-events: none; transform: translateZ(0); -webkit-mask: radial-gradient(60% 62% at 62% 50%, #000 30%, transparent 100%); mask: radial-gradient(60% 62% at 62% 50%, #000 30%, transparent 100%); }
+  [data-state='live'] .glow { animation: onair-breathe 4s ease-in-out infinite; }
+  .screen :global(.frame) { border-radius: 14px; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 60px rgb(0 0 0 / 0.55); }
+  .screen :global(.play) { width: clamp(64px, 12cqi, 96px); box-shadow: 0 8px 30px rgb(0 0 0 / 0.4); }
+  .screen :global(.poster) { align-items: center; justify-items: center; grid-template-columns: 1fr; }
+  .screen :global(.poster:has(.thumb)::after) { background: rgb(0 0 0 / 0.12); }
+  /* What is on the screen, written on its foot. */
+  .screen :global(.frame) { container-type: inline-size; }
+  .cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 28px 16px 12px; border-radius: 0 0 14px 14px; background: linear-gradient(0deg, rgb(0 0 0 / 0.78), transparent); color: #fff; pointer-events: none; }
+  .cap :global(.tag) { margin-right: 6px; }
+  .cap a { color: #fff; font-weight: 600; text-decoration-color: var(--gold); text-decoration-thickness: 2px; pointer-events: auto; }
+  .cap :global(.tag) { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--gold); color: var(--blood); font: 400 0.95rem / 1.2 var(--font-loud); text-transform: uppercase; letter-spacing: 0.04em; }
+  .cap :global(.tag.live) { background: #FF3B3F; color: #fff; }
+  [data-state='live'] .screen :global(.play) { background: #FF3B3F; color: #fff; }
+
+  /* The next streams, as a strip of glass under the screen. */
+  .week { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 16px; overflow: hidden; background: rgb(20 1 3 / 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); position: relative; }
+  .week :global(li) { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; padding: 9px 14px; align-content: start; align-items: baseline; }
+  .week :global(.wk-what) { grid-column: 1 / -1; }
+  .week :global(li + li) { box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.12); }
+  .week :global(.wk-day) { font: 400 1.15rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.02em; color: rgb(255 255 255 / 0.88); }
+  .week :global(.wk-time) { font-weight: 700; font-size: var(--step-small); }
+  .week :global(.wk-what) { font-size: var(--step-caption); color: rgb(255 255 255 / 0.88); line-height: 1.3; }
+  .week :global(li.first) { background: rgb(246 185 43 / 0.14); }
+  .week :global(li.first .wk-day) { color: var(--gold); }
+  .week :global(li.on .wk-day) { color: #FF6B6F; }
+
+  .lead-line { position: relative; margin-top: clamp(16px, 2.5svh, 28px); color: rgb(255 255 255 / 0.88); }
+
+  @keyframes onair-pulse { to { box-shadow: 0 0 0 12px rgb(255 59 63 / 0); } }
+  @keyframes onair-breathe { 50% { opacity: 0.85; } }
+  @media (prefers-reduced-motion: reduce) { .glow { animation: none !important; } }
+
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+    .glow { left: -20%; right: -20%; top: 30%; bottom: -10%; -webkit-mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); }
+  }
+  @media (max-width: 600px) {
+    .cap { position: static; padding: 10px 2px 0; background: none; }
+    .week { grid-template-columns: 1fr 1fr; }
+    .week :global(li:nth-child(3)) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
+    .week :global(li:nth-child(4)) { box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.12); }
+    .acts > * { flex: 1 1 100%; justify-content: center; }
+  }
 </style>
