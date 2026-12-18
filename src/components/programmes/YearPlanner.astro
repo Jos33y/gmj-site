@@ -1,0 +1,209 @@
+---
+// 03 The year: the ministry's year planner, set like the insert a church prints in its almanac.
+// Along the top, the whole year as one ribbon with every season at its true length; under it, one
+// row per season with its dates, what it is and a way to keep it: each date can go into the
+// visitor's own calendar, or the whole year at once (/year.ics). Dates not yet announced say so.
+import { Image } from 'astro:assets';
+import { site } from '@/config/site';
+import { lagos, addDays } from '@/lib/schedule/engine';
+import { plannerYear, yearEntries, spanText, weekdayOf, dayOfYear, type Span, type YearEntry } from '@/lib/schedule/year';
+import hoursImg from '@/assets/photos/year-72-hours.jpg';
+import covenantImg from '@/assets/photos/year-covenant.jpg';
+import anniversaryImg from '@/assets/photos/year-anniversary.jpg';
+
+const y = plannerYear(new Date());
+const entries = yearEntries(y);
+const len = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 86400e3;
+const pct = (d: string) => `${(dayOfYear(d) / len) * 100}%`;
+const width = (s: Span) => `${((dayOfYear(s.end) - dayOfYear(s.start) + 1) / len) * 100}%`;
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  .map((name, m) => ({ name, d: `${y}-${String(m + 1).padStart(2, '0')}-01` }));
+
+const where = `${site.address.street}, ${site.address.area}, ${site.address.city}`;
+const compact = (d: string) => d.replace(/-/g, '');
+const utc = (t: Date) => t.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const gcal = (e: YearEntry, s: Span, details: string) => {
+  let dates = `${compact(s.start)}/${compact(addDays(s.end, 1))}`;
+  if (e.time) {
+    const start = lagos(s.start, e.time.start);
+    let end = lagos(s.end, e.time.end);
+    if (end <= start) end = lagos(addDays(s.end, 1), e.time.end);
+    dates = `${utc(start)}/${utc(end)}`;
+  }
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.name)}&dates=${dates}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(where)}&ctz=Africa/Lagos`;
+};
+
+type Row = { e: YearEntry; tone: string; when: string; text: string; link: { href: string; label: string }; art: { img?: ImageMetadata; alt?: string; pos?: string; big?: string; small?: string } };
+const by = Object.fromEntries(entries.map((e) => [e.id, e])) as Record<YearEntry['id'], YearEntry>;
+const first = (e: YearEntry) => e.dates[0]!;
+const rows: Row[] = [
+  { e: by.shiloh, tone: 'plum', when: `${weekdayOf(first(by.shiloh).start)} ${spanText(first(by.shiloh))}`,
+    text: '21 days of prayer and fasting to open the year, with sessions on the mountain morning, afternoon, evening and midnight.',
+    link: { href: '/watch/shiloh', label: 'Watch Shiloh services' }, art: { big: '21', small: 'days' } },
+  { e: by.hours, tone: 'gold', when: 'Tap a date to add it to your calendar.',
+    text: 'The 3-Day Programme in the third week of March, June, September and December: Wednesday from 7:00am, Thursday from 6:00am, the Friday vigil from 9:00pm till dawn.',
+    link: { href: '/watch/3-day-programme', label: 'Watch the 3-Day Programme' },
+    art: { img: hoursImg, alt: 'Prophet S.S.A. Oruku ministering to members in blue during the 3-Day Programme', pos: '30% 40%' } },
+  { e: by.covenant, tone: 'red', when: by.covenant.announced ? spanText(first(by.covenant)) : 'Mid-May. Dates to be announced.',
+    text: 'A week of mercy on the mountain, Monday to Saturday, opened by a rally through the streets of Abule Egba.',
+    link: { href: '/covenant-of-his-mercy', label: 'Every year of the Covenant' },
+    art: { img: covenantImg, alt: 'Women in white and green praying with their eyes closed during the Covenant of His Mercy', pos: '50% 35%' } },
+  { e: by.anniversary, tone: 'royal', when: by.anniversary.announced ? spanText(first(by.anniversary)) : `${weekdayOf(first(by.anniversary).start)} 11 November. Programme to be announced.`,
+    text: `${y - 2011} years since the ministry was called on 11 November 2011. The family gives thanks on the mountain and on the streets of Abule Egba.`,
+    link: { href: '/anniversary', label: 'Every anniversary' },
+    art: { img: anniversaryImg, alt: 'Preaching at the pulpit beneath the 15th Anniversary banners', pos: '62% 30%' } },
+  { e: by.crossover, tone: 'blood', when: `${weekdayOf(first(by.crossover).start)} 31 December, 9:00pm till dawn`,
+    text: `The family crosses into ${y + 1} in prayer, on the mountain and online.`,
+    link: { href: '/watch/cross-over', label: 'Watch past Cross Over services' }, art: { big: '31', small: 'December' } },
+];
+const note: Record<string, string> = Object.fromEntries(rows.map((r) => [r.e.id, r.text]));
+---
+<section class="planner" aria-labelledby="yp-h" data-planner data-year={y}>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="chap"><b>03</b> The year</p>
+        <h2 id="yp-h" class="loud-m">{y} on the mountain.</h2>
+        <p class="sub">The big dates of the year, in Lagos time. Save them now.</p>
+      </div>
+      <a class="save" href="/year.ics" download={`${site.place} ${y}.ics`}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        Save the whole year to my calendar
+      </a>
+    </div>
+
+    <div class="ribbon" aria-hidden="true">
+      <div class="track">
+        {months.map((m) => <span class="tick" style={`left:${pct(m.d)}`}></span>)}
+        {rows.map((r) => [
+          ...r.e.dates.map((s) => <span class={`bar t-${r.tone}`} style={`left:${pct(s.start)};width:${width(s)}`}></span>),
+          ...(r.e.approx && !r.e.dates.length ? [<span class={`bar tba t-${r.tone}`} style={`left:${pct(r.e.approx.start)};width:${width(r.e.approx)}`}></span>] : []),
+        ])}
+        <span class="today" data-today hidden></span>
+      </div>
+      <div class="mlabels">{months.map((m) => <span style={`left:${pct(m.d)}`}>{m.name}</span>)}</div>
+    </div>
+
+    <ol class="rows">
+      {rows.map((r) => (
+        <li class={`row t-${r.tone}`} id={`yp-${r.e.id}`} data-starts={r.e.dates[0] ? lagos(r.e.dates[0].start, r.e.time?.start ?? '00:00').toISOString() : undefined}>
+          <p class="r-month">{r.e.month}</p>
+          <div class="r-main">
+            <h3 class="r-name">{r.e.name} <span class="stamp" data-soon hidden></span></h3>
+            {r.e.id === 'hours'
+              ? <ul class="chips">{r.e.dates.map((s) => (
+                  <li><a class="chip" href={gcal(r.e, s, note.hours!)} target="_blank" rel="noopener" aria-label={`Add ${r.e.name}, ${spanText(s)}, to my calendar`}>
+                    {spanText(s)}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+                  </a></li>))}</ul>
+              : <p class="r-when">{r.when}</p>}
+            {r.e.id === 'hours' && <p class="r-hint">{r.when}</p>}
+            <p class="r-text">{r.text}</p>
+            <p class="r-acts">
+              {r.e.id !== 'hours' && r.e.dates.length > 0 && <a class="r-add" href={gcal(r.e, first(r.e), r.text)} target="_blank" rel="noopener">Add to my calendar</a>}
+              <a class="r-link" href={r.link.href}>{r.link.label}</a>
+            </p>
+          </div>
+          <div class="r-art">
+            {r.art.img
+              ? <Image src={r.art.img} alt={r.art.alt!} widths={[420, 760]} sizes="(max-width: 760px) 100vw, 22rem" style={`object-position:${r.art.pos}`} loading="lazy" />
+              : <p class="num"><span>{r.art.big}</span>{r.art.small}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { lagos } from '@/lib/schedule/engine';
+
+  const root = document.querySelector<HTMLElement>('[data-planner]');
+  if (root) {
+    const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
+    const now = at ? lagos(at[1]!, at[2]!) : new Date();
+    const y = Number(root.dataset.year);
+    // Today on the ribbon, when the planner's year is under way.
+    const start = Date.UTC(y, 0, 1) - 3600e3, end = Date.UTC(y + 1, 0, 1) - 3600e3;
+    if (now.getTime() >= start && now.getTime() < end) {
+      const t = root.querySelector<HTMLElement>('[data-today]')!;
+      t.style.left = `${((now.getTime() - start) / (end - start)) * 100}%`;
+      t.hidden = false;
+    }
+    // A season starting within two months says how soon.
+    root.querySelectorAll<HTMLElement>('.row[data-starts]').forEach((row) => {
+      const days = Math.ceil((Date.parse(row.dataset.starts!) - now.getTime()) / 86400e3);
+      if (days < 1 || days > 60) return;
+      const s = row.querySelector<HTMLElement>('[data-soon]')!;
+      s.textContent = days === 1 ? 'Begins tomorrow' : `Begins in ${days} days`;
+      s.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  /* The page of the planner: white paper, rules between the seasons, each season's colour at its edge. */
+  .planner { background: #fff; color: var(--blood); padding: clamp(40px, min(6vw, 9svh), 88px) var(--gutter); }
+  .planner :focus-visible { outline-color: var(--royal); }
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 32px; }
+  .head > div { display: grid; gap: 10px; }
+  .sub { color: rgb(20 1 3 / 0.82); }
+  .save { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: var(--radius-pill); background: var(--royal-deep); color: #fff; font-weight: 700; text-decoration: none; }
+  .save:hover { background: var(--royal); }
+
+  .t-plum { --c: var(--plum); --on: #fff; }
+  .t-gold { --c: var(--gold); --on: var(--plum); }
+  .t-red { --c: var(--crimson); --on: #fff; }
+  .t-royal { --c: var(--royal); --on: #fff; }
+  .t-blood { --c: var(--blood); --on: #fff; }
+
+  /* The year in one line. */
+  .ribbon { margin-top: clamp(24px, 4vw, 40px); }
+  .track { position: relative; height: 22px; border-radius: 6px; background: #F1F3F8; }
+  .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(20 1 3 / 0.14); }
+  .tick:first-child { display: none; }
+  .bar { position: absolute; top: 3px; bottom: 3px; min-width: 7px; border-radius: 4px; background: var(--c); }
+  .bar.tba { background: repeating-linear-gradient(135deg, var(--c) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1.5px var(--c); }
+  .t-gold.bar { box-shadow: inset 0 0 0 1px rgb(20 1 3 / 0.25); }
+  .today { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--seal-red); }
+  .mlabels { position: relative; height: 1.3rem; margin-top: 8px; }
+  .mlabels span { position: absolute; padding-left: 4px; font: 400 0.95rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.04em; color: rgb(20 1 3 / 0.7); }
+
+  /* One row per season. */
+  .rows { list-style: none; padding: 0; margin-top: clamp(20px, 3vw, 32px); border-top: 2px solid var(--blood); }
+  .row { position: relative; display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) minmax(0, 22rem); gap: 10px clamp(20px, 3vw, 40px); align-items: start; padding: clamp(18px, 2.4vw, 26px) 0 clamp(18px, 2.4vw, 26px) 22px; border-bottom: 1px solid rgb(20 1 3 / 0.16); }
+  .row::before { content: ''; position: absolute; left: 0; top: clamp(18px, 2.4vw, 26px); bottom: clamp(18px, 2.4vw, 26px); width: 6px; border-radius: 3px; background: var(--c); }
+  .r-month { font: 400 clamp(1.5rem, 1.1rem + 1vw, 2.1rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.02em; padding-top: 4px; }
+  .r-main { display: grid; gap: 8px; align-content: start; }
+  .r-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font: 500 clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem) / 1.1 var(--font-display); }
+  .stamp { padding: 5px 12px; border-radius: var(--radius-pill); background: var(--seal-red); color: #fff; font: 700 var(--step-small) / 1.2 var(--font-body, inherit); }
+  .r-when { font-weight: 700; font-size: var(--step-lead); }
+  .r-hint { font-size: var(--step-small); color: rgb(20 1 3 / 0.78); }
+  .r-text { color: rgb(20 1 3 / 0.85); max-width: 40rem; }
+  .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px 0 18px; border-radius: var(--radius-pill); background: var(--gold); color: var(--plum); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .chip:hover { background: var(--plum); color: #fff; }
+  .r-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 4px; }
+  .r-add { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: var(--radius-pill); background: var(--blood); color: #fff; font-weight: 700; text-decoration: none; }
+  .r-add:hover { background: var(--seal-red); }
+  .r-link { font-weight: 700; color: var(--blood); text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .r-art { aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: var(--c); }
+  .r-art :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .num { height: 100%; display: grid; place-content: center; justify-items: center; color: var(--on); font: 400 1.15rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.08em; }
+  .num span { font-size: clamp(5rem, 3.5rem + 4vw, 8rem); line-height: 0.85; letter-spacing: 0; }
+
+  /* Tablets and phones: the picture first, then the words, the month above the name. */
+  @media (max-width: 900px) {
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); }
+    .r-month { grid-column: 1; }
+    .r-main { grid-column: 1; }
+    .r-art { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  @media (max-width: 640px) {
+    .row { grid-template-columns: minmax(0, 1fr); padding-left: 18px; }
+    .r-art { grid-column: 1; grid-row: 1; aspect-ratio: 16 / 9; }
+    .num span { font-size: 4.6rem; }
+    .save { width: 100%; justify-content: center; }
+    .mlabels span { font-size: 0.8rem; padding-left: 2px; }
+    .mlabels span:nth-child(even) { visibility: hidden; }
+  }
+</style>

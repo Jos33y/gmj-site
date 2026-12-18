@@ -105,7 +105,7 @@ export const seasons: SeasonEvent[] = [
   {
     id: 'shiloh-2027', kind: 'shiloh', title: 'Shiloh Experience',
     theme: '21 Days Prayer and Fasting',
-    start: '2027-01-02', end: '2027-01-22', // CONFIRM: 21 days ending with the January programme
+    start: '2027-01-02', end: '2027-01-22', // confirmed (Joseey, 18 Dec 2026): Shiloh always runs 21 days from 2 January
     dailySessions: [
       { label: 'Morning', start: '07:00', end: '09:00' },
       { label: 'Afternoon', start: '12:00', end: '15:00' },
