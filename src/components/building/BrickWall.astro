@@ -1,0 +1,144 @@
+---
+// Building 04: the wall, in the shape of the new house's front (body, glass gable, the cross from the
+// model on top). Confirmed names fill it from the foundation up as gold blocks; the next block after the
+// last name says YOUR NAME and opens the pledge. Names only, never amounts. The browser lays the wall
+// again for its own width (a long name always gets a block wide enough) and whenever the names arrive.
+// No-JS shows the empty house with the YOUR NAME block. On view the courses rise from the foundation.
+import { layWall } from '@/lib/wall';
+import { site } from '@/config/site';
+
+const courses = layWall([], 68);
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+---
+<section class="bw tone tone-plum" aria-labelledby="w-h" data-bw>
+  <div class="wrap">
+    <div class="whead">
+      <div>
+        <p class="chap"><b>04</b> The wall</p>
+        <h2 id="w-h" class="loud-m">Every name, a block.</h2>
+      </div>
+      <p class="note" data-wall-note aria-live="polite">The first names go up as transfers are confirmed. Yours could be one of them. Names only, never amounts.</p>
+    </div>
+
+    <div class="house" data-house>
+      <svg class="cross" viewBox="0 0 24 34" width="24" height="34" aria-hidden="true"><path d="M10 0h4v10h10v4H14v20h-4V14H0v-4h10z" fill="currentColor" /></svg>
+      <div class="courses" data-courses>
+        {courses.map((c, i) => (
+          <div class:list={['course', { gable: c.gable }]} style={`--w:${c.w};--i:${courses.length - 1 - i}`}>
+            {c.blocks.map((b) => b.kind === 'you'
+              ? <a class="b you" href="#pledge" style={`--u:${b.u}`}><span class="caret" aria-hidden="true"></span>Your name</a>
+              : <span class="b ghost" style={`--u:${b.u}`} aria-hidden="true"></span>)}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <button type="button" class="all" data-all hidden></button>
+    <p class="after">Giving from outside Nigeria? Call <a href={tel(site.helplines[0])}>{site.helplines[0]}</a> for transfer details.</p>
+  </div>
+</section>
+
+<script>
+  import { layWall, type WallName, type Course } from '@/lib/wall';
+  import { brickWall, prayConfigured } from '@/lib/pray/api';
+
+  const root = document.querySelector<HTMLElement>('[data-bw]');
+  if (root) {
+    const box = root.querySelector<HTMLElement>('[data-courses]')!;
+    const note = root.querySelector<HTMLElement>('[data-wall-note]')!;
+    let names: WallName[] = [];
+    let cap = 0;
+    const el = (tag: string, cls: string, u?: number) => { const e = document.createElement(tag); e.className = cls; if (u) e.style.setProperty('--u', String(u)); return e; };
+    const draw = (courses: Course[]) => {
+      box.replaceChildren(...courses.map((c, i) => {
+        const row = el('div', c.gable ? 'course gable' : 'course');
+        row.style.setProperty('--w', String(c.w));
+        row.style.setProperty('--i', String(courses.length - 1 - i));
+        row.append(...c.blocks.map((b) => {
+          if (b.kind === 'ghost') { const g = el('span', 'b ghost', b.u); g.setAttribute('aria-hidden', 'true'); return g; }
+          if (b.kind === 'you') { const a = el('a', 'b you', b.u) as HTMLAnchorElement; a.href = '#pledge'; const k = el('span', 'caret'); k.setAttribute('aria-hidden', 'true'); a.append(k, 'Your name'); return a; }
+          const n = el('span', 'b name', b.u);
+          const t = document.createElement('b'); t.textContent = b.text!; n.append(t);
+          if (b.place) { const p = document.createElement('small'); p.textContent = b.place; n.append(p); }
+          return n;
+        }));
+        return row;
+      }));
+    };
+    // Capacity of a full course in units (about a rem each), from the wall's real width.
+    const lay = () => {
+      const c = Math.max(16, Math.floor(box.clientWidth / parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.9));
+      if (c === cap) return;
+      cap = c;
+      const courses = layWall(names, cap);
+      draw(courses);
+      // Phones: a long wall shows its top (the gable, YOUR NAME and the newest names), the rest on request.
+      const KEEP = 16;
+      const long = courses.length > KEEP + 2 && cap < 36 && !shown;
+      box.classList.toggle('cut', long);
+      all.hidden = !long;
+      if (long) all.textContent = `Show the whole wall, all ${names.length.toLocaleString('en-GB')} names`;
+    };
+    let shown = false;
+    const all = root.querySelector<HTMLButtonElement>('[data-all]')!;
+    all.addEventListener('click', () => { shown = true; box.classList.remove('cut'); all.hidden = true; });
+    new ResizeObserver(() => lay()).observe(box);
+    lay();
+
+    if (prayConfigured) {
+      brickWall().then((rows) => {
+        if (!rows.length) return;
+        names = rows;
+        cap = 0; lay();
+        note.textContent = `${rows.length.toLocaleString('en-GB')} ${rows.length === 1 ? 'name' : 'names'} on the wall, from the foundation up. Names only, never amounts.`;
+      }).catch(() => { /* the empty house stays */ });
+    }
+
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('wait');
+      const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { root.classList.replace('wait', 'rise'); io.disconnect(); } }, { threshold: 0.2 });
+      io.observe(box);
+    }
+  }
+</script>
+
+<style is:global>
+  .bw { padding: clamp(40px, min(6vw, 9svh), 88px) var(--gutter); }
+  .bw .whead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; }
+  .bw .whead > div { display: grid; gap: 10px; }
+  .bw .note { max-width: 34rem; color: rgb(255 255 255 / 0.9); }
+
+  /* The house: courses centred, each its share of the full width; the dark mortar follows the outline. */
+  .bw .house { margin-top: clamp(24px, 4vw, 44px); display: grid; justify-items: center; color: var(--gold); }
+  .bw .cross { margin-bottom: 6px; }
+  .bw .courses { width: 100%; display: grid; justify-items: center; }
+  .bw .course { width: calc(var(--w) * 100%); display: flex; gap: 5px; padding: 5px 5px 0; background: #1c0621; }
+  .bw .course:first-child { border-radius: 6px 6px 0 0; }
+  .bw .course:last-child { padding-bottom: 5px; border-radius: 0 0 8px 8px; }
+  .bw .b { flex: var(--u) 1 0px; min-width: 0; min-height: 2.9rem; border-radius: 3px; display: grid; align-content: center; justify-items: center; padding: 4px 6px; text-align: center; }
+  .bw .ghost { background: #4a1a55; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25), inset 0 2px 0 rgb(255 255 255 / 0.05); }
+  .bw .ghost:nth-child(3n) { background: #521d5e; }
+  .bw .gable .ghost { background: #57205f; }
+  .bw .name { background: var(--gold); color: var(--plum); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18); }
+  .bw .name b { font: 400 1.1rem / 1.05 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; overflow-wrap: anywhere; }
+  .bw .name small { font-weight: 600; font-size: 0.78rem; line-height: 1.2; }
+  .bw .you { gap: 0.1em; grid-auto-flow: column; justify-content: center; align-items: center; border: 2px dashed var(--gold); background: rgb(246 185 43 / 0.08); color: var(--gold); text-decoration: none; font: 400 1.1rem / 1 var(--font-loud); text-transform: uppercase; }
+  .bw .you:hover { background: rgb(246 185 43 / 0.2); }
+  .bw .you:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .bw .caret { width: 2px; height: 1em; background: var(--gold); animation: bw-blink 1s steps(1) infinite; }
+  @keyframes bw-blink { 50% { opacity: 0; } }
+
+  /* On view the courses rise from the foundation, the gable last, then the cross. */
+  .bw.wait .course, .bw.wait .cross { opacity: 0; }
+  .bw.rise .course { animation: bw-rise 520ms cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--i) * 75ms); }
+  .bw.rise .cross { animation: bw-rise 600ms cubic-bezier(.2, .9, .3, 1) 900ms both; }
+  @keyframes bw-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .bw .cut .course:nth-child(n + 17) { display: none; }
+  .bw .cut .course:nth-child(16) { padding-bottom: 5px; border-radius: 0 0 8px 8px; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); }
+  .bw .all:not([hidden]) { display: inline-flex; align-items: center; min-height: 48px; margin-top: 14px; padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--gold); color: var(--plum); font-weight: 700; cursor: pointer; }
+  .bw .after { margin-top: 20px; color: rgb(255 255 255 / 0.9); }
+  .bw .after a { color: #fff; font-weight: 700; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (max-width: 560px) { .bw .b { min-height: 2.5rem; } .bw .course { gap: 4px; padding: 4px 4px 0; } .bw .course:last-child { padding-bottom: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .bw .caret { animation: none; } }
+</style>
