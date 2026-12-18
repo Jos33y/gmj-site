@@ -44,7 +44,7 @@ const hi = new Set(['your', 'name']);
       <audio preload="none" data-audio>
         {call.srcs.map((s) => <source src={s.src} type={s.type} />)}
       </audio>
-      <p class="credit" id="call-credit">{call.credit}. <a href={call.watch} rel="noopener">Watch the moment</a></p>
+      <p class="credit" id="call-credit">{call.credit}. <a href={call.watch} target="_blank" rel="noopener">Watch the moment</a></p>
       <dl class="facts">
         <div><dt>Building fund</dt><dd>{billions}</dd></div>
         <div><dt>Dedication</dt><dd>{b.dedication}</dd></div>

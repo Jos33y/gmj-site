@@ -50,12 +50,12 @@ export const gloryOfYourFathersHouse: Voice = {
   ],
 };
 
-// Building 01: Minister Hope at the Thursday Anointing Service, 2 July 2026 (2:30 to 2:37 of Joseey's cut,
+// Building 01: Minister Hope at the Thursday Anointing Service, 2 July 2026 (2:30 to 2:37 of Joseey's cut; Watch the moment starts at 5:29:01 as Joseey asked,
 // 5:32:00 into the stream). Not the Prophet. One time per word (seconds into the clip), from faster-whisper.
 export const buildingCall = {
   srcs: [{ src: '/audio/building-call.webm', type: 'audio/webm; codecs=opus' }, { src: '/audio/building-call.m4a', type: 'audio/mp4' }],
   credit: 'Minister Hope, 2\u00a0July\u00a02026',
-  watch: 'https://www.youtube.com/watch?v=psNxDBz7UKs&t=19920s',
+  watch: 'https://www.youtube.com/watch?v=psNxDBz7UKs&t=19741s',
   words: [
     { t: 0.27, w: 'Make' }, { t: 0.51, w: 'sure' }, { t: 0.85, w: 'that' }, { t: 1.59, w: 'your' }, { t: 1.81, w: 'name' },
     { t: 2.41, w: 'is' }, { t: 2.97, w: 'written' }, { t: 3.45, w: 'on' }, { t: 4.07, w: 'a' }, { t: 4.55, w: 'block' },
