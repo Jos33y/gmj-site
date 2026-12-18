@@ -146,7 +146,7 @@ const fb = `${site.channels.facebook}/live_videos`;
   .screen-col { position: relative; display: grid; gap: 14px; }
   .screen { position: relative; isolation: isolate; }
   /* The room's light: the screen's own picture, blown up and blurred across the section, strongest behind the screen. */
-  .glow { position: absolute; z-index: -1; top: -15%; bottom: -15%; left: 22%; right: -12%; width: auto; height: auto; max-width: none; object-fit: cover; object-position: 50% 50%; filter: blur(70px) saturate(1.7) brightness(1.05); opacity: 0.85; pointer-events: none; transform: translateZ(0); -webkit-mask: radial-gradient(60% 62% at 62% 50%, #000 30%, transparent 100%); mask: radial-gradient(60% 62% at 62% 50%, #000 30%, transparent 100%); }
+  .glow { position: absolute; z-index: -1; top: -15%; left: 22%; width: 90%; height: 130%; max-width: none; object-fit: cover; object-position: 50% 50%; filter: blur(70px) saturate(1.7) brightness(1.05); opacity: 0.85; pointer-events: none; transform: translateZ(0); -webkit-mask: radial-gradient(60% 62% at 62% 50%, #000 30%, transparent 100%); mask: radial-gradient(60% 62% at 62% 50%, #000 30%, transparent 100%); }
   [data-state='live'] .glow { animation: onair-breathe 4s ease-in-out infinite; }
   .screen :global(.frame) { border-radius: 14px; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 60px rgb(0 0 0 / 0.55); }
   .screen :global(.play) { width: clamp(64px, 12cqi, 96px); box-shadow: 0 8px 30px rgb(0 0 0 / 0.4); }
@@ -181,7 +181,7 @@ const fb = `${site.channels.facebook}/live_videos`;
 
   @media (max-width: 960px) {
     .grid { grid-template-columns: 1fr; }
-    .glow { left: -20%; right: -20%; top: 30%; bottom: -10%; -webkit-mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); }
+    .glow { left: -20%; width: 140%; top: 30%; height: 80%; -webkit-mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); }
   }
   @media (max-width: 600px) {
     .cap { position: static; padding: 10px 2px 0; background: none; }
