@@ -1,6 +1,7 @@
 ---
 import Page from '@/layouts/Page.astro';
 import BeatHero from '@/components/programmes/BeatHero.astro';
+import ComingUp from '@/components/programmes/ComingUp.astro';
 import { upcoming, lagosDate, addDays } from '@/lib/schedule/engine';
 import { fmtTime } from '@/lib/schedule/format';
 
@@ -42,59 +43,7 @@ const months: { name: string; items: MItem[] }[] = [
 <Page title="Programmes" description="When to pray on the mountain: Prophetic Hour every Monday, Thursday Service every Thursday, the 3-Day Monthly Programme and Cross Over on the last day of each month.">
   <BeatHero />
 
-  <section class="next tone tone-royal" aria-labelledby="next-h">
-    <div class="wrap">
-      <div class="next-head">
-        <div><p class="chap"><b>02</b> Coming up</p>
-        <h2 id="next-h" class="loud-m">The next five weeks.</h2></div>
-        <p class="small"><span data-local-note>Times are Lagos time (WAT).</span> Every service is on the mountain and online, unless it says online only.</p>
-      </div>
-
-      {[...weeks].map(([mon, list]) => (
-        <section class="week" aria-label={weekLabel(mon)} data-monday={mon}>
-          <h3 class="week-name" data-week-name>{weekLabel(mon)}</h3>
-          <ol class="cards">
-            {list.map((o) => {
-              const timed = o.sessions.filter((s) => !s.allDay);
-              const first = timed[0];
-              const quarterly = o.kind === 'three-day' && [2, 5, 8, 11].includes(Number(new Intl.DateTimeFormat('en-GB', { month: 'numeric', timeZone: 'Africa/Lagos' }).format(o.start)) - 1);
-              return (
-                <li class:list={['entry', `k-${o.kind}`, { wide: o.kind === 'three-day' }]} data-kind={o.kind} data-ends={iso(o.end)} data-starts={iso(o.start)}>
-                  <p class="e-top">
-                    {o.kind === 'three-day'
-                      ? <span class="e-day">{dayName(o.start)} {dayNum(o.start)} to {dayName(o.sessions[o.sessions.length - 1]!.start)} {dayNum(o.sessions[o.sessions.length - 1]!.start)}</span>
-                      : <><span class="e-day">{dayName(o.start)} {dayNum(o.start)}</span>{first && <span class="e-time">{fmtTime(first.start)}</span>}</>}
-                    <span class="on-now" data-on-now hidden>On now</span>
-                  </p>
-                  <p class="e-title">{quarterly ? '72 Hours with God' : o.title}</p>
-                  {quarterly && <p class="e-sub">{o.title}</p>}
-                  {o.theme && <p class="e-theme">{o.theme}</p>}
-                  {o.kind === 'three-day' ? (
-                    <ol class="pillars">
-                      {o.sessions.map((s) => (
-                        <li data-session-end={iso(s.end)}>
-                          <p class="p-day">{s.label}</p>
-                          <p class="p-time">{dayName(s.start)} {dayNum(s.start)}, {fmtTime(s.start)}{s.stream ? `, live ${fmtTime(s.stream)}` : ''}</p>
-                          {s.theme && <p class="p-theme">{s.theme}</p>}
-                          <p class="local" data-local-start={iso(s.start)} hidden></p>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <>
-                      <p class="e-meta">{first ? `Until ${fmtTime(first.end)}` : 'All day'}{o.kind === 'thursday' && o.streamStart ? `, live from ${fmtTime(o.streamStart)}` : ''}</p>
-                      {first && <p class="local" data-local-start={iso(first.start)} data-local-end={iso(first.end)} hidden></p>}
-                    </>
-                  )}
-                  {!o.inPerson && <p class="e-where">Online only</p>}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
-    </div>
-  </section>
+  <ComingUp />
 
   <section class="year tone tone-cyan" aria-labelledby="year-h" data-year>
     <div class="wrap">
