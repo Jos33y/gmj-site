@@ -16,12 +16,10 @@ const ph = photos.testimonyOrange;
 ---
 <section class="ts" id="share" aria-labelledby="share-h" data-ts>
   <div class="frame" aria-hidden="true">
-    <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="(max-width: 899px) 100vw, 48vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+    <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="(max-width: 899px) 100vw, 56vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
   </div>
   <div class="wrap in">
     <div class="side">
-      <p class="chap"><b>01</b>Tell yours</p>
-      <h1 id="share-h" class="say">Tell what God has done.</h1>
       <blockquote class="verse">
         <p set:html={verseHtml(verse.text)} />
         <footer>Revelation 12:11</footer>
@@ -29,6 +27,10 @@ const ph = photos.testimonyOrange;
     </div>
 
     <div class="panel">
+      <div class="head">
+        <p class="chap"><b>01</b>Tell yours</p>
+        <h1 id="share-h" class="say">Tell what God has done.</h1>
+      </div>
       <form class="form" data-t-form novalidate>
         <div class="step one" data-step="1">
           <fieldset class="modes">
@@ -127,28 +129,34 @@ const ph = photos.testimonyOrange;
 </script>
 
 <style>
-  .ts { scroll-margin-top: -80px; position: relative; isolation: isolate; overflow: clip; background: var(--plum); color: #fff; padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--gutter); --soft: rgb(255 255 255 / 0.9); --lilac: #E9D9F2; }
+  /* The hero: one screen. He fills the left half top to bottom in true colour, face large, melting into
+     the plum on the right and at his feet, where Revelation 12:11 rests. The heading and the form sit on
+     the plum beside him (the Pray hero mirrored, so the two pages read as a pair). */
+  .ts { scroll-margin-top: -80px; position: relative; isolation: isolate; overflow: clip; background: var(--plum); color: #fff;
+    min-height: clamp(480px, calc(100svh - 72px), 980px); display: grid; align-items: center;
+    padding: clamp(28px, 5svh, 64px) var(--gutter); --soft: rgb(255 255 255 / 0.9); --lilac: #E9D9F2; }
   .ts :focus-visible { outline-color: var(--gold); }
-  .in { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: var(--space-7) clamp(var(--space-7), 6vw, var(--space-10)); align-items: center; }
-  .side { display: grid; gap: var(--space-4); align-content: end; align-self: stretch; padding-top: clamp(11rem, 34svh, 20rem); }
-  /* His photograph: whole, off the left edge, face at the top, dissolving into the plum below and to the right. */
+  .in { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-6) clamp(var(--space-7), 5vw, var(--space-10)); align-items: center; }
+  .side { align-self: end; display: grid; }
+  .head { display: grid; gap: var(--space-3); margin-bottom: clamp(var(--space-4), 3svh, var(--space-6)); }
   .frame {
-    position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: 48%;
-    -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 64%), linear-gradient(90deg, #000 38%, transparent 88%);
+    position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: 56%;
+    -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 100%), linear-gradient(180deg, #000 62%, transparent 97%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(180deg, #000 20%, transparent 64%), linear-gradient(90deg, #000 38%, transparent 88%);
+    mask-image: linear-gradient(90deg, #000 60%, transparent 100%), linear-gradient(180deg, #000 62%, transparent 97%);
     mask-composite: intersect;
   }
-  .frame :global(picture), .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 92% 12%; }
+  .frame :global(picture), .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% 0%; }
   .chap { color: var(--lilac); }
   .say { font: 400 clamp(2.4rem, min(4.6vw, 10svh), 4.8rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: var(--gold); text-wrap: balance; }
-  .verse { margin: 0; display: grid; gap: var(--space-2); max-width: 30ch; }
+  .verse { margin: 0; display: grid; gap: var(--space-2); max-width: 30ch; padding-top: clamp(16rem, 52svh, 34rem); }
+  .verse p { text-shadow: 0 1px 12px rgb(43 10 51 / 0.9); }
   .verse p { font: 400 clamp(1.05rem, 1.4vw, 1.3rem) / 1.5 var(--font-display); color: var(--lilac); }
   .verse :global(em) { font-style: italic; }
   .verse footer { font: 700 1.35rem / 1 var(--font-hand); color: var(--gold); }
   .soft { color: var(--soft); }
 
-  .panel { padding-top: var(--space-2); }
+  .panel { padding-top: 0; }
   .form, .sent { display: grid; gap: var(--space-4); }
   .sent:focus { outline: none; }
   .step { display: grid; gap: var(--space-4); }
@@ -185,7 +193,7 @@ const ph = photos.testimonyOrange;
   @media (max-height: 640px) and (min-width: 900px) {
     .write { --rows: calc(1.6em * 3); }
     .ts { padding-block: var(--space-6); }
-    .side { padding-top: 8.5rem; gap: var(--space-3); }
+    .verse { padding-top: 12rem; }
     .say { font-size: clamp(2.2rem, 9svh, 4.8rem); }
     .verse p { font-size: 1rem; }
   }
@@ -238,18 +246,18 @@ const ph = photos.testimonyOrange;
   .sent p:not(.say) { font-size: var(--step-lead); max-width: 36ch; }
 
   @media (max-width: 899px) {
-    .ts { padding-top: min(58vw, 300px); }
-    .frame { width: 100%; bottom: auto; height: min(80vw, 420px);
-      -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 100%); mask-image: linear-gradient(180deg, #000 40%, transparent 100%); }
-    .frame :global(img) { object-position: 88% 18%; }
-    .side { padding-top: 0; }
+    .ts { min-height: 0; display: block; padding-top: min(96vw, 460px); }
+    .frame { width: 100%; bottom: auto; height: min(112vw, 540px);
+      -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+    .frame :global(img) { object-position: 38% 0%; }
     .in { grid-template-columns: 1fr; gap: var(--space-4); }
-    /* Phones: the form comes straight after the heading; the verse and the note follow it. */
-    .side { display: contents; }
-    .panel { order: 1; padding-top: var(--space-3); }
-    .verse { order: 2; margin-top: var(--space-6); }
-
+    /* Phones: heading over his feet, then the form; the verse follows it. */
+    .side { order: 2; }
+    .panel { order: 1; }
+    .verse { padding-top: 0; margin-top: var(--space-5); }
+    .verse p { text-shadow: none; }
     .say { font-size: clamp(2.4rem, 11vw, 3.8rem); }
   }
+
   @media (max-width: 520px) { .pair { grid-template-columns: 1fr; gap: var(--space-4); } .tile { padding: var(--space-3) var(--space-4); gap: var(--space-2); } }
 </style>
