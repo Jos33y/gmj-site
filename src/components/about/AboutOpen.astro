@@ -70,9 +70,9 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
     if (animate) sec.classList.add('pin');
     let last = 0, k = 1, bx = 0, by = 0, cx = 0, cy = 0, zmax = 40, raf = 0;
     // Frame one aims the photo: the band of singing faces and raised hands (image point 50%, 27%)
-    // sits behind the 7's top bar and the crowd runs down its stem, so the figure reads as a full
-    // hall before anyone scrolls. As the zoom runs, the aim eases back to the plain frame two.
-    const AIM = { fx: 0.5, fy: 0.27, gx: 444, gy: 170 }, S0 = 0.9;
+    // sits behind the 7's top bar (as near as the photo allows) and the crowd runs down its stem, so the
+    // figure reads as a full hall before anyone scrolls. As the zoom runs, the aim eases back to the plain frame two.
+    const AIM = { fx: 0.5, fy: 0.27, gx: 444, gy: 170 }, S0 = 1.25;
     let tx = 0, ty = 0;
 
     const hdr = () => parseFloat(getComputedStyle(sec!).getPropertyValue('--hdr')) || 72;
@@ -113,12 +113,15 @@ const g0 = `translate(${1400 - seven.w * k0} 340) scale(${k0})`;
       img.style.transformOrigin = `${ox}px ${oy}px`;
       const at = (v: number, o: number) => o + S0 * (v - o); // a point of the image at scale S0
       // In the image's box: where the aim point lands at S0, and where the 7's top bar is.
-      let dx = (bx + AIM.gx * k - offX) - at(AIM.fx * RW, ox);
-      let dy = (by + AIM.gy * k + up - offY) - at(AIM.fy * RH, oy);
-      // Keep the whole 7 covered by the image.
-      const L = bx - offX, Rr = bx + S.w * k - offX, T = by + up - offY, B = by + S.h * k + up - offY;
-      dx = Math.min(L - at(0, ox), Math.max(Rr - at(RW, ox), dx));
-      dy = Math.min(T - at(0, oy), Math.max(B - at(RH, oy), dy));
+      // A tall phone frame leaves the photo little room to move up or down, so there the kneeling woman
+      // singing (image 56%, 57%) is aimed at the middle of the stem instead of the faces at the top.
+      const A = PW / PH < 0.8 ? { fx: 0.56, fy: 0.57, gx: 520, gy: 760 } : AIM;
+      let dx = (bx + A.gx * k - offX) - at(A.fx * RW, ox);
+      let dy = (by + A.gy * k + up - offY) - at(A.fy * RH, oy);
+      // Keep the whole frame covered, not only the 7: the scale (S0 to 1) and the move (full to none)
+      // change together, so if both ends cover the frame, every step of the fly-through does too.
+      dx = Math.min(-offX - at(0, ox), Math.max(PW - offX - at(RW, ox), dx));
+      dy = Math.min(-offY - at(0, oy), Math.max(PH - offY - at(RH, oy), dy));
       tx = dx; ty = dy;
     }
 

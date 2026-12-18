@@ -175,7 +175,8 @@ const card = nextCard(new Date());
     .open .give, .open .menu-next { animation: siteheader-in 360ms cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--beat) * 1.6); }
   }
   @keyframes siteheader-in { from { opacity: 0; transform: translateY(18px); } }
-  @media (max-width: 480px) { .brand-name { font-size: 1.05rem; } .live { padding: 0 12px 0 10px; } }
+  /* Small phones, large text: the name sizes to the screen and may wrap, so the Live pill never covers it. */
+  @media (max-width: 480px) { .brand { min-width: 0; } .brand-name { font-size: min(1.05rem, 4.4vw); white-space: normal; text-wrap: balance; line-height: 0.95; } .live { padding: 0 12px 0 10px; flex: none; } }
   @media (max-width: 400px) { .brand-sub { display: none; } }
   :global(html.menu-open) { overflow: hidden; }
 </style>
