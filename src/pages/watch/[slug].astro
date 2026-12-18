@@ -49,9 +49,10 @@ const keep: { x: Service; tag?: string }[] = days.length > 1
       ...(near.prev ? [{ x: near.prev, tag: 'Before this' }] : []),
       ...pool.slice(at + 2, at + 6).map((x) => ({ x })),
     ].slice(0, 4) : [];
-const keepHead = days.length > 1 ? (s!.kind === 'three-day' ? 'All three days.' : 'Every day of it.') : 'Keep watching.';
+// A 3-Day Programme still running has fewer than three days so far: say so, never "all three".
+const keepHead = days.length > 1 ? (s!.kind === 'three-day' ? (days.length >= 3 ? 'All three days.' : 'The days so far.') : 'Every day of it.') : 'Keep watching.';
 const thumbOf = (x: Service) => `https://i.ytimg.com/vi/${x.parts[0]!.id}/mqdefault.jpg`;
-const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://goodmorningjesusministry.org').href;
+const pageUrl = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site ?? 'https://goodmorningjesusministry.org').href;
 const waText = s ? `${label(s)}, ${prog}, ${longDay}. Watch it here: ${pageUrl}` : '';
 const iso = (secs: number) => `PT${Math.floor(secs / 3600)}H${Math.floor((secs % 3600) / 60)}M${secs % 60}S`;
 

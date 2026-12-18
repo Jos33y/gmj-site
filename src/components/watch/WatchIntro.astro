@@ -184,7 +184,8 @@ const fb = `${site.channels.facebook}/live_videos`;
     .glow { left: -20%; width: 140%; top: 30%; height: 80%; -webkit-mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); mask: radial-gradient(70% 50% at 50% 50%, #000 30%, transparent); }
   }
   @media (max-width: 600px) {
-    .cap { position: static; padding: 10px 2px 0; background: none; }
+    /* On phones the caption sits under the screen, on a dark band so it reads over any glow. */
+    .cap { position: static; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgb(20 1 3 / 0.72); }
     .week { grid-template-columns: 1fr 1fr; }
     .week :global(li:nth-child(3)) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
     .week :global(li:nth-child(4)) { box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.12); }
