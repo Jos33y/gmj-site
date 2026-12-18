@@ -28,13 +28,13 @@ const moreOn = rest.find((p) => p.kind === kind);
         <h2 id="archive-h" class="loud-m">{kind ? 'Every one of them.' : 'The archive.'}</h2>
         <p class="a-lead">{kind
           ? <>{countOf(kind, list.length)} since {list[list.length - 1]!.date.slice(0, 4)}, newest first.</>
-          : <>{allCount.toLocaleString('en-GB')} services since {since}, every one streamed live from the mountain.</>}</p>
+          : <>{allCount.toLocaleString('en-GB')} services since {since}, all streamed live.</>}</p>
       </div>
       <form class="tools" data-tools hidden role="search" onsubmit="return false">
         <label class="search">
           <span class="visually-hidden">Search by theme, month or programme</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-          <input type="search" name="q" placeholder="Search a theme or month" autocomplete="off" data-q />
+          <input type="search" name="q" placeholder="Search" autocomplete="off" data-q />
         </label>
         <label class="year">
           <span class="visually-hidden">Year</span>
@@ -64,7 +64,7 @@ const moreOn = rest.find((p) => p.kind === kind);
           </ul>
         </details>
       </nav>
-      <p class="count muted small" aria-live="polite" data-count>
+      <p class="count muted small" aria-live="polite" data-count data-quiet>
       {list.length > PAGE ? `Showing ${PAGE} of ${list.length.toLocaleString('en-GB')}` : `${list.length} services`}
     </p>
 
@@ -126,6 +126,7 @@ const moreOn = rest.find((p) => p.kind === kind);
       empty.hidden = found.length > 0;
       if (more) more.hidden = found.length <= limit;
       const filtered = words.length || y.value;
+      count.toggleAttribute('data-quiet', !filtered);
       count.textContent = !found.length ? '' : filtered
         ? `${found.length} ${found.length === 1 ? 'service' : 'services'} found`
         : found.length > limit ? `Showing ${shown.length} of ${found.length.toLocaleString('en-GB')}` : `${found.length} services`;
@@ -215,10 +216,14 @@ const moreOn = rest.find((p) => p.kind === kind);
   .more { margin-top: var(--space-6); }
   @media (max-width: 860px) {
     .head { grid-template-columns: 1fr; }
+    /* Phones: one row for search and year, the count only once a search narrows the list. */
+    .archive { padding-top: clamp(40px, 10vw, 56px); }
+    .head { gap: var(--space-3); }
+    .a-lead { margin-top: 4px; }
     .count { flex-basis: 100%; margin: 0; }
-    .tools { flex-wrap: wrap; }
-    .search { flex: 1 1 100%; }
-    .year { flex: 1 1 100%; }
+    .count[data-quiet] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .bar { margin-top: var(--space-3); padding: 4px 0; }
+    .year select { width: 6.6em; padding-left: 14px; padding-right: 30px; background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; }
     /* Phones: the four programmes scroll sideways, More stays at the end in reach. */
     .filters { width: 100%; }
     .chips { overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; padding-right: var(--space-3); -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }
