@@ -1,0 +1,170 @@
+---
+// Building 01: the call. One of the ministers on 2 July 2026: "Make sure that your name is written on a
+// block of this building." His words are laid as bricks, course by course, each brick dropping into place
+// on the word as he says it. On view the wall lays itself in silence at his pace; "Hear it" replays it with
+// his voice, the bricks following the audio clock. The last course is an empty brick waiting for a name,
+// which opens the pledge. No-JS and reduced motion show the finished wall.
+import { site } from '@/config/site';
+import { buildingCall as call } from '@/content/voices';
+
+const b = site.building;
+const billions = `₦${b.target / 1_000_000_000} billion`;
+// The courses of the wall: where the lines break on a laptop. Phones wrap inside each course.
+const breaks = [3, 7, 10, 13];
+const courses = breaks.map((end, i) => call.words.slice(i ? breaks[i - 1] : 0, end).map((x, j) => ({ ...x, i: (i ? breaks[i - 1]! : 0) + j })));
+const hi = new Set(['your', 'name']);
+---
+<section class="call tone tone-plum" aria-labelledby="b-h" data-call>
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('intro');</script>
+  <div class="wrap grid">
+    <div class="wall-side">
+      <p class="chap"><b>01</b> The new building</p>
+      <h1 id="b-h" class="sentence">
+        {courses.map((c, k) => (
+          <span class={`course${k % 2 ? ' off' : ''}`}>
+            {c.map((x) => <span class={`brick${hi.has(x.w) ? ' hi' : ''}`} data-t={x.t} style={`--k:${x.i}`}>{x.w}</span>)}{' '}
+          </span>
+        ))}
+      </h1>
+      <a class="yours" href="#pledge" data-yours aria-label="Put your name on a block: pledge a brick">
+        <span class="y-brick"><span class="caret" aria-hidden="true"></span>Your name</span>
+        <span class="y-go">Pledge a brick</span>
+      </a>
+    </div>
+
+    <div class="side">
+      <button class="hear" type="button" data-hear aria-describedby="call-credit">
+        <span class="h-ring" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="29" class="track" /><circle cx="32" cy="32" r="29" class="prog" pathLength="1" /></svg>
+          <svg class="i-play" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" width="24" height="24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor" /></svg>
+        </span>
+        <span class="h-text"><span data-hear-label>Hear it from the service</span><small>7 seconds, with sound</small></span>
+      </button>
+      <audio preload="none" data-audio>
+        {call.srcs.map((s) => <source src={s.src} type={s.type} />)}
+      </audio>
+      <p class="credit" id="call-credit">{call.credit}. <a href={call.watch} rel="noopener">Watch the moment</a></p>
+      <dl class="facts">
+        <div><dt>Building fund</dt><dd>{billions}</dd></div>
+        <div><dt>Dedication</dt><dd>{b.dedication}</dd></div>
+      </dl>
+      <p class="lead">Any gift, of any size, puts a name on a block of the new house on the mountain.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-call]');
+  if (root) {
+    const bricks = [...root.querySelectorAll<HTMLElement>('.brick')];
+    const T = bricks.map((b) => Number(b.dataset.t));
+    const END = T[T.length - 1]! + 0.5;
+    const audio = root.querySelector<HTMLAudioElement>('[data-audio]')!;
+    const hear = root.querySelector<HTMLButtonElement>('[data-hear]')!;
+    const label = root.querySelector<HTMLElement>('[data-hear-label]')!;
+    const motion = root.classList.contains('intro');
+    let raf = 0;
+    const lay = (t: number) => bricks.forEach((b, i) => b.classList.toggle('laid', t >= T[i]!));
+    const finish = () => { cancelAnimationFrame(raf); lay(Infinity); root.classList.add('done'); };
+    // A run follows a clock: the audio's while he speaks, or the page's for the silent first lay.
+    const run = (clock: () => number) => {
+      cancelAnimationFrame(raf);
+      root.classList.remove('done');
+      lay(-1);
+      const tick = () => {
+        const t = clock();
+        lay(t);
+        root.style.setProperty('--p', String(Math.min(1, t / END)));
+        if (t >= END) { finish(); return; }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    if (motion) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now() + 500;
+        run(() => (performance.now() - t0) / 1000);
+      }, { threshold: 0.35 });
+      io.observe(root);
+    } else finish();
+
+    const setPlaying = (on: boolean) => {
+      root.classList.toggle('playing', on);
+      label.textContent = on ? 'Playing' : 'Hear it again';
+      hear.setAttribute('aria-pressed', String(on));
+    };
+    hear.addEventListener('click', async () => {
+      if (!audio.paused) { audio.pause(); setPlaying(false); finish(); return; }
+      audio.currentTime = 0;
+      try { await audio.play(); } catch { label.textContent = 'Could not play here'; return; }
+      setPlaying(true);
+      if (motion) run(() => audio.currentTime); else finish();
+    });
+    audio.addEventListener('ended', () => { setPlaying(false); finish(); });
+  }
+</script>
+
+<style>
+  .call { display: flex; align-items: center; min-height: clamp(460px, calc(100svh - 72px), 900px); padding: clamp(24px, min(5vw, 6svh), 72px) var(--gutter); }
+  .call > .wrap { width: 100%; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: clamp(24px, 5vw, 80px); align-items: center; }
+  .wall-side { container-type: inline-size; display: grid; gap: clamp(12px, 2.6svh, 24px); justify-items: start; }
+
+  /* The sentence as a wall: gold bricks with plum words, a dark mortar, alternate courses set half a brick in. */
+  .sentence { display: grid; gap: 7px; font: 400 clamp(2rem, min(8.3cqi, 10.5svh), 6rem) / 1 var(--font-loud);
+    /* 8.3cqi: the longest course (YOUR NAME IS WRITTEN, set in by half a brick) always fits the column whole. */ text-transform: uppercase; letter-spacing: 0.01em; }
+  .course { display: flex; flex-wrap: wrap; gap: 7px; }
+  .course.off { padding-left: 0.6em; }
+  .brick { display: inline-block; padding: 0.1em 0.32em 0.06em; border-radius: 4px; background: var(--gold); color: var(--plum); box-shadow: inset 0 -0.07em 0 rgb(0 0 0 / 0.2), inset 0 0.04em 0 rgb(255 255 255 / 0.35); }
+  .brick.hi { background: #fff; }
+
+  /* Laying: each brick drops in and settles on the word. */
+  .intro .brick { opacity: 0; transform: translateY(-0.5em) rotate(-2deg); }
+  .intro .brick.laid { opacity: 1; transform: none; animation: lay 340ms cubic-bezier(.3, 1.5, .5, 1) both; }
+  .intro .brick.hi.laid { animation: lay 340ms cubic-bezier(.3, 1.5, .5, 1) both, glow 1.2s ease-out 340ms both; }
+  @keyframes lay { from { opacity: 0; transform: translateY(-0.5em) rotate(-2deg); } 60% { opacity: 1; transform: translateY(0.05em); } to { opacity: 1; transform: none; } }
+  @keyframes glow { from { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7), inset 0 -0.07em 0 rgb(0 0 0 / 0.2); } to { box-shadow: 0 0 0 0.5em rgb(255 255 255 / 0), inset 0 -0.07em 0 rgb(0 0 0 / 0.2); } }
+
+  /* The next course: an empty brick waiting for a name. */
+  .yours { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; color: #fff; text-decoration: none; }
+  .y-brick { display: inline-flex; align-items: center; gap: 0.12em; padding: 0.14em 0.5em 0.1em; border: 3px dashed var(--gold); border-radius: 6px; font: 400 clamp(1.6rem, min(3.4vw, 7svh), 3.4rem) / 1 var(--font-loud); text-transform: uppercase; color: var(--gold); }
+  .caret { width: 3px; height: 0.85em; background: var(--gold); animation: blink 1s steps(1) infinite; }
+  .y-go { display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border-radius: var(--radius-pill); background: var(--gold); color: var(--plum); font-weight: 700; }
+  .yours:hover .y-go { background: #fff; }
+  .yours:hover .y-brick { background: rgb(246 185 43 / 0.12); }
+  .intro .yours { opacity: 0; transform: translateY(12px); transition: opacity 500ms, transform 500ms cubic-bezier(.2, .8, .2, 1); }
+  .intro.done .yours { opacity: 1; transform: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Beside the wall: hear it, who said it, the two figures. */
+  .side { display: grid; gap: clamp(12px, 2.4svh, 22px); align-content: center; }
+  .hear { display: inline-flex; align-items: center; gap: 16px; justify-self: start; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; text-align: left; }
+  .h-ring { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--gold); color: var(--plum); }
+  .h-ring svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .track { fill: none; stroke: rgb(43 10 51 / 0.18); stroke-width: 4; }
+  .prog { fill: none; stroke: var(--plum); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); opacity: 0; }
+  .playing .prog { opacity: 1; }
+  .i-pause { display: none; }
+  .playing .i-play { display: none; }
+  .playing .i-pause { display: block; }
+  .hear:hover .h-ring { background: #fff; }
+  .h-text { display: grid; gap: 2px; font-weight: 700; font-size: 1.15rem; }
+  .h-text small { font-weight: 500; font-size: var(--step-small); color: rgb(255 255 255 / 0.88); }
+  .credit { color: rgb(255 255 255 / 0.9); }
+  .credit a { color: #fff; font-weight: 700; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 0; padding-top: clamp(10px, 2svh, 18px); border-top: 1px solid rgb(255 255 255 / 0.22); }
+  .facts dt { font-size: var(--step-small); color: rgb(255 255 255 / 0.88); }
+  .facts dd { margin: 0; font: 400 clamp(1.6rem, 1.2rem + 1vw, 2.2rem) / 1 var(--font-loud); color: var(--gold); text-transform: uppercase; letter-spacing: 0.01em; }
+  .lead { color: rgb(255 255 255 / 0.9); }
+
+  @media (max-width: 900px) {
+    .call { min-height: 0; }
+    .grid { grid-template-columns: 1fr; }
+    .sentence { font-size: clamp(2rem, 11vw, 4.4rem); }
+    .course.off { padding-left: 0.4em; }
+  }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+</style>

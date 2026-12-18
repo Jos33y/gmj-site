@@ -1,6 +1,6 @@
 ---
 import Page from '@/layouts/Page.astro';
-import Edifice from '@/components/building/Edifice.astro';
+import TheCall from '@/components/building/TheCall.astro';
 import Account from '@/components/give/Account.astro';
 import { Picture } from 'astro:assets';
 import { photos } from '@/content/photos';
@@ -15,21 +15,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
 const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12, 7, 8];
 ---
 <Page title="Buy a brick: the new building" description={`A new edifice for ${site.place}, Abule Egba. Pledge towards the ${billions} building and put your name on a block of it. Dedication ${b.dedication}.`}>
-  <section class="hero tone tone-plum" aria-labelledby="b-h">
-    <div class="wrap hgrid">
-      <div class="hcopy">
-        <p class="chap"><b>01</b> The new building</p>
-        <h1 id="b-h" class="loud-h">Put your name on a block of it.</h1>
-        <p class="lead">A new edifice is rising on the mountain, with a glass gable over the entrance and room for the family that keeps coming. Any gift, of any size, puts a name on a block.</p>
-        <dl class="facts">
-          <div><dt>Building fund</dt><dd>{billions}</dd></div>
-          <div><dt>Dedication</dt><dd>{b.dedication}</dd></div>
-        </dl>
-        <a class="btn" href="#pledge">Pledge a brick</a>
-      </div>
-      <Edifice />
-    </div>
-  </section>
+  <TheCall />
 
   <section class="band tone tone-white" aria-labelledby="model-h">
     <div class="wrap mgrid">
@@ -40,10 +26,6 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
       <div class="mcopy">
         <p class="chap"><b>02</b> The model</p>
         <h2 id="model-h" class="loud-m">Carried before the family.</h2>
-        <blockquote class="q">
-          <p>Make sure that your name is written on a block of this building.</p>
-          <footer class="small">Prophet S.S.A. Oruku, July 2026</footer>
-        </blockquote>
         <p class="muted">The design was presented on the mountain in July 2026, with the scale model in a glass case. Pledges can be paid at once or in instalments, weekly or monthly, until the dedication.</p>
         <p><a href={b.designVideo} rel="noopener">Watch the design being presented</a></p>
       </div>
@@ -188,23 +170,11 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
 </script>
 
 <style>
-  .hero { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter); }
-  .hgrid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(var(--space-6), 4vw, var(--space-8)); align-items: center; }
-  .hcopy { display: grid; gap: var(--space-4); justify-items: start; }
-  .hcopy h1 { max-width: 12ch; }
-  .hcopy .chap { margin-bottom: calc(-1 * var(--space-3)); }
-  .hcopy .lead { max-width: 42ch; }
-  .facts { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-7); margin: 0; }
-  .facts dt { color: var(--night-text-muted); font-size: var(--step-small); }
-  .facts dd { margin: 0; font: 400 clamp(1.7rem, 1.2rem + 1.2vw, 2.3rem) / 1 var(--font-loud); color: var(--gold); text-transform: uppercase; letter-spacing: 0.01em; }
 
   .mgrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
   .model { margin: 0; display: grid; gap: var(--space-2); }
   .model :global(img) { width: 100%; height: auto; border-radius: var(--box-radius); box-shadow: var(--box-lift); }
   .mcopy { display: grid; gap: var(--space-5); }
-  .q { margin: 0; padding-left: var(--space-5); border-left: 3px solid var(--crimson); }
-  .q p { font: 400 var(--step-h3) / 1.3 var(--font-display); max-width: 22ch; }
-  .q footer { margin-top: var(--space-3); color: var(--day-text-muted); }
 
   .pgrid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: start; }
   .pcopy { display: grid; gap: var(--space-5); }
@@ -244,7 +214,7 @@ const ghosts = [9, 6, 11, 7, 8, 12, 6, 9, 7, 10, 8, 6, 11, 9, 7, 8, 10, 6, 9, 12
   .after { margin-top: var(--space-6); }
 
   @media (max-width: 900px) {
-    .hgrid, .mgrid, .pgrid { grid-template-columns: 1fr; }
+    .mgrid, .pgrid { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } .wall :global(.ghost) { flex-basis: calc(var(--w) * 0.6rem); } }
 </style>
