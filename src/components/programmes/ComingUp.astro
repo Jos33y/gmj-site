@@ -13,12 +13,19 @@ const now = new Date();
 const TZ = 'Africa/Lagos';
 const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: TZ }).format(d);
 const tone: Record<string, string> = { 'prophetic-hour': 'royal', thursday: 'red', 'three-day': 'gold', 'cross-over': 'blood', shiloh: 'plum', covenant: 'red', anniversary: 'plum', special: 'plum', outreach: 'royal' };
+// One plain line for a page with no theme and no word of its own, so no page is left bare.
+const notes: Partial<Record<string, string>> = {
+  'prophetic-hour': 'The Online Global Prayer Mountain. Pray with the family from wherever you are.',
+  thursday: 'On the mountain from 6:00am. Come as you are, from any church.',
+  'cross-over': 'Into the new month in prayer, on the mountain and online.',
+  'three-day': 'The third week of the month, Wednesday to the Friday vigil.',
+};
 const where = `${site.address.street}, ${site.address.area}, ${site.address.city}`;
 const gstamp = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const gcal = (title: string, start: Date, end: Date, details: string) =>
   `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${gstamp(start)}/${gstamp(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(where)}&ctz=${TZ}`;
 
-type Page = { word?: { theme: string; ref?: string; month: string }; season?: boolean; k: string; tone: string; start: Date; end: Date; wd: string; num: string; month: string; time: string; live?: string; title: string; theme?: string; programme?: string; ref?: string; online: boolean; inPerson: boolean; gcal: string; short: string };
+type Page = { note?: string; word?: { theme: string; ref?: string; month: string }; season?: boolean; k: string; tone: string; start: Date; end: Date; wd: string; num: string; month: string; time: string; live?: string; title: string; theme?: string; programme?: string; ref?: string; online: boolean; inPerson: boolean; gcal: string; short: string };
 const pages: Page[] = [];
 for (const o of upcoming(now, 38)) {
   const quarterly = o.kind === 'three-day' && ['03', '06', '09', '12'].includes(f(o.start, { month: '2-digit' }));
@@ -47,11 +54,15 @@ for (const o of upcoming(now, 38)) {
 }
 pages.sort((a, b) => a.start.getTime() - b.start.getTime());
 // A page with no theme of its own carries the word for its month, as a ministry calendar does.
+const worded = new Set<string>();
 for (const p of pages) {
-  if (p.theme) continue;
+  const key = f(p.start, { year: 'numeric', month: '2-digit' });
+  if (p.theme || worded.has(key)) continue;
+  worded.add(key);
   const m = monthThemes.find((x) => x.month === f(p.start, { year: 'numeric', month: '2-digit' }).split('/').reverse().join('-'));
   if (m) p.word = { theme: m.theme, ref: normaliseRefs(m.scripture)[0], month: f(p.start, { month: 'long' }) };
 }
+for (const p of pages) if (!p.theme && !p.word) p.note = notes[p.k];
 const iso = (d: Date) => d.toISOString();
 ---
 <section class="coming" aria-labelledby="cu-h" data-coming>
@@ -89,16 +100,19 @@ const iso = (d: Date) => d.toISOString();
                 <span class="pg-num">{p.num}</span>
                 <span class="pg-wd">{p.wd}</span>
               </div>
-              <div class="pg-when">
-                <p class="pg-time">{p.time}</p>
-                {p.live && <p class="pg-live">{p.live}</p>}
-                {p.online && !p.inPerson && <p class="pg-live">Online only</p>}
+              <div class="pg-main">
+                <div class="pg-when">
+                  <p class="pg-time">{p.time}</p>
+                  {p.live && <p class="pg-live">{p.live}</p>}
+                  {p.online && !p.inPerson && <p class="pg-live">Online only</p>}
+                </div>
+                <p class="pg-title">{p.title}</p>
+                {p.theme && <p class="pg-theme">{p.theme}</p>}
+                {p.programme && <p class="pg-prog">Programme theme: {p.programme}</p>}
+                {p.ref && <p class="pg-ref">{p.ref}</p>}
+                {p.note && <p class="pg-note">{p.note}</p>}
               </div>
-              <p class="pg-title">{p.title}</p>
-              {p.theme && <p class="pg-theme">{p.theme}</p>}
-              {p.programme && <p class="pg-prog">Programme theme: {p.programme}</p>}
-              {p.ref && <p class="pg-ref">{p.ref}</p>}
-              {p.word && <><p class="pg-wlab">The word for {p.word.month}</p><p class="pg-theme word">{p.word.theme}</p>{p.word.ref && <p class="pg-ref">{p.word.ref}</p>}</>}
+              {p.word && <div class="pg-word"><p class="pg-wlab">The word for {p.word.month}</p><p class="pg-theme word">{p.word.theme}</p>{p.word.ref && <p class="pg-ref">{p.word.ref}</p>}</div>}
               <p class="pg-acts">
                 <a class="pg-btn" href={p.gcal} target="_blank" rel="noopener">Add to my calendar</a>
                 {p.online && <a class="pg-link" href={`${site.channels.youtube}/live`} rel="noopener">Watch live</a>}
@@ -171,16 +185,19 @@ const iso = (d: Date) => d.toISOString();
 
 <style>
   /* The wall: royal. The calendar: white paper, its pages in the hero's four colours. */
-  .coming { background: var(--royal-deep); color: #fff; padding: clamp(36px, min(5vw, 8svh), 72px) var(--gutter); }
+  .coming { background: var(--royal-deep); color: #fff; padding: clamp(28px, min(5vw, 6svh), 72px) var(--gutter); }
   .coming :focus-visible { outline-color: var(--gold); }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); grid-template-areas: 'side cal' 'agenda cal'; grid-template-rows: auto 1fr; gap: 0 clamp(28px, 5vw, 72px); align-items: start; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); grid-template-areas: 'side cal' 'agenda cal' 'all cal'; grid-template-rows: auto auto 1fr; gap: 0 clamp(28px, 5vw, 72px); align-items: start; }
   .side { grid-area: side; }
   .agenda { grid-area: agenda; }
   .cal { grid-area: cal; }
   .side { display: grid; gap: 10px; align-content: start; }
   .sub { color: rgb(255 255 255 / 0.88); }
 
-  .agenda { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 2px; max-height: 26rem; overflow: auto; scrollbar-width: thin; }
+  .agenda { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 2px; }
+  /* The next six days, the rest on request: never a box that scrolls inside the page. */
+  .agenda.cut li:nth-child(n + 7) { display: none; }
+  .all:not([hidden]) { display: inline-flex; align-items: center; margin-top: 10px; }
   .agenda button { width: 100%; display: grid; grid-template-columns: 5.4rem 5rem minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: transparent; color: #fff; text-align: left; cursor: pointer; font-weight: 600; }
   .agenda button:hover { background: rgb(255 255 255 / 0.08); }
   .agenda li.on button { background: rgb(255 255 255 / 0.14); box-shadow: inset 3px 0 0 var(--dot); }
@@ -196,7 +213,7 @@ const iso = (d: Date) => d.toISOString();
   /* The calendar. */
   .cal { position: relative; }
   .hanger { position: relative; z-index: 5; height: 26px; margin: 0 14px -10px; border-radius: 8px 8px 0 0; background: #1a1a1a; box-shadow: 0 6px 14px rgb(0 0 0 / 0.35); }
-  .rings { position: absolute; left: 18px; right: 18px; top: -8px; height: 24px; background: radial-gradient(circle at 50% 70%, transparent 5px, #C9CCD6 5.5px, #8E92A0 8px, transparent 8.5px) 0 0 / 22px 24px repeat-x; }
+  .rings { position: absolute; left: 18px; right: 18px; top: -8px; height: 24px; background: radial-gradient(circle at 50% 70%, transparent 5px, #C9CCD6 5.5px, #8E92A0 8px, transparent 8.5px) 0 0 / 22px 24px space no-repeat; }
   .stack { display: grid; perspective: 1400px; }
   .page { grid-area: 1 / 1; position: relative; display: grid; grid-template-rows: auto 1fr; background: #fff; color: var(--blood); border-radius: 4px 4px 14px 14px; box-shadow: 0 1px 0 rgb(0 0 0 / 0.08), 0 24px 50px rgb(0 0 0 / 0.35); transform-origin: 50% 0; transition: transform 420ms cubic-bezier(.2, .8, .2, 1), opacity 300ms; }
   .page[data-pos='0'] { z-index: 4; }
@@ -206,34 +223,37 @@ const iso = (d: Date) => d.toISOString();
   .page[data-pos='-1'] { transform: translateY(-30px) rotate(-3deg); }
   .page.tear { visibility: visible; opacity: 0; z-index: 6; transform: translateY(-60%) rotate(-9deg); transition: transform 380ms cubic-bezier(.5, 0, .75, .3), opacity 200ms ease-in 140ms; }
 
-  .pg-top { display: flex; align-items: center; gap: 10px; padding: 18px 20px 14px; background: var(--c); color: #fff; border-radius: 4px 4px 0 0; }
+  .pg-top { display: flex; align-items: center; gap: 10px; padding: 14px 20px 12px; background: var(--c); color: #fff; border-radius: 4px 4px 0 0; }
   .t-gold .pg-top { color: var(--blood); }
   .pg-top img { width: 34px; height: 34px; border-radius: 50%; background: #fff; }
   .pg-house { font: 400 1rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.04em; }
   .pg-month { margin-left: auto; font: 400 1.25rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.03em; }
-  .pg-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; align-content: start; padding: 16px 22px 22px; }
-  .pg-date { display: grid; justify-items: center; grid-row: span 2; }
-  .pg-num { font: 400 clamp(5.4rem, 4rem + 4vw, 8rem) / 0.85 var(--font-loud); color: var(--c); }
+  .pg-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 20px; align-content: start; padding: 14px 22px 18px; }
+  .pg-date { display: grid; justify-items: center; align-content: start; }
+  .pg-main { display: grid; gap: 4px; align-content: start; padding-top: 6px; }
+  .pg-num { font: 400 clamp(4.6rem, min(3rem + 4vw, 17svh), 7rem) / 0.85 var(--font-loud); color: var(--c); }
   .t-blood .pg-num { color: var(--blood); }
   .t-gold .pg-num, .t-gold .pg-wd { color: #8A5A00; }
   .pg-wd { font: 400 1.15rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.06em; color: var(--c); margin-top: 4px; }
-  .pg-when { align-self: end; display: grid; gap: 2px; }
+  .pg-when { display: grid; gap: 2px; }
   .pg-time { font: 400 1.6rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.02em; }
   .pg-live { font-size: var(--step-small); font-weight: 700; color: rgb(20 1 3 / 0.75); }
-  .pg-title { grid-column: 1 / -1; margin-top: 10px; font-weight: 700; font-size: var(--step-lead); }
-  .pg-theme { grid-column: 1 / -1; font: 500 clamp(1.4rem, 1.1rem + 1vw, 1.9rem) / 1.2 var(--font-display); color: var(--blood); text-wrap: balance; }
-  .pg-wlab { grid-column: 1 / -1; margin-top: 4px; font-size: var(--step-small); font-weight: 700; color: var(--c); }
+  .pg-title { margin-top: 8px; font-weight: 700; font-size: var(--step-lead); }
+  .pg-theme { font: 500 clamp(1.35rem, 1.05rem + 0.9vw, 1.75rem) / 1.2 var(--font-display); color: var(--blood); text-wrap: balance; }
+  .pg-word { grid-column: 1 / -1; display: grid; gap: 2px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgb(20 1 3 / 0.12); }
+  .pg-wlab { font-size: var(--step-small); font-weight: 700; color: var(--c); }
   .t-gold .pg-wlab { color: #8A5A00; }
-  .pg-theme.word { font-size: clamp(1.2rem, 1rem + 0.7vw, 1.5rem); }
-  .pg-prog { grid-column: 1 / -1; font-size: var(--step-small); color: rgb(20 1 3 / 0.75); }
-  .pg-ref { grid-column: 1 / -1; font: italic 500 var(--step-small) / 1.3 var(--font-display); color: rgb(20 1 3 / 0.8); }
-  .pg-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 12px; }
+  .pg-theme.word { font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem); }
+  .pg-note { margin-top: 6px; color: rgb(20 1 3 / 0.82); text-wrap: pretty; }
+  .pg-prog { font-size: var(--step-small); color: rgb(20 1 3 / 0.75); }
+  .pg-ref { font: italic 500 var(--step-small) / 1.3 var(--font-display); color: rgb(20 1 3 / 0.8); }
+  .pg-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; }
   .pg-btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: var(--radius-pill); background: var(--blood); color: #fff; font-weight: 700; text-decoration: none; }
   .pg-btn:hover { background: var(--seal-red); }
   .pg-link { font-weight: 700; color: var(--blood); text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .stamp { position: absolute; top: 78px; right: 18px; transform: rotate(8deg); padding: 6px 12px; border: 3px solid var(--seal-red); border-radius: 8px; color: var(--seal-red); font: 400 1.3rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.06em; background: rgb(255 255 255 / 0.85); }
 
-  .turn { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 34px; }
+  .turn { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
   .turn button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: #fff; color: var(--royal-deep); font-weight: 700; cursor: pointer; }
   .turn .t-prev { width: 48px; padding: 0; justify-content: center; background: rgb(255 255 255 / 0.14); color: #fff; }
   .turn button:disabled { opacity: 0.4; cursor: default; }
@@ -242,6 +262,11 @@ const iso = (d: Date) => d.toISOString();
   .turn button { white-space: nowrap; }
   .all { grid-area: all; justify-self: start; display: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.14); color: #fff; font-weight: 700; cursor: pointer; }
 
+  /* Wide screens: every page is the same size, as on a real pad; the buttons sit at its foot. */
+  @media (min-width: 861px) {
+    .pg-body { grid-template-rows: auto auto 1fr; }
+    .pg-acts { grid-row: 3; align-self: end; }
+  }
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; grid-template-areas: 'side' 'cal' 'agenda' 'all'; gap: 20px; }
     .agenda { max-height: none; }
@@ -249,8 +274,13 @@ const iso = (d: Date) => d.toISOString();
     .agenda button { grid-template-columns: 5.6rem minmax(0, 1fr); gap: 0 12px; }
     .a-time { grid-row: 2; grid-column: 1; padding-left: 20px; font-size: var(--step-small); }
     .a-what { grid-row: 1 / span 2; grid-column: 2; }
-    .agenda.cut li:nth-child(n + 7) { display: none; }
-    .all:not([hidden]) { display: inline-flex; align-items: center; }
+    .all:not([hidden]) { margin-top: 0; }
+    /* Phones: the page too narrow for two columns, so everything runs under the date. */
+    .pg-body { gap: 6px 18px; }
+    .pg-date { grid-row: span 2; }
+    .pg-main { display: contents; }
+    .pg-when { align-self: end; }
+    .pg-title, .pg-theme, .pg-prog, .pg-ref, .pg-wlab, .pg-note { grid-column: 1 / -1; }
     .pg-house { display: none; }
     .turn .long { display: none; }
     .turn .short { display: inline; }
