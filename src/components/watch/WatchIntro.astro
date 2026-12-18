@@ -4,6 +4,7 @@
 // and the ways to watch: here, on YouTube, on Facebook. The line is worked out at build time for no-JS
 // visitors and again every 30 seconds in the browser (src/lib/watch/onair.ts).
 import Player from '@/components/watch/Player.astro';
+import ChannelIcon from '@/components/brand/ChannelIcon.astro';
 import type { Service } from '@/lib/watch/parse';
 import { site } from '@/config/site';
 import { onAir, weekday } from '@/lib/watch/onair';
@@ -35,8 +36,8 @@ const fb = `${site.channels.facebook}/live_videos`;
       </div>
 
       <div class="acts">
-        <a class="btn" href={`${site.channels.youtube}?sub_confirmation=1`} rel="noopener" data-o-sub>Subscribe on YouTube</a>
-        <a class="btn-line" href={fb} rel="noopener">Live on Facebook</a>
+        <a class="btn" href={`${site.channels.youtube}?sub_confirmation=1`} rel="noopener" data-o-sub><ChannelIcon name="youtube" />Subscribe on YouTube</a>
+        <a class="btn-line" href={fb} rel="noopener"><ChannelIcon name="facebook" />Live on Facebook</a>
       </div>
     </div>
 
@@ -137,7 +138,8 @@ const fb = `${site.channels.facebook}/live_videos`;
   .acts { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 6px; }
   .acts .btn { background: #fff; color: var(--blood); }
   .acts .btn:hover { background: var(--gold); }
-  .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.6); color: #fff; font-weight: 600; text-decoration: none; }
+  .acts .btn { gap: 10px; padding-left: 18px; }
+  .btn-line { gap: 10px; padding-left: 16px !important; display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.6); color: #fff; font-weight: 600; text-decoration: none; }
   .btn-line:hover { background: #fff; color: var(--blood); box-shadow: none; }
 
   /* The screen, and its light on the room: the same picture, blown up and blurred behind it. */
