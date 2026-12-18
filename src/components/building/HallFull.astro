@@ -1,0 +1,45 @@
+---
+// Building 02: why we build. The hall from the back, packed to the last row of plastic chairs, in true
+// colour, dissolving into the night at its foot and towards the words. THE HALL IS FULL. and Haggai 1:8
+// (KJV), the verse a prayer mountain could have been named from. No colour over the people.
+import { Picture } from 'astro:assets';
+import { photos } from '@/content/photos';
+
+const p = photos.hallRear;
+---
+<section class="full tone tone-blood" aria-labelledby="full-h">
+  <div class="ph">
+    <Picture src={p.src} alt={p.alt} widths={[640, 960, 1316]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" />
+  </div>
+  <div class="wrap words">
+    <div>
+      <p class="chap"><b>02</b> Why we build</p>
+      <h2 id="full-h" class="loud-h">The hall is full.</h2>
+      <p class="line">Thursday after Thursday, programme after programme, the family fills the hall to the last row. The new house is for everyone still coming up the mountain.</p>
+    </div>
+    <blockquote class="verse">
+      <p>Go up to the mountain, and bring wood, and build the house; and I will take pleasure in it, and I will be glorified, saith the <span class="sc">Lord</span>.</p>
+      <footer>Haggai 1:8</footer>
+    </blockquote>
+  </div>
+</section>
+
+<style>
+  .full { position: relative; padding-bottom: clamp(40px, 6vw, 88px); overflow: hidden; }
+  /* True colour; the photo melts into the night below it, never tinted. */
+  .ph { position: relative; height: clamp(320px, 62svh, 720px); }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; display: block;
+    -webkit-mask: linear-gradient(180deg, #000 55%, transparent 100%); mask: linear-gradient(180deg, #000 55%, transparent 100%); }
+  .words { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 24px clamp(28px, 5vw, 80px); align-items: end; margin-top: clamp(-150px, -10vw, -40px); padding-inline: var(--gutter); }
+  .words > div { display: grid; gap: 12px; }
+  .full h2 { color: #fff; font-size: clamp(3rem, 2rem + 5vw, 7rem); line-height: 0.9; }
+  .line { max-width: 34rem; color: rgb(255 255 255 / 0.92); font-size: var(--step-lead); }
+  .verse { margin: 0; padding-left: 22px; border-left: 3px solid var(--gold); }
+  .verse p { font: italic 500 clamp(1.3rem, 1rem + 1vw, 1.9rem) / 1.3 var(--font-display); color: var(--gold); }
+  .sc { font-variant: small-caps; text-transform: lowercase; }
+  .verse footer { margin-top: 10px; font-weight: 600; color: rgb(255 255 255 / 0.9); }
+  @media (max-width: 860px) {
+    .words { grid-template-columns: 1fr; margin-top: -48px; }
+    .ph { height: clamp(260px, 52svh, 520px); }
+  }
+</style>

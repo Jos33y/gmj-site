@@ -1,6 +1,7 @@
 ---
 import Page from '@/layouts/Page.astro';
 import TheCall from '@/components/building/TheCall.astro';
+import HallFull from '@/components/building/HallFull.astro';
 import ModelFilm from '@/components/building/ModelFilm.astro';
 import BrickWall from '@/components/building/BrickWall.astro';
 import Account from '@/components/give/Account.astro';
@@ -14,24 +15,30 @@ const billions = `₦${b.target / 1_000_000_000} billion`;
 <Page title="Buy a brick: the new building" description={`A new edifice for ${site.place}, Abule Egba. Pledge towards the ${billions} building and put your name on a block of it. Dedication ${b.dedication}.`}>
   <TheCall />
 
+  <HallFull />
+
   <ModelFilm />
 
   <section class="band tone tone-gold" id="pledge" aria-labelledby="p-h">
     <div class="wrap pgrid">
       <div class="pcopy">
-        <p class="chap"><b>03</b> Pledge</p>
+        <p class="chap"><b>04</b> Pledge</p>
         <h2 id="p-h" class="loud-m">Pledge a brick.</h2>
         <ol class="steps">
           <li><strong>Pledge here.</strong> You get a short reference.</li>
           <li><strong>Transfer</strong> to the building fund, with the reference in the narration.</li>
-          <li><strong>The team confirms it</strong> and your name goes up on the wall below.</li>
+          <li><strong>The team confirms it</strong> and your name is kept for a block of the new house.</li>
         </ol>
-        <p class="privacy">Your phone number or email is stored encrypted. Only the team can read it, to thank you and to confirm the transfer. Only the name you choose for the wall is shown.</p>
+        <div class="now">
+          <p class="now-h">Ready to give now?</p>
+          <Account {...z} label="The building fund" tone="gold" />
+        </div>
+        <p class="privacy">Your phone number or email is stored encrypted. Only the team can read it, to thank you and to confirm the transfer. Only the name you choose for your block is ever shown.</p>
       </div>
 
       <div class="panel">
         <div class="preview" aria-hidden="true">
-          <p class="pv-label">Your block on the wall</p>
+          <p class="pv-label">Your block on the new house</p>
           <div class="pv-wall">
             <div class="pv-c"><span class="g" style="--w:4"></span><span class="pv-brick" data-pv><b data-pv-name>Your name</b><span data-pv-place hidden></span></span><span class="g" style="--w:5"></span></div>
             <div class="pv-c"><span class="g" style="--w:2"></span><span class="g" style="--w:6"></span><span class="g" style="--w:5"></span><span class="g" style="--w:6"></span></div>
@@ -71,14 +78,14 @@ const billions = `₦${b.target / 1_000_000_000} billion`;
           <h3 class="d-head">Thank you. Your reference is</h3>
           <p class="ref" data-ref></p>
           <button class="btn-quiet" type="button" data-copy-ref>Copy reference</button>
-          <p>Transfer to the building fund and put this reference in the narration. Your name goes on the wall once the team sees it.</p>
+          <p>Transfer to the building fund and put this reference in the narration. The team confirms it when the transfer comes in.</p>
           <Account {...z} tone="gold" />
         </div>
       </div>
     </div>
   </section>
 
-  <BrickWall />
+  {b.showWall && <BrickWall />}
 </Page>
 
 <script>
@@ -155,6 +162,8 @@ const billions = `₦${b.target / 1_000_000_000} billion`;
   .pcopy { display: grid; gap: var(--space-5); }
   .steps { display: grid; gap: var(--space-3); padding-left: 1.3em; max-width: 40ch; }
   .panel { background: #fff; color: var(--plum); border-radius: var(--box-radius); box-shadow: inset 0 0 0 1px rgb(43 10 51 / 0.1), 0 18px 40px rgb(43 10 51 / 0.22); padding: clamp(var(--space-5), 4vw, var(--space-7)); }
+  .now { margin-top: 22px; display: grid; gap: 8px; }
+  .now-h { font-weight: 700; font-size: var(--step-lead); }
   .privacy { margin-top: 18px; max-width: 34rem; color: var(--plum); font-weight: 500; }
   .form, .done { display: grid; gap: var(--space-5); }
   /* The live brick: a strip of the wall from 04 with the visitor's own block in it. */

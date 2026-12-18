@@ -60,6 +60,9 @@ export const site = {
     dedication: 'December 2027', // the date the Prophet gave (9 Jul 2026)
     raised: null as number | null, // no progress line until there is a real figure from the ministry
     designVideo: 'https://www.youtube.com/watch?v=p3yCLCGkgAE&t=19688s', // the 3D design presented, 9 Jul 2026
+    // The wall of names on /building. Off until the first pledges are confirmed (Joseey, 18 Dec 2026):
+    // an empty wall says nobody has given. Set true once names are on it.
+    showWall: false,
   },
   checkin: {
     // Show "This is your 12th morning with us" after checking in. CONFIRM with the Prophet; set false to drop it.

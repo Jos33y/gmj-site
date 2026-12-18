@@ -13,8 +13,13 @@ const billions = `₦${b.target / 1_000_000_000} billion`;
 const breaks = [3, 7, 10, 13];
 const courses = breaks.map((end, i) => call.words.slice(i ? breaks[i - 1] : 0, end).map((x, j) => ({ ...x, i: (i ? breaks[i - 1]! : 0) + j })));
 const hi = new Set(['your', 'name']);
+// Months to the dedication (the build's date; the browser corrects it below).
+const [dm, dy] = b.dedication.split(' ');
+const DED = { y: Number(dy), m: new Date(`1 ${dm} 2000`).getMonth() };
+const monthsLeft = (d: Date) => (DED.y - d.getFullYear()) * 12 + (DED.m - d.getMonth());
+const left = monthsLeft(new Date());
 ---
-<section class="call tone tone-plum" aria-labelledby="b-h" data-call>
+<section class="call tone tone-plum" aria-labelledby="b-h" data-call data-ded={`${DED.y}-${DED.m}`}>
   <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('intro');</script>
   <div class="wrap grid">
     <div class="wall-side">
@@ -47,7 +52,7 @@ const hi = new Set(['your', 'name']);
       <p class="credit" id="call-credit">{call.credit}. <a href={call.watch} target="_blank" rel="noopener">Watch the moment</a></p>
       <dl class="facts">
         <div><dt>Building fund</dt><dd>{billions}</dd></div>
-        <div><dt>Dedication</dt><dd>{b.dedication}</dd></div>
+        <div><dt>Dedication</dt><dd>{b.dedication}</dd>{left > 0 && <dd class="left" data-left>{left === 1 ? '1 month to go' : `${left} months to go`}</dd>}</div>
       </dl>
       <p class="lead">Any gift, of any size, puts a name on a block of the new house on the mountain.</p>
     </div>
@@ -57,6 +62,13 @@ const hi = new Set(['your', 'name']);
 <script>
   const root = document.querySelector<HTMLElement>('[data-call]');
   if (root) {
+    const leftEl = root.querySelector<HTMLElement>('[data-left]');
+    if (leftEl) {
+      const [y, m] = root.dataset.ded!.split('-').map(Number);
+      const now = new Date();
+      const n = (y! - now.getFullYear()) * 12 + (m! - now.getMonth());
+      if (n > 0) leftEl.textContent = n === 1 ? '1 month to go' : `${n} months to go`; else leftEl.remove();
+    }
     const bricks = [...root.querySelectorAll<HTMLElement>('.brick')];
     const T = bricks.map((b) => Number(b.dataset.t));
     const END = T[T.length - 1]! + 0.5;
@@ -160,6 +172,7 @@ const hi = new Set(['your', 'name']);
   .facts dt { font-size: var(--step-small); color: rgb(255 255 255 / 0.88); }
   .facts dd { margin: 0; font: 400 clamp(1.6rem, 1.2rem + 1vw, 2.2rem) / 1 var(--font-loud); color: var(--gold); text-transform: uppercase; letter-spacing: 0.01em; }
   .lead { color: rgb(255 255 255 / 0.9); }
+  .facts .left { margin-top: 6px; font: 700 var(--step-small) / 1.2 var(--font-body); color: #fff; text-transform: none; letter-spacing: 0; }
 
   @media (max-width: 900px) {
     .call { min-height: 0; }
