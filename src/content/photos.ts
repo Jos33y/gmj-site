@@ -31,6 +31,9 @@ import covenantWhiteCloth from '@/assets/photos/covenant-white-cloth.jpg';
 import covenantDrama from '@/assets/photos/covenant-drama.jpg';
 import covenantWomenPraying from '@/assets/photos/covenant-women-praying.jpg';
 import covenantLastDay from '@/assets/photos/covenant-last-day.jpg';
+import covenantWord from '@/assets/photos/covenant-word.jpg';
+import covenantHands from '@/assets/photos/covenant-handkerchiefs-raised.jpg';
+import covenantWhiteDance from '@/assets/photos/covenant-white-dance.jpg';
 
 export const photos = {
   hallHands: { src: hallHands, alt: 'A full hall on the mountain, hands raised in worship down the length of the aisle', caption: '15th Anniversary, November 2026' },
@@ -63,6 +66,9 @@ export const photos = {
   covenantDrama: { src: covenantDrama, alt: 'In the drama ministration, a man in naval white with a sword sets free a man bound in cloth', caption: 'The drama ministration, Covenant of His Mercy 2026' },
   covenantWomenPraying: { src: covenantWomenPraying, alt: 'Women in bright prints praying aloud with their arms raised', caption: 'In prayer, Covenant of His Mercy 2026' },
   covenantLastDay: { src: covenantLastDay, alt: 'A minister in white preaching with one arm raised on the last day', caption: 'The last day, Covenant of His Mercy 2026' },
+  covenantWord: { src: covenantWord, alt: 'A guest minister preaching with his hand raised, microphone in hand', caption: 'The word, Covenant of His Mercy 2026' },
+  covenantHands: { src: covenantHands, alt: 'Two men singing with white handkerchiefs raised above their heads', caption: 'Handkerchiefs raised, Covenant of His Mercy 2026' },
+  covenantWhiteDance: { src: covenantWhiteDance, alt: 'The choir in white and green standing together with ministers on the last day', caption: 'The last day, in white, Covenant of His Mercy 2026' },
   prophetPreaching: { src: prophetPreaching, alt: 'Prophet S.S.A. Oruku preaching at the altar, with sunflowers behind him', caption: 'Early 2026' },
 } as const;
 

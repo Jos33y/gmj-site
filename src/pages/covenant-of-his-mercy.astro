@@ -3,9 +3,9 @@
 // season's own colour (the last day in white), royal the mountain's; no red. One geometric idea from
 // top to bottom, the bow, God's sign of covenant (Genesis 9:13), drawn as a few broad bands, never a
 // rainbow. Each section begins inside the curve of the one before.
-// 01 Every May: the bow with the last day in white inside it. 02 One week: rallies, six days, the
-// last day in white, along a shallow bow. 03 2026: what happened, the host and guest ministers (names
-// only, the flyer portraits are the media team's), three photographs. 04 A testimony from the
+// 01 Every May: the bow with the last day in white inside it. 02 One week: the week in photographs, in
+// order, morning to the last day in white. 03 2026: what happened, the host and guest ministers (names
+// only, the flyer portraits are the media team's). 04 A testimony from the
 // Covenant. 05 Every year since 2021, one year open at a time, no view counts. 06 Come in May.
 import { Picture } from 'astro:assets';
 import Page from '@/layouts/Page.astro';
@@ -29,17 +29,16 @@ const range = (a: string, b: string) => (a === b ? dm(a, { day: 'numeric', month
 const hm = (secs: number) => { const m = Math.round(secs / 60); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} hr ${r} min` : `${h} hr`) : `${r} min`; };
 const nextLine = next ? `The next Covenant of His Mercy begins on ${long(next.start)}.` : `Covenant of His Mercy ${y26.year + 1}: mid-May. The dates will be announced here.`;
 
-// The week turns white: one tall panel per stop, from the street at night to the last day in white.
-const rallies = y26.days.filter((d) => d.rally);
-const days = y26.days.filter((d) => !d.rally);
-const shades = ['#0E1650', '#1C2784', '#2F40BB', '#5468C9', '#8E9EDB', '#C9D2F0', '#FFFFFF'];
-const stops = [
-  { name: 'Rallies', when: rallies.length ? range(rallies[0]!.service.date, rallies[rallies.length - 1]!.service.date) : 'The days before', note: 'Through Abule Egba', label: 'Before', href: rallies[0] ? `/watch/${rallies[0].service.slug}` : null },
-  ...days.map((d, i) => ({
-    name: dm(d.service.date, { weekday: 'long' }), when: dm(d.service.date, { day: 'numeric', month: 'long' }),
-    note: i === days.length - 1 ? 'The last day, in white' : 'From 7:00am', label: d.label, href: `/watch/${d.service.slug}`,
-  })),
-].map((s, i, all) => ({ ...s, bg: shades[Math.round((i / Math.max(1, all.length - 1)) * (shades.length - 1))]!, light: i >= all.length - 3 }));
+// The week in photographs, in the order the week runs (the days themselves are in "Every year").
+const week = [
+  { p: photos.covenantChoir, cap: 'Every morning from 7:00am, the choir leads.', cls: 'w-a' },
+  { p: photos.covenantWord, cap: 'The word, from the host and the guest ministers.', cls: 'w-b' },
+  { p: photos.covenantWhiteCloth, cap: 'The ministration: a white cloth over a worshipper.', cls: 'w-c' },
+  { p: photos.covenantDrama, cap: 'The drama ministration: the bound man set free.', cls: 'w-d' },
+  { p: photos.covenantWomenPraying, cap: 'The family in prayer.', cls: 'w-e' },
+  { p: photos.covenantHands, cap: 'Handkerchiefs raised in praise.', cls: 'w-f' },
+  { p: photos.covenantWhiteDance, cap: 'The last day, in white.', cls: 'w-g' },
+];
 ---
 <Page title="Covenant of His Mercy" description={`Covenant of His Mercy at ${site.place}, Abule Egba: one week of mercy every May since ${first.year}, ending in white. Every day to watch again.`}>
   <div class="cov" data-cov>
@@ -78,23 +77,16 @@ const stops = [
             <p class="chap"><b>02</b> One week</p>
             <h2 id="week-h" class="loud-m">One week, every May.</h2>
           </div>
-          <p class="lead">The shape has held since 2023: rallies through the streets first, then six days on the mountain from Monday to Saturday, each from 7:00am, and a last day in white. This was {y26.year}.</p>
+          <p class="lead">The shape has held since 2023: rallies through the streets first, then six days on the mountain from Monday to Saturday, each from 7:00am, and a last day in white. This was {y26.year}, morning to the last day.</p>
         </div>
-        <ol class="week" aria-label={`The week of the Covenant of His Mercy ${y26.year}`}>
-          {stops.map((s, i) => (
-            <li class:list={['day', { light: s.light }]} style={`--bg:${s.bg};--i:${i}`}>
-              {s.href ? (
-                <a href={s.href}><span class="dy-l">{s.label}</span><span class="dy-n">{s.name}</span><span class="dy-w">{s.when}</span><span class="dy-o">{s.note}</span></a>
-              ) : (
-                <span class="a"><span class="dy-l">{s.label}</span><span class="dy-n">{s.name}</span><span class="dy-w">{s.when}</span><span class="dy-o">{s.note}</span></span>
-              )}
-            </li>
+        <div class="essay">
+          {week.map((w, i) => (
+            <figure class={w.cls} style={`--i:${i}`}>
+              <Picture src={w.p.src} alt={w.p.alt} widths={[480, 800, 1316]} sizes="(max-width: 900px) 100vw, 50vw" formats={['avif', 'webp']} loading="lazy" />
+              <figcaption><b>{i + 1}</b> {w.cap}</figcaption>
+            </figure>
           ))}
-        </ol>
-        <figure class="strip">
-          <Picture src={photos.covenantChoir.src} alt={photos.covenantChoir.alt} widths={[640, 960, 1316]} sizes="(max-width: 900px) 100vw, 1240px" formats={['avif', 'webp']} loading="lazy" />
-          <figcaption>Every morning from 7:00am: the choir, Covenant of His Mercy {y26.year}</figcaption>
-        </figure>
+        </div>
       </div>
     </section>
 
@@ -116,14 +108,6 @@ const stops = [
               {covenant2026.guests.map((g) => <li><span>{g.name}</span>{g.from !== 'Nigeria' && <em>{g.from}</em>}</li>)}
             </ul>
           </div>
-        </div>
-        <div class="pics">
-          {[photos.covenantWhiteCloth, photos.covenantDrama, photos.covenantWomenPraying].map((p) => (
-            <figure>
-              <Picture src={p.src} alt={p.alt} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 33vw" formats={['avif', 'webp']} loading="lazy" />
-              <figcaption>{p.caption.replace(/, Covenant of His Mercy 2026$/, '')}</figcaption>
-            </figure>
-          ))}
         </div>
       </div>
     </section>
@@ -203,7 +187,7 @@ const stops = [
 
 <script>
   const cov = document.querySelector<HTMLElement>('[data-cov]')!;
-  // Sections arrive: the bow draws, the week's stops rise along it.
+  // Sections arrive: the bow draws, the week's photographs come in, in order.
   const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }, { threshold: 0.2 });
   cov.querySelectorAll('[data-s]').forEach((s) => io.observe(s));
 
@@ -265,21 +249,21 @@ const stops = [
   .bow .b3 { stroke: var(--gold); stroke-width: 5; }
 
   /* 02 One week */
-  .s2 { padding-bottom: clamp(40px, 7svh, 88px); }
+  .s2 { padding-bottom: clamp(48px, 8svh, 96px); }
   .head2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4) clamp(24px, 4vw, 64px); align-items: end; }
-  /* The week turns white: seven panels edge to edge, from the street to the last day in white. */
-  .week { list-style: none; margin: clamp(28px, 5svh, 56px) calc(-1 * var(--gutter)) 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: clamp(280px, 46svh, 440px); }
-  .day { background: var(--bg); color: #fff; }
-  .day.light { color: #16206E; }
-  .day a, .day .a { height: 100%; display: grid; grid-template-rows: auto 1fr auto auto; align-content: stretch; gap: 4px; padding: clamp(14px, 2.4svh, 24px) clamp(10px, 1.4vw, 20px); color: inherit; text-decoration: none; }
-  .day a:hover .dy-n, .day a:focus-visible .dy-n { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
-  .day a:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-  .dy-l { font: 600 var(--step-small) / 1.2 var(--font-body); }
-  .dy-n { align-self: end; font: 400 clamp(1.3rem, 2.3vw, 2.5rem) / 0.95 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; overflow-wrap: anywhere; }
-  .dy-w { font: 600 1rem / 1.25 var(--font-body); }
-  .dy-o { font: 500 var(--step-small) / 1.3 var(--font-body); }
-  .strip { margin: clamp(24px, 4svh, 48px) 0 0; display: grid; gap: 8px; }
-  .strip :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 1; max-height: 52svh; object-fit: cover; object-position: 50% 18%; display: block; }
+  /* The week in photographs: one considered grid, read in order. */
+  .essay { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); margin-top: clamp(24px, 4svh, 48px); }
+  .essay figure { margin: 0; display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+  .essay :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .essay figcaption { color: rgb(255 255 255 / 0.92); }
+  .essay figcaption b { font: 400 1.1em / 1 var(--font-loud); color: var(--gold); margin-right: 4px; }
+  .w-a { grid-column: span 7; height: clamp(260px, 52svh, 520px); }
+  .w-b { grid-column: span 5; height: clamp(260px, 52svh, 520px); }
+  .w-c, .w-d, .w-e { grid-column: span 4; height: clamp(200px, 38svh, 380px); }
+  .w-f { grid-column: span 5; height: clamp(220px, 44svh, 440px); }
+  .w-g { grid-column: span 7; height: clamp(220px, 44svh, 440px); }
+  .w-a :global(img) { object-position: 50% 20%; }
+  .w-g :global(img) { object-position: 50% 30%; }
 
   /* 03 2026 */
   .g3 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
@@ -292,9 +276,6 @@ const stops = [
   .guests li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--t-line); font: 500 1.05rem / 1.3 var(--font-display); }
   .guests li:last-child { border-bottom: 1px solid var(--t-line); }
   .guests em { font: 600 var(--step-small) / 1.3 var(--font-body); font-style: normal; color: var(--royal); white-space: nowrap; }
-  .pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(28px, 5svh, 56px); }
-  .pics figure { margin: 0; display: grid; gap: 8px; }
-  .pics :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 
   /* 04 Answered */
   .g4 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
@@ -339,9 +320,8 @@ const stops = [
   .anim .on .bow path { stroke-dashoffset: 0; }
   .anim .bow-ph { opacity: 0; transform: translateY(14px); transition: opacity 0.9s ease 0.4s, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s; }
   .anim .on .bow-ph { opacity: 1; transform: none; }
-  .anim .day { background: #1C2784; color: transparent; transition: background-color 0.7s ease calc(0.2s + var(--i) * 0.16s), color 0.4s ease calc(0.5s + var(--i) * 0.16s); }
-  .anim .on .day { background: var(--bg); color: #fff; }
-  .anim .on .day.light { color: #16206E; }
+  .anim .essay figure { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease calc(var(--i) * 0.1s), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 0.1s); }
+  .anim .on .essay figure { opacity: 1; transform: none; }
 
   /* Short laptops (Joseey's 1272 x 554): the hero still fits under the header. */
   @media (max-height: 700px) and (min-width: 901px) {
@@ -359,15 +339,9 @@ const stops = [
     .s1 { padding-top: clamp(24px, 4svh, 40px); }
     .s1 .copy { padding-bottom: 32px; }
     .cap-note { text-align: left; }
-    /* The week reads down the page on phones, still turning white. */
-    .week { grid-template-columns: minmax(0, 1fr); height: auto; }
-    .day a, .day .a { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; padding: 14px var(--gutter); }
-    .dy-l { grid-column: 1 / -1; }
-    .dy-n { font-size: 1.7rem; align-self: center; }
-    .dy-w { text-align: right; align-self: center; }
-    .dy-o { grid-column: 1 / -1; }
-    .strip :global(img) { aspect-ratio: 4 / 3; }
-    .pics { grid-template-columns: minmax(0, 1fr); }
+    .essay { grid-template-columns: minmax(0, 1fr); }
+    .essay figure { grid-column: auto; height: auto; }
+    .essay :global(img) { height: auto; aspect-ratio: 4 / 3; }
     .yrs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .days a { grid-template-columns: 5em minmax(0, 1fr); row-gap: 2px; }
     .d-len { grid-column: 2; }
