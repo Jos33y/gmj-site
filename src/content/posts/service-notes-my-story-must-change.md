@@ -1,53 +1,36 @@
 ---
 title: "Service notes: My Story Must Change"
-dek: The last 3-Day Programme of 2026, 16 to 18 December. Breaking the yoke of the same sad story, the declaration that a story must change, and the night it changed to glory, with the scriptures, the prayer points and links to each moment.
+dek: Three days, one declaration. How the last 3-Day Programme of 2026 moved from breaking the yoke of the same sad story to a night of prayer for that story to change to glory.
 date: 2026-12-19
 kind: service-notes
-source: The live streams of the 3-Day Programme, 16 to 18 December 2026, read from the YouTube captions, the Friday vigil included.
+source: Written from the 3-Day Programme on the mountain, 16 to 18 December 2026. Every service was streamed live on YouTube.
 photo: womanHandsOpen
 related:
   - { label: "Watch Wednesday", href: /watch/2026-12-16-3-day-programme-day-1 }
   - { label: "Watch Thursday", href: /watch/2026-12-17-3-day-programme-day-2 }
-  - { label: "Watch the Friday vigil on YouTube", href: "https://www.youtube.com/watch?v=UAKrFxFYLcQ" }
+  - { label: "Watch the Friday vigil", href: "https://www.youtube.com/watch?v=UAKrFxFYLcQ" }
   - { label: "Service notes: Divine Touch, November", href: /blog/service-notes-divine-touch }
 ---
 
-The December edition was the twelfth and last 3-Day Programme of 2026, a marathon of prophetic deliverance prayer under the theme **My Story Must Change**. Each day carried the theme one step further: Wednesday broke the yoke of the same sad story, Thursday made the declaration personal, and Friday night turned the story to glory.
+A sad story, Prophet S.S.A. Oruku told the hall on Wednesday morning, is not one bad day. It is an unpleasant situation that repeats itself until people know you by it, and by then it has become a yoke.
 
-Each time below opens the video at that moment.
+Over the next three days the twelfth and last 3-Day Programme of 2026 worked that idea through to its end: first breaking the yoke, then declaring, personally, that a story must change, and finally a night of prayer for that story to change to glory. The theme was **My Story Must Change**.
 
 ## Wednesday 16 December: Breaking the Yoke of Same Sad Story
 
-### The morning
+The day began in thanksgiving. The Prophet welcomed the family to [the twelfth programme of the year](https://www.youtube.com/watch?v=TRPtem6LXxo&t=2098s) and asked those who had come to every edition since January to give thanks, before the reading of [Psalm 118](https://www.youtube.com/watch?v=TRPtem6LXxo&t=2502s): "O give thanks unto the Lord; for he is good: because his mercy endureth for ever."
 
-- **Praise.** The day opened in thanksgiving: "What shall I say unto the Lord? All I have to say is thank you, Lord." [Watch from 5:33](https://www.youtube.com/watch?v=TRPtem6LXxo&t=333s)
-- **The twelfth and last.** Prophet S.S.A. Oruku welcomed the family to the twelfth programme of the year, and asked those who had been at every edition since January to give thanks. [Watch from 34:58](https://www.youtube.com/watch?v=TRPtem6LXxo&t=2098s)
-- **Psalm 118:1-5.** "O give thanks unto the Lord; for he is good: because his mercy endureth for ever." [Watch from 41:42](https://www.youtube.com/watch?v=TRPtem6LXxo&t=2502s)
+When the main service began, the opening word set a condition for everything after it. "Let us have grace, whereby we may serve God acceptably," the minister read from [Hebrews 12:28](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=2641s). Coming to the mountain, he said, is not the same as being accepted there; grace begins with receiving Christ. Enoch, who "walked with God: and he was not; for God took him" ([Genesis 5:24](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=3116s)), was his picture of a life that pleases God.
 
-### Grace to serve God acceptably
+The Prophet took the year's refrain from [James 3:10](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6171s): "My brethren, these things ought not so to be." He applied it widely and without softening it: to living from hand to mouth, to a sickness nursed for years, to an eagle caged with pigeons. From his own years in the car trade, when he hesitated over an instruction to buy bigger vehicles, he drew a plain lesson: obedience is the wisdom that ends what ought not to be.
 
-The opening word of the main service came from **Hebrews 12:23-28**: "let us have grace, whereby we may serve God acceptably with reverence and godly fear." Coming to the mountain is not enough; it takes grace to serve God in a way he accepts, and the first step to that grace is to receive Christ (John 1:12). [Watch from 44:01](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=2641s)
+Then the topic itself. A sad story, he said, is ["an unpleasant situation that is repeating itself in your life,"](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6572s) until it becomes your identity, and an identity carried long enough becomes a yoke.
 
-- **Genesis 5:24 and Hebrews 11:5.** "And Enoch walked with God: and he was not; for God took him." Enoch watched God closely and pleased him, and God brought him near. [Watch from 51:56](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=3116s)
+> "Your own may not be money. Your own may be high blood pressure."
 
-### It ought not to be so
+The promises came one after another. "I will break his yoke from off thee" ([Nahum 1:13](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6807s)). "Thou hast broken the yoke of his burden" ([Isaiah 9:4](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6848s)). "The yoke shall be destroyed because of the anointing" ([Isaiah 10:27](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7207s)). From [Obadiah 17](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7122s) he took the fire that the house of Jacob must carry, and from [Isaiah 22:22-24](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7333s) the key laid on David's shoulder: firstborn or last born, in Lagos or watching from abroad, "the glory of your father's house shall rest upon your shoulders."
 
-- **James 3:10.** "Out of the same mouth proceedeth blessing and cursing. My brethren, these things ought not so to be." The Prophet took the year's tag from this verse: living from hand to mouth, nursing the same sickness for years, an eagle caged with pigeons. It ought not to be so. [Watch from 1:42:51](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6171s)
-- **Launch into the deep.** From his own years in the car trade: the Lord may already have told you to change the job, the business or the direction. Wisdom to obey ends what ought not to be. [Watch from 1:44:52](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6292s)
-
-### The topic
-
-A sad story is an unpleasant situation that keeps repeating itself in your life, until it becomes your identity. And what becomes your identity becomes a yoke. "Your own may not be money. Your own may be high blood pressure." [Watch from 1:48:51](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6531s)
-
-- **Nahum 1:13.** "For now will I break his yoke from off thee, and will burst thy bonds in sunder." [Watch from 1:53:27](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6807s)
-- **Isaiah 9:4.** "For thou hast broken the yoke of his burden." A yoke that has been carried for years becomes a burden people recognise you by. [Watch from 1:54:08](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=6848s)
-- **Obadiah 1:17-18.** "But upon mount Zion shall be deliverance, and there shall be holiness; and the house of Jacob shall possess their possessions." You must carry fire. [Watch from 1:58:42](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7122s)
-- **Isaiah 10:27.** "And the yoke shall be destroyed because of the anointing." [Watch from 2:00:07](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7207s)
-- **Isaiah 22:22-24.** The key of the house of David laid on his shoulder. Firstborn or last born, in Lagos or watching from abroad: the glory of your father's house shall rest on your shoulders. [Watch from 2:02:13](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7333s)
-- **1 Samuel 16 and 17.** David fought Goliath to change the story of his father's house. [Watch from 2:05:16](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7516s)
-- **1 Chronicles 4:9-10.** Jabez was more honourable than his brethren, but his mother named him sorrow. It does not matter the family you came out from: it is you who should change that narrative. [Watch from 2:10:20](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7820s)
-- **Genesis 18.** The Lord himself visited Abraham's house to break a sad story of 24 years. [Watch from 2:22:18](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=8538s)
-- **Judges 11.** Jephthah was thrown out as a harlot's son. He did not let the same sad story continue; he went out, learned and prayed, and the people who drove him away came back to make him their captain. [Watch from 2:27:16](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=8836s)
+He ended with people who refused to stay in their story. David fought Goliath to change the story of his father's house ([1 Samuel 17](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7516s)). Jabez was more honourable than his brethren, yet his mother named him sorrow ([1 Chronicles 4:9-10](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=7820s)); the family you came from, the Prophet said, does not get to decide your story. The Lord himself came to Abraham's house to end a wait of twenty-four years ([Genesis 18](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=8538s)). And Jephthah, thrown out as a harlot's son, went away, learned and prayed, until the elders who drove him out came back to make him their captain ([Judges 11](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=8836s)).
 
 ### Prayer points
 
@@ -56,55 +39,42 @@ A sad story is an unpleasant situation that keeps repeating itself in your life,
 - *Lord, snatch me away from the one that held me and will not allow me to go.* [Watch from 2:48:12](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=10092s)
 - *Lord, deliver me from myself. Do not let me use my own hand to destroy my life.* [Watch from 3:17:34](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=11854s)
 
-The word over the congregation: the sponsor of the same sad story in your life shall die now. [Watch from 3:36:13](https://www.youtube.com/watch?v=g5zzMyJOUSk&t=12973s)
-
 ## Thursday 17 December: My Story Must Change
 
-### Thanksgiving
+Thursday opened with gratitude for survival. "Great is thy mercy toward me: and thou hast delivered my soul from the lowest hell," the family read from [Psalm 86](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=4449s), and sang *Thank you, the owner of my life*.
 
-- **Psalm 86:12-13.** "I will praise thee, O Lord my God, with all my heart: and I will glorify thy name for evermore. For great is thy mercy toward me: and thou hast delivered my soul from the lowest hell." From January to 17 December, he has been delivering us. The family sang *Thank you, the owner of my life*. [Watch from 1:14:09](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=4449s)
-- **John 5.** At the pool of Bethesda many were sick, but one man received his healing. The pastor prays a general prayer; you are the one who must grab yours. [Watch from 1:25:05](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=5105s)
-- **Jeremiah 50:33.** "All that took them captives held them fast; they refused to let them go." Then the family cried out: *You that held me from January, leave me. Let me go.* [Watch from 1:27:31](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=5251s)
+Then a warning against waiting on someone else's prayer. At the pool of Bethesda many lay sick, and one man was healed ([John 5](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=5105s)). "Pastor will pray a general prayer," the Prophet said. "It is you that should grab yours." From [Jeremiah 50:33](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=5251s), where the captors "held them fast; they refused to let them go," the hall cried out to whatever had held them since January: let me go.
 
-### The topic
+[Psalm 126](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19007s) set the afternoon's tone. "When the Lord turned again the captivity of Zion, we were like them that dream." A changed story, he said, will feel like a dream, and "they that sow in tears shall reap in joy."
 
-- **Psalm 126:1-5.** "When the Lord turned again the captivity of Zion, we were like them that dream. Then was our mouth filled with laughter." When the Lord changes your story it will feel like a dream, and "they that sow in tears shall reap in joy." [Watch from 5:16:47](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19007s)
+He then defined the theme.
 
-"My story must change" is a personal declaration that your current circumstances, reputation or direction are no longer acceptable and need an urgent turnaround. It is not a corporate declaration; nobody can make it for you. [Watch from 5:21:38](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19298s)
+> My story must change is "a personal declaration that your current life circumstances, reputation or trajectory are no longer acceptable, and need an urgent turnaround."
 
-- **1 Chronicles 4:9-10.** Jabez's story took one verse and his prayer one more. He declared it himself, without consulting anybody. [Watch from 5:24:46](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19486s)
-- **Judges 11.** Jephthah did not chase the people who rejected him. When his story changed, they came looking for him: "The reason people are not looking for you is because your story has not changed." [Watch from 5:26:32](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19592s)
-- **John 9:1-3.** The man born blind: "that the works of God should be made manifest in him." When your story changes, people will argue about you. [Watch from 5:30:46](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19846s)
-- **Mark 2:1-5.** The man borne of four, let down through the roof by his friends. "When Jesus saw their faith." A declaration that changes a story is saturated in faith. [Watch from 5:36:45](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=20205s)
-- **Luke 19:41-44.** Jesus wept over Jerusalem "because thou knewest not the time of thy visitation." The day the Lord visits you, nothing will hold you. [Watch from 5:59:38](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=21578s)
+It is not, [he insisted](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19298s), a group declaration. Nobody can make it for you.
+
+Jabez made it in a single verse and consulted no one ([1 Chronicles 4:9-10](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19486s)). Jephthah made it and never chased the people who had rejected him; they came looking for him ([Judges 11](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19592s)). "The reason why people are not looking for you," the Prophet said, "is because your story has not changed." The man born blind became an argument in his own street once Jesus healed him, "that the works of God should be made manifest in him" ([John 9](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=19846s)). And the man borne of four was carried by friends who broke open a roof to reach Jesus: "When Jesus saw their faith" ([Mark 2](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=20205s)). A declaration that changes a story, he said, is soaked in faith.
+
+He closed with Jesus weeping over Jerusalem "because thou knewest not the time of thy visitation" ([Luke 19:41-44](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=21578s)), and with the exchange promised in [Isaiah 61:3](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=21706s): beauty for ashes, the oil of joy for mourning, the garment of praise for the spirit of heaviness.
 
 ### Prayer point
 
-- **Isaiah 61:3.** "To give unto them beauty for ashes, the oil of joy for mourning, the garment of praise for the spirit of heaviness." Then: *Lord, change my story. Let the glory come out in my life.* [Watch from 6:01:46](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=21706s)
+- *Lord, change my story. Let the glory come out in my life.* [Watch from 6:01:46](https://www.youtube.com/watch?v=DVUpmFN5dtE&t=21706s)
 
 ## Friday 18 December: My Story Must Change to Glory, Prophetic Night
 
-The vigil ran from 9pm until dawn.
+The vigil began at 9pm with a reading that could have been written for a prayer mountain. "And in this mountain shall the Lord of hosts make unto all people a feast of fat things... and the Lord God will wipe away tears from off all faces" ([Isaiah 25:6-10](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=3974s)). Hours later the hall sang the programme's own song, [*My story must change to glory*](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=12982s): from grass to grace, from shame to glory, from pain to joy.
 
-- **Isaiah 25:6-10.** "And in this mountain shall the Lord of hosts make unto all people a feast of fat things... And the Lord God will wipe away tears from off all faces... For in this mountain shall the hand of the Lord rest." [Watch from 1:06:14](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=3974s)
-- **Psalm 18:48-49.** "Thou liftest me up above those that rise up against me... Therefore will I give thanks unto thee, O Lord." [Watch from 1:10:09](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=4209s)
-- **The song.** *My story must change to glory: from grass to grace, from shame to glory, from pain to joy.* [Watch from 3:36:22](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=12982s)
+The night's teaching followed Joseph. He had glory early, the Prophet said, a coat and a dream, but the enemy in his own household turned his glory into a sad story ([Genesis 37](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=15832s)). Sold by his brothers, sold again to Potiphar, sent to prison for refusing to give his glory away, Joseph prayed, and Pharaoh set him beside the throne ([Genesis 41](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=16364s)). His story changed, the Prophet said, through prayer, integrity, righteous living, focus and the gift God had given him. In the end the brothers who sold him carried the news home: "Ye shall tell my father of all my glory in Egypt" ([Genesis 45:13](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=16540s)).
 
-### The topic: Joseph
+He told his own story too. There was a time he could not pay for fuel and left his passport with a petrol attendant as security. ["I decided in my heart that my story must change,"](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=16863s) he said.
 
-- **Genesis 37:5.** "And Joseph dreamed a dream, and he told it his brethren: and they hated him yet the more." Joseph had glory, but the enemy in his own household turned his glory into a sad story: sold by his brothers, sold again to Potiphar, sent to prison for refusing to give his glory away. If you are hated because of where God is taking you, those who hate you will bow. [Watch from 4:23:52](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=15832s)
-- **Genesis 41.** In prison his prayer was *Lord, change my story to glory*, and Pharaoh set him beside the throne. His story changed through prayer, integrity, righteous living, focus and using the gift God gave him. [Watch from 4:32:44](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=16364s)
-- **Genesis 45:13.** "And ye shall tell my father of all my glory in Egypt." The brothers who sold him carried the news of his glory home, and the one they sold gave them a place to live. [Watch from 4:35:40](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=16540s)
-
-"My story must change to glory" is a declaration that a season of hardship, shame, delay and struggle must come to an end and turn into breakthrough and testimony. The Prophet told of a time he could not afford fuel and left his passport with a petrol attendant until he could pay: "I decided in my heart that my story must change." It is in your hand, not only the prophet's. [Watch from 4:39:38](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=16778s)
+> "For your story to change, it's in your hand. It's not in the hand of a pastor."
 
 ### Prayer point
 
 - *Change my story by fire, and change it to glory.* [Watch from 4:21:15](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=15675s)
 
-### The word at the close
+Near dawn he [declared a covenant](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=25321s) running from 31 December 2026 to 31 December 2027: your story, and the story of your children, shall change to glory. Then he read the promise from [Isaiah 49:15-16](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=25363s): "yet will I not forget thee. Behold, I have graven thee upon the palms of my hands."
 
-- The Prophet declared a covenant that runs from 31 December 2026 to 31 December 2027: your story shall change to glory, the story of your children shall change, and you will come out of this year with breakthrough. [Watch from 7:02:01](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=25321s)
-- **Isaiah 49:15-16.** "Can a woman forget her sucking child?... yet will I not forget thee. Behold, I have graven thee upon the palms of my hands." [Watch from 7:02:43](https://www.youtube.com/watch?v=UAKrFxFYLcQ&t=25363s)
-
-The year closes on the mountain with Cross Over Night, 31 December from 9pm. The 2027 dates are on the [Programmes page](/programmes).
+The year ends on the mountain with Cross Over Night, on 31 December from 9pm.
