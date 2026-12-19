@@ -5,7 +5,14 @@ import type { Service } from '@/lib/watch/parse';
 export interface Day { service: Service; label: string; rally: boolean }
 export interface Edition { year: number; theme: string | null; days: Day[]; hours: number; views: number; first: string; last: string }
 
-const isRally = (s: Service) => /rally|street|palliative/i.test(s.title);
+const isRally = (s: Service) => /rally|street|palliative/i.test(s.title) || RALLY_DAYS.has(s.date);
+// Corrections the titles cannot give. 2026's rallies (29 Oct, 5 Nov) were streamed with the Thursday
+// service, so the parsed title hides them; the 2026 Anniversary's theme comes from its flyer; 2025's
+// "theme" was a video title, not a theme (Joseey's flyers, 19 Dec).
+const RALLY_DAYS = new Set(['2026-10-29', '2026-11-05']);
+const THEMES: Record<string, Record<number, string | null>> = {
+  anniversary: { 2026: 'Divine Touch from the God of All Possibilities', 2025: null },
+};
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
 /** The edition's theme: the title most of its days carry, without edition marks such as "II" or a year. */
@@ -37,7 +44,7 @@ export function editions(kind: 'covenant' | 'anniversary'): Edition[] {
     });
     return {
       year,
-      theme: themeOf(sorted, kind),
+      theme: year in (THEMES[kind] ?? {}) ? THEMES[kind]![year]! : themeOf(sorted, kind),
       days,
       hours: Math.round(sorted.reduce((n, s) => n + s.seconds, 0) / 3600),
       views: sorted.reduce((n, s) => n + s.views, 0),

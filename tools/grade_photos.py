@@ -24,6 +24,10 @@ PICKS = {  # catalogue idx -> slug used by the site
 NAVY = np.array([0.03, 0.06, 0.17])
 GOLD = np.array([1.0, 0.86, 0.62])
 
+# 15th Anniversary set (Joseey's anniversary.zip, 19 Dec): position in the zip's sorted file list -> slug. Graded the same way.
+ANNIV_PICKS = {"4": "anniv-horse", "53": "anniv-hands-up", "72": "anniv-prophet", "50": "anniv-arms-raised", "43": "anniv-rally-dance", "19": "anniv-prints", "12": "anniv-fifteen", "3": "anniv-walk", "32": "anniv-shirt", "55": "anniv-hall", "37": "anniv-group", "69": "anniv-singers", "57": "anniv-dance"}
+
+
 def grade(im: Image.Image) -> Image.Image:
     a = np.asarray(im.convert('RGB')).astype(np.float32) / 255
     lum = (a @ np.array([0.2126, 0.7152, 0.0722]))[..., None]
