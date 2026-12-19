@@ -92,6 +92,8 @@ const yearData = {
             <div class="acts rise">
               {c.watch && <a class="btn" href={watchUrl(c.watch.service.slug)}>Watch it again</a>}
               <a class="btn-quiet" href="#yours" data-pick={c.i}>Make {c.name} my month</a>
+              {c.i === 4 && <a class="share-page" href="/covenant-of-his-mercy">Every year of the Covenant</a>}
+              {c.i === 10 && <a class="share-page" href="/anniversary">Every anniversary since 2011</a>}
             </div>
           </div>
           <div class="ringbox">
