@@ -12,6 +12,7 @@ const posts = defineCollection({
     kind: z.enum(['story', 'visitor-guide', 'service-notes', 'new-month', 'testimonies']),
     source: z.string(), // what real thing the post comes from
     draft: z.boolean().default(false),
+    photo: z.string().optional(), // a key of src/content/photos.ts; the post's picture on the blog and at its top
     related: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
   }),
 });

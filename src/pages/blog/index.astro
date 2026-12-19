@@ -1,53 +1,158 @@
 ---
+// The blog's front page, like a newspaper. 01: the title row, then the newest post as the lead story,
+// its photograph in true colour beside a panel in its kind's colour. 02: every post, filtered by kind,
+// as cards with their photographs (a post with no photograph gets a type card in its kind's colour).
+// Kinds wear the colours of the part of the site they belong to (src/lib/blog.ts).
+import { Picture } from 'astro:assets';
 import Page from '@/layouts/Page.astro';
-import { posts, kindLabel, postDate } from '@/lib/blog';
+import { posts, kindLabel, postDate, readingMinutes, toneStyle, type Post } from '@/lib/blog';
+import { photos } from '@/content/photos';
+import PostCard from '@/components/blog/PostCard.astro';
 
 const list = await posts();
+const [lead, ...rest] = list;
+const kinds = [...new Set(list.map((p) => p.data.kind))];
+const pic = (p: Post) => (p.data.photo ? photos[p.data.photo as keyof typeof photos] : undefined);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 <Page title="Blog" description="Service notes, visitor guides and the story of Mountain in the City. Every post starts from something that happened on the mountain.">
-  <section class="intro tone tone-white" aria-labelledby="blog-h">
-    <div class="wrap">
-      <p class="chap"><b>01</b> The blog</p>
-      <h1 id="blog-h" class="loud-h">From the mountain.</h1>
-      <p class="lead">Service notes, guides for your visit, and the ministry's story. Every post starts from something that happened on the mountain.</p>
+  <section class="top" aria-labelledby="blog-h">
+    <div class="wrap t-row">
+      <div>
+        <p class="chap"><b>01</b> The blog</p>
+        <h1 id="blog-h" class="t-h">From the mountain.</h1>
+      </div>
+      <p class="t-lead">Service notes with every scripture and prayer point, guides for your visit, and the ministry's story. Every post starts from something that happened on the mountain.</p>
     </div>
+
+    {lead && (
+      <article class="wrap lead" style={toneStyle(lead.data.kind)} aria-labelledby="lead-h">
+        <a class="l-link" href={`/blog/${lead.id}`}>
+          {pic(lead) && (
+            <div class="l-ph">
+              <Picture src={pic(lead)!.src} alt={pic(lead)!.alt} widths={[640, 960, 1316]} sizes="(max-width: 860px) 100vw, 60vw" formats={['avif', 'webp']} loading="eager" />
+            </div>
+          )}
+          <div class="l-panel">
+            <p class="l-new">Latest</p>
+            <p class="l-kind">{kindLabel[lead.data.kind]}</p>
+            <h2 id="lead-h" class="l-t">{lead.data.title}</h2>
+            <p class="l-d">{lead.data.dek}</p>
+            <p class="l-meta"><time datetime={iso(lead.data.date)}>{postDate(lead.data.date)}</time><span>{readingMinutes(lead.body)} minute read</span></p>
+            <span class="l-btn" aria-hidden="true">Read it</span>
+          </div>
+        </a>
+      </article>
+    )}
   </section>
 
-  <section class="band tone tone-white list">
-    <div class="wrap">
-      <ol class="posts">
-        {list.map((p) => (
-          <li>
-            <a class="row" href={`/blog/${p.id}`}>
-              <p class="meta small"><time datetime={p.data.date.toISOString().slice(0, 10)}>{postDate(p.data.date)}</time><span class="kind">{kindLabel[p.data.kind]}</span></p>
-              <div class="text">
-                <h2 class="t">{p.data.title}</h2>
-                <p class="d muted">{p.data.dek}</p>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ol>
-      {list.length === 0 && <p class="muted">The first posts are on their way.</p>}
-    </div>
-  </section>
+  {rest.length > 0 && (
+    <section class="all" aria-labelledby="all-h">
+      <div class="wrap">
+        <div class="a-row">
+          <div>
+            <p class="chap"><b>02</b> Every post</p>
+            <h2 id="all-h" class="a-h">Read more.</h2>
+          </div>
+          {kinds.length > 1 && (
+            <div class="filters" role="group" aria-label="Show posts by kind" data-filters hidden>
+              <button type="button" aria-pressed="true" data-kind="all">All</button>
+              {kinds.map((k) => (
+                <button type="button" aria-pressed="false" data-kind={k}>{kindLabel[k]} <span>{list.filter((p) => p.data.kind === k).length}</span></button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <ol class="cards" data-cards>
+          {list.map((p, i) => (
+            <li class="card" data-k={p.data.kind}><PostCard post={p} /></li>
+          ))}
+        </ol>
+        <p class="none" data-none hidden>No posts of this kind yet.</p>
+      </div>
+    </section>
+  )}
+
+  {list.length === 0 && (
+    <section class="all"><div class="wrap"><p class="none">The first posts are on their way.</p></div></section>
+  )}
 </Page>
 
+<script>
+  // Filters: show one kind. The lead story stays at the top; in "All" its card is left out of the grid.
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-cards] > li')];
+  const none = document.querySelector<HTMLElement>('[data-none]');
+  if (bar && cards.length) {
+    bar.hidden = false;
+    const set = (k: string) => {
+      bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === k)));
+      let n = 0;
+      cards.forEach((c, i) => {
+        const on = k === 'all' ? i !== 0 : c.dataset.k === k;
+        c.hidden = !on; if (on) n++;
+      });
+      if (none) none.hidden = n > 0;
+    };
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+      if (b) set(b.dataset.kind!);
+    });
+    set('all');
+  } else if (cards[0]) {
+    cards[0].hidden = true;
+  }
+</script>
+
 <style>
-  .intro { padding: clamp(var(--space-8), 7vw, var(--space-10)) var(--gutter) var(--space-6); }
-  .intro .chap { margin-bottom: var(--space-3); }
-  .list { padding-top: var(--space-4); }
-  .intro .lead { max-width: 48ch; margin-top: var(--space-4); }
-  .posts { list-style: none; padding: 0; margin: 0; }
-  .posts li { border-top: 1px solid var(--day-line); }
-  .posts li:first-child { border-top: 3px solid var(--blood); }
-  .posts li:last-child { border-bottom: 1px solid var(--day-line); }
-  .row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-6); padding: var(--space-6) 0; color: inherit; text-decoration: none; }
-  .meta { display: grid; gap: var(--space-1); color: var(--day-text-muted); padding-top: 0.4em; }
-  .kind { color: var(--crimson); font-weight: 700; }
-  .text { display: grid; gap: var(--space-2); max-width: 46rem; }
-  .t { font: 400 clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem) / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; }
-  .row:hover .t, .row:focus-visible .t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; text-decoration-color: var(--seal-red); }
-  .d { max-width: 60ch; }
-  @media (max-width: 760px) { .row { grid-template-columns: 1fr; gap: var(--space-3); } .meta { grid-auto-flow: column; justify-content: start; gap: var(--space-4); padding-top: 0; } }
+  .top { background: #fff; color: var(--blood); padding: clamp(28px, 5svh, 56px) var(--gutter) clamp(36px, 6svh, 72px); }
+  .chap { color: var(--crimson); }
+  .chap b { color: var(--blood); }
+  .t-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 16px clamp(24px, 5vw, 72px); align-items: end; margin-bottom: clamp(20px, 4svh, 40px); }
+  .t-h { margin: 6px 0 0; font: 400 clamp(3rem, min(7vw, 13svh), 7rem) / 0.88 var(--font-loud); text-transform: uppercase; }
+  .t-lead { font-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.25rem); line-height: 1.5; max-width: 40ch; padding-bottom: 6px; }
+
+  /* The lead story: the photograph and a panel in the kind's colour, one link. */
+  .lead { --k-bg: var(--crimson); }
+  .l-link { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); min-height: clamp(360px, 62svh, 620px); border-radius: 18px; overflow: hidden; background: var(--k-bg); color: var(--k-ink); text-decoration: none; box-shadow: 0 24px 50px rgb(20 1 3 / 0.18); }
+  .l-ph { position: relative; min-height: 100%; }
+  .l-ph :global(picture), .l-ph :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: scale 900ms cubic-bezier(.2, .8, .2, 1); }
+  .l-link:hover .l-ph :global(img) { scale: 1.03; }
+  .l-panel { display: grid; align-content: center; justify-items: start; gap: 12px; padding: clamp(24px, 4vw, 56px); }
+  .l-new { font: 700 1.6rem / 1 var(--font-hand); color: var(--k-acc); }
+  .l-kind { font-weight: 700; color: var(--k-soft); }
+  .l-t { margin: 0; font: 400 clamp(2rem, 1.2rem + 2.4vw, 3.6rem) / 0.95 var(--font-loud); text-transform: uppercase; text-wrap: balance; }
+  .l-d { font: 400 clamp(1.05rem, 0.95rem + 0.3vw, 1.2rem) / 1.5 var(--font-display); color: var(--k-soft); max-width: 40ch; }
+  .l-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--step-small); color: var(--k-soft); }
+  .l-btn { margin-top: 8px; display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--k-acc); color: var(--k-bg); font-weight: 700; font-size: 1.1rem; }
+  .lead:has(.l-link:hover) .l-btn, .l-link:focus-visible .l-btn { box-shadow: 0 0 0 3px var(--k-ink); }
+  .l-link:focus-visible { outline: 3px solid var(--seal-red); outline-offset: 4px; }
+
+  /* Every post. */
+  .all { background: #F4F1EE; color: var(--blood); padding: clamp(40px, 7svh, 88px) var(--gutter) clamp(56px, 9svh, 112px); }
+  .a-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 32px; margin-bottom: clamp(22px, 4svh, 36px); }
+  .a-h { margin: 6px 0 0; font: 400 clamp(2.2rem, 1.6rem + 2vw, 3.6rem) / 0.9 var(--font-loud); text-transform: uppercase; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters[hidden] { display: none; }
+  .filters button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: var(--blood); font: 700 1rem / 1 var(--font-body); cursor: pointer; box-shadow: inset 0 0 0 1.5px rgb(20 1 3 / 0.18); }
+  .filters button span { margin-left: 6px; font-weight: 600; color: rgb(20 1 3 / 0.62); }
+  .filters button[aria-pressed='true'] { background: var(--blood); color: #fff; box-shadow: none; }
+  .filters button[aria-pressed='true'] span { color: var(--gold); }
+  .filters button:focus-visible { outline: 3px solid var(--seal-red); outline-offset: 2px; }
+
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+  .card[hidden] { display: none; }
+  .none { font-size: 1.1rem; }
+
+  @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) {
+    .t-row { grid-template-columns: 1fr; }
+    .l-link { grid-template-columns: 1fr; min-height: 0; }
+    .l-ph { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card a, .l-ph :global(img) { transition: none; } }
 </style>

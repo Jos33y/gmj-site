@@ -5,6 +5,7 @@ date: 2026-12-19
 kind: service-notes
 source: The live streams of the 3-Day Programme, 16 to 18 December 2026, read from the YouTube captions.
 draft: true
+photo: womanHandsOpen
 related:
   - { label: "Watch Day 1", href: /watch/2026-12-16-3-day-programme-day-1 }
   - { label: "Your first Friday vigil on the mountain", href: /blog/your-first-friday-vigil }

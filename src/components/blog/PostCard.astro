@@ -1,0 +1,45 @@
+---
+// One post as a card: its photograph (or a type card in its kind's colour), kind, title, dek, date.
+// Used on the blog's front page and under every post ("Keep reading").
+import { Picture } from 'astro:assets';
+import { kindLabel, postDate, readingMinutes, toneStyle, type Post } from '@/lib/blog';
+import { photos } from '@/content/photos';
+
+interface Props { post: Post; tag?: 'h2' | 'h3' }
+const { post, tag: H = 'h3' } = Astro.props;
+const d = post.data;
+const ph = d.photo ? photos[d.photo as keyof typeof photos] : undefined;
+---
+<a class:list={['pc', { plain: !ph }]} href={`/blog/${post.id}`} style={toneStyle(d.kind)}>
+  <div class="ph">
+    {ph ? (
+      <Picture src={ph.src} alt="" widths={[480, 720]} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" formats={['avif', 'webp']} loading="lazy" />
+    ) : (
+      <span class="type" aria-hidden="true">{kindLabel[d.kind]}</span>
+    )}
+    <span class="kind">{kindLabel[d.kind]}</span>
+  </div>
+  <div class="txt">
+    <H class="t">{d.title}</H>
+    <p class="d">{d.dek}</p>
+    <p class="meta"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} min read</span></p>
+  </div>
+</a>
+
+<style>
+  .pc { display: grid; grid-template-rows: auto 1fr; height: 100%; border-radius: 16px; overflow: hidden; background: #fff; color: var(--blood); text-decoration: none;
+    box-shadow: 0 1px 0 rgb(20 1 3 / 0.08), 0 14px 30px rgb(20 1 3 / 0.08); transition: translate 300ms cubic-bezier(.2, .8, .2, 1), box-shadow 300ms; }
+  .pc:hover { translate: 0 -4px; box-shadow: 0 1px 0 rgb(20 1 3 / 0.08), 0 22px 40px rgb(20 1 3 / 0.14); }
+  .pc:focus-visible { outline: 3px solid var(--seal-red); outline-offset: 3px; }
+  .ph { position: relative; aspect-ratio: 3 / 2; background: var(--k-bg); overflow: hidden; }
+  .ph :global(picture), .ph :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .type { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; font: 400 clamp(1.8rem, 3vw, 2.6rem) / 0.95 var(--font-loud); text-transform: uppercase; text-align: center; color: var(--k-acc); }
+  .kind { position: absolute; left: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px; background: var(--k-bg); color: var(--k-ink); font-weight: 700; font-size: 0.9rem; }
+  .plain .kind { display: none; }
+  .txt { display: grid; align-content: start; gap: 10px; padding: 18px 20px 22px; border-top: 4px solid var(--k-rule); }
+  .t { margin: 0; font: 400 clamp(1.45rem, 1.2rem + 0.6vw, 1.85rem) / 1 var(--font-loud); text-transform: uppercase; text-wrap: balance; }
+  .pc:hover .t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--seal-red); }
+  .d { color: rgb(20 1 3 / 0.86); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--step-small); color: rgb(20 1 3 / 0.74); margin-top: 2px; }
+  @media (prefers-reduced-motion: reduce) { .pc { transition: none; } }
+</style>

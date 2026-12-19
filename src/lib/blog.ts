@@ -8,6 +8,16 @@ export const kindLabel: Record<Post['data']['kind'], string> = {
   'new-month': 'New month',
   testimonies: 'Testimonies',
 };
+/** Each kind wears the colours of the part of the site it belongs to. */
+export const kindTone: Record<Post['data']['kind'], { bg: string; ink: string; accent: string; soft: string }> = {
+  'service-notes': { bg: '#7A0710', ink: '#FFFFFF', accent: '#F6B92B', soft: '#F6DDE0' }, // Watch, crimson
+  'visitor-guide': { bg: '#FBDDA0', ink: '#140103', accent: '#7A0710', soft: '#4A050B' }, // Visit, dawn
+  story: { bg: '#140103', ink: '#FFFFFF', accent: '#F6B92B', soft: '#F3E7EA' }, // About, night
+  'new-month': { bg: '#1C2784', ink: '#FFFFFF', accent: '#F6B92B', soft: '#DDE2FF' }, // Prophetic, royal
+  testimonies: { bg: '#2B0A33', ink: '#FFFFFF', accent: '#F6B92B', soft: '#E9D9F2' }, // Praise, plum
+};
+export const toneStyle = (k: Post['data']['kind']) => { const t = kindTone[k]; return `--k-bg:${t.bg};--k-ink:${t.ink};--k-acc:${t.accent};--k-soft:${t.soft};--k-rule:${t.bg === '#FBDDA0' ? t.accent : t.bg}`; };
+
 /** Published posts, newest first. Drafts show only in `npm run dev`. */
 export async function posts(): Promise<Post[]> {
   const all = await getCollection('posts', (p) => import.meta.env.DEV || !p.data.draft);

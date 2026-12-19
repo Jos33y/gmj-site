@@ -4,6 +4,7 @@ dek: The November 3-Day Programme, 18 to 20 November 2026, still in the season o
 date: 2026-12-16
 kind: service-notes
 source: The live streams of the 3-Day Programme, 18 and 19 November 2026, read from the YouTube captions. Friday's vigil stream has no captions.
+photo: manFistsRaised
 related:
   - { label: "Watch Wednesday", href: /watch/2026-11-18-3-day-programme-day-1 }
   - { label: "Watch Thursday", href: /watch/2026-11-19-3-day-programme-day-2 }

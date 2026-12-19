@@ -1,39 +1,88 @@
 ---
+// A post. 01: a band in the kind's colour, the title in Anton, the dek, date and reading time, Share on
+// WhatsApp and Copy link; the photograph on the right in true colour, melting into the band. A thin bar
+// at the top of the screen fills as the post is read. 02: the text in a reading column; beside it "In this
+// post" (the sections, the one being read marked), where the post comes from, related links. Every
+// "Watch from 1:04:59" link to a moment in a stream reads as a small play button. 03: Keep reading.
+import { Picture } from 'astro:assets';
 import Page from '@/layouts/Page.astro';
+import PostCard from '@/components/blog/PostCard.astro';
 import { render } from 'astro:content';
-import { posts, kindLabel, postDate, readingMinutes, type Post } from '@/lib/blog';
+import { posts, kindLabel, postDate, readingMinutes, toneStyle, type Post } from '@/lib/blog';
+import { photos } from '@/content/photos';
 import { site } from '@/config/site';
 
 export async function getStaticPaths() {
   const list = await posts();
-  return list.map((p, i) => ({ params: { slug: p.id }, props: { post: p, next: list[i + 1] ?? list[0] } }));
+  return list.map((p, i) => {
+    // Keep reading: the next older post and the next newer, or the newest others when at an end.
+    const others = list.filter((o) => o.id !== p.id);
+    const near = [list[i + 1], list[i - 1]].filter(Boolean) as Post[];
+    const more = [...near, ...others.filter((o) => !near.includes(o))].slice(0, 2);
+    return { params: { slug: p.id }, props: { post: p, more } };
+  });
 }
-interface Props { post: Post; next?: Post }
-const { post, next } = Astro.props;
-const { Content } = await render(post);
+interface Props { post: Post; more: Post[] }
+const { post, more } = Astro.props;
+const { Content, headings } = await render(post);
 const d = post.data;
+const ph = d.photo ? photos[d.photo as keyof typeof photos] : undefined;
 const url = new URL(`/blog/${post.id}`, Astro.site).href;
+const toc = headings.filter((h) => h.depth === 2);
+const share = `https://wa.me/?text=${encodeURIComponent(`${d.title}\n${url}`)}`;
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title, description: d.dek,
   datePublished: d.date.toISOString().slice(0, 10), url, inLanguage: 'en-GB',
   author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name },
 });
+const tone = toneStyle(d.kind);
 ---
 <Page title={d.title} description={d.dek} noindex={d.draft}>
   <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
-  <article class="tone tone-white">
-    <header class="head wrap">
-      <p class="crumb small"><a href="/blog">From the mountain</a><span aria-hidden="true">/</span>{kindLabel[d.kind]}</p>
-      <h1 class="loud-m">{d.title}</h1>
-      <p class="dek">{d.dek}</p>
-      <p class="meta small"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} minute read</span>{d.draft && <span class="draft">Draft</span>}</p>
+  <div class="bar" aria-hidden="true" style={tone}><i data-progress></i></div>
+
+  <article style={tone}>
+    <header class:list={['hero', { has: !!ph }]}>
+      {ph && (
+        <figure class="frame">
+          <Picture src={ph.src} alt={ph.alt} widths={[640, 1000, 1316]} sizes="(max-width: 860px) 100vw, 52vw" formats={['avif', 'webp']} loading="eager" />
+          <figcaption>{ph.caption}</figcaption>
+        </figure>
+      )}
+      <div class="wrap h-in">
+        <p class="crumb"><a href="/blog">From the mountain</a><span aria-hidden="true">/</span>{kindLabel[d.kind]}</p>
+        <h1 class="h-t">{d.title}</h1>
+        <p class="dek">{d.dek}</p>
+        <p class="meta"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} minute read</span>{d.draft && <span class="draft">Draft</span>}</p>
+        <div class="acts">
+          <a class="wa" href={share} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+            Share on WhatsApp
+          </a>
+          <button class="cp" type="button" data-copy={url}>Copy link</button>
+          <span class="cp-ok" role="status" data-copied></span>
+        </div>
+      </div>
     </header>
+
     <div class="wrap body">
-      <div class="prose"><Content /></div>
+      {toc.length >= 2 && (
+        <details class="toc-m">
+          <summary>In this post <span>{toc.length} parts</span></summary>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </details>
+      )}
+      <div class="prose" data-prose><Content /></div>
       <aside class="side">
+        {toc.length >= 2 && (
+          <nav class="toc" aria-label="In this post">
+            <p class="s-head">In this post</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
         <div class="src">
           <p class="s-head">Where this comes from</p>
-          <p class="small muted">{d.source}</p>
+          <p>{d.source}</p>
         </div>
         {d.related.length > 0 && (
           <nav aria-label="Related">
@@ -43,38 +92,152 @@ const jsonLd = JSON.stringify({
         )}
       </aside>
     </div>
+
+    <div class="wrap end">
+      <p class="e-q">Was this a blessing? Send it to someone.</p>
+      <a class="wa" href={share} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+        Share on WhatsApp
+      </a>
+    </div>
   </article>
-  {next && next.id !== post.id && (
-    <section class="band tone tone-blood">
-      <div class="wrap nextp">
-        <p class="small muted">Next post</p>
-        <a class="n-link" href={`/blog/${next.id}`}>{next.data.title}</a>
+
+  {more.length > 0 && (
+    <section class="more" aria-labelledby="more-h">
+      <div class="wrap">
+        <div class="m-row">
+          <h2 id="more-h" class="m-h">Keep reading.</h2>
+          <a class="m-all" href="/blog">Every post</a>
+        </div>
+        <ul class="m-cards">{more.map((p) => <li><PostCard post={p} /></li>)}</ul>
       </div>
     </section>
   )}
 </Page>
 
+<script>
+  // Reading progress, the section being read, and Copy link.
+  const prose = document.querySelector<HTMLElement>('[data-prose]');
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const heads = links.map((a) => document.getElementById(a.dataset.toc!)).filter(Boolean) as HTMLElement[];
+  let raf = 0;
+  const tick = () => {
+    raf = 0;
+    if (prose && bar) {
+      const r = prose.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / Math.max(1, r.height)));
+      bar.style.transform = `scaleX(${p})`;
+    }
+    let cur = -1;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+    links.forEach((a, i) => { if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  addEventListener('resize', tick);
+  tick();
+
+  // Moments in a stream open in a new tab, so the post stays open.
+  document.querySelectorAll<HTMLAnchorElement>('[data-prose] a[href*="youtube.com/watch"], [data-prose] a[href*="youtu.be/"]').forEach((a) => {
+    a.target = '_blank'; a.rel = 'noopener';
+    if (/[?&]t=\d/.test(a.href)) a.classList.add('moment');
+  });
+
+  const cp = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const ok = document.querySelector<HTMLElement>('[data-copied]');
+  cp?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(cp.dataset.copy!); if (ok) ok.textContent = 'Link copied.'; }
+    catch { if (ok) ok.textContent = cp.dataset.copy!; }
+    setTimeout(() => { if (ok) ok.textContent = ''; }, 3000);
+  });
+</script>
+
 <style>
-  .head { padding-top: clamp(var(--space-8), 7vw, var(--space-10)); padding-bottom: var(--space-7); display: grid; gap: var(--space-4); justify-items: start; }
-  .crumb { display: flex; gap: var(--space-2); color: var(--day-text-muted); }
-  .crumb a { color: var(--crimson); font-weight: 700; }
-  .head h1 { max-width: 18ch; }
-  .dek { font: 400 var(--step-lead) / 1.45 var(--font-display); max-width: 52ch; color: var(--day-text-muted); }
-  .meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--day-text-muted); }
-  .draft { color: var(--seal-red-deep); font-weight: 600; }
-  .body { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 16rem); justify-content: space-between; gap: var(--space-8); padding-bottom: clamp(var(--space-8), 7vw, var(--space-10)); }
-  .prose { font-size: 1.0625rem; line-height: 1.7; }
-  .prose :global(> * + *) { margin-top: var(--space-4); }
-  .prose :global(h2) { font: 500 var(--step-h3) / 1.25 var(--font-display); margin-top: var(--space-8); }
-  .prose :global(h3) { font: 600 var(--step-body) / 1.4 var(--font-body); margin-top: var(--space-6); color: var(--day-text-muted); }
-  .prose :global(h2 + h3) { margin-top: var(--space-4); }
-  .prose :global(ul), .prose :global(ol) { padding-left: 1.2em; display: grid; gap: var(--space-2); }
-  .prose :global(a) { text-underline-offset: 0.18em; text-decoration-color: var(--seal-red); }
-  .prose :global(strong) { font-weight: 650; }
-  .side { display: grid; gap: var(--space-6); align-content: start; position: sticky; top: 104px; padding-top: var(--space-2); border-top: 3px solid var(--day-text); }
-  .s-head { font-weight: 600; margin-bottom: var(--space-2); }
-  .rel { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
-  .nextp { display: grid; gap: var(--space-2); }
-  .n-link { font: 400 clamp(1.8rem, 1.2rem + 1.8vw, 2.8rem) / 1 var(--font-loud); text-transform: uppercase; color: #fff; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-  @media (max-width: 900px) { .body { grid-template-columns: 1fr; } .side { position: static; } }
+  .bar { position: fixed; z-index: 60; inset: 0 0 auto 0; height: 4px; pointer-events: none; }
+  .bar i { display: block; height: 100%; background: var(--k-acc); transform: scaleX(0); transform-origin: left; }
+
+  /* 01 The band. */
+  .hero { position: relative; isolation: isolate; overflow: clip; background: var(--k-bg); color: var(--k-ink);
+    min-height: clamp(420px, 64svh, 720px); display: grid; align-items: center; padding: clamp(32px, 6svh, 72px) var(--gutter); }
+  .frame { position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: 50%; margin: 0;
+    -webkit-mask-image: linear-gradient(270deg, #000 72%, transparent 100%); mask-image: linear-gradient(270deg, #000 72%, transparent 100%); }
+  .frame :global(picture), .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .frame figcaption { position: absolute; right: var(--gutter); bottom: 14px; padding: 4px 10px; border-radius: 999px; background: rgb(20 1 3 / 0.66); color: #fff; font-size: 0.85rem; }
+  .h-in { width: 100%; display: grid; gap: clamp(12px, 2svh, 18px); justify-items: start; }
+  .has .h-in > * { max-width: min(38rem, 46vw); }
+  .crumb { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 700; color: var(--k-soft); }
+  .crumb a { color: var(--k-acc); text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; }
+  .h-t { margin: 0; font: 400 clamp(2.4rem, 1.4rem + 3.4vw, 5rem) / 0.92 var(--font-loud); text-transform: uppercase; text-wrap: balance; }
+  .dek { font: 400 clamp(1.1rem, 1rem + 0.45vw, 1.4rem) / 1.45 var(--font-display); color: var(--k-soft); max-width: 44ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 600; color: var(--k-soft); }
+  .draft { color: var(--k-acc); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding-top: 4px; }
+  .wa { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 22px; border-radius: 999px; background: var(--k-acc); color: var(--k-bg); font-weight: 700; text-decoration: none; }
+  .wa:hover { filter: brightness(1.08); }
+  .cp { min-height: 50px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--k-ink); font: 700 1rem / 1 var(--font-body); box-shadow: inset 0 0 0 2px var(--k-soft); cursor: pointer; }
+  .cp:hover { box-shadow: inset 0 0 0 2px var(--k-ink); }
+  .cp-ok { font-weight: 600; color: var(--k-soft); }
+  .hero :focus-visible { outline: 3px solid var(--k-ink); outline-offset: 3px; }
+
+  /* 02 The text. */
+  .body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 17rem); justify-content: space-between; gap: 32px clamp(32px, 5vw, 80px); padding: clamp(40px, 7svh, 80px) var(--gutter) clamp(32px, 5svh, 56px); }
+  .prose { font-size: 1.125rem; line-height: 1.72; color: var(--blood); }
+  .prose :global(> * + *) { margin-top: 1.1em; }
+  .prose :global(> p:first-child) { font-size: 1.25rem; line-height: 1.6; }
+  .prose :global(h2) { scroll-margin-top: 96px; margin-top: 2.2em; padding-top: 0.7em; border-top: 4px solid var(--k-rule); font: 500 clamp(1.5rem, 1.2rem + 1vw, 2.1rem) / 1.2 var(--font-display); }
+  .prose :global(h3) { scroll-margin-top: 96px; margin-top: 1.8em; font: 400 1.35rem / 1.1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; color: var(--crimson); }
+  .prose :global(h2 + h3) { margin-top: 1em; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; display: grid; gap: 0.7em; }
+  .prose :global(ul li::marker) { color: var(--seal-red); }
+  .prose :global(strong) { font-weight: 700; }
+  .prose :global(em) { font-family: var(--font-display); font-size: 1.04em; }
+  .prose :global(a) { color: var(--crimson); font-weight: 600; text-underline-offset: 0.18em; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
+  .prose :global(blockquote) { margin-left: 0; padding: 0.2em 0 0.2em 1.1em; border-left: 4px solid var(--gold); font: italic 400 1.2rem / 1.55 var(--font-display); }
+  /* A moment in a stream: a small play button with the time. */
+  .prose :global(a.moment) { display: inline-flex; align-items: center; gap: 7px; margin-left: 2px; padding: 3px 12px 3px 8px; min-height: 32px; border-radius: 999px; background: #FBEAEA; color: var(--crimson); font-size: 0.9rem; font-weight: 700; line-height: 1.2; text-decoration: none; vertical-align: 1px; white-space: nowrap; }
+  .prose :global(a.moment::before) { content: ''; width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--seal-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5.5v7l5.5-3.5z' fill='%23fff'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  .prose :global(a.moment:hover) { background: var(--seal-red); color: #fff; }
+
+  .side { display: grid; gap: 28px; align-content: start; position: sticky; top: 96px; align-self: start; font-size: 1rem; }
+  .s-head { font-weight: 700; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 3px solid var(--k-rule); }
+  .src p:not(.s-head) { color: rgb(20 1 3 / 0.86); line-height: 1.55; }
+  .toc ol, .toc-m ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .toc a { display: block; padding: 7px 0 7px 12px; border-left: 3px solid transparent; color: rgb(20 1 3 / 0.82); text-decoration: none; line-height: 1.35; }
+  .toc a:hover { color: var(--blood); border-left-color: rgb(20 1 3 / 0.2); }
+  .toc a[aria-current] { color: var(--blood); font-weight: 700; border-left-color: var(--seal-red); }
+  .rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .rel a { color: var(--crimson); font-weight: 600; text-decoration-color: var(--seal-red); text-underline-offset: 0.18em; }
+  .toc-m { display: none; }
+
+  .end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 0 var(--gutter) clamp(48px, 8svh, 88px); }
+  .end .e-q { font: 500 clamp(1.2rem, 1rem + 0.6vw, 1.5rem) / 1.3 var(--font-display); color: var(--blood); }
+  .end .wa { background: var(--k-bg); color: var(--k-ink); }
+
+  /* 03 Keep reading. */
+  .more { background: #F4F1EE; color: var(--blood); padding: clamp(40px, 7svh, 80px) var(--gutter); }
+  .m-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+  .m-h { margin: 0; font: 400 clamp(2rem, 1.5rem + 1.6vw, 3rem) / 0.9 var(--font-loud); text-transform: uppercase; }
+  .m-all { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--blood); color: #fff; font-weight: 700; text-decoration: none; }
+  .m-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); max-width: 56rem; }
+
+  @media (max-width: 900px) {
+    .body { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .toc { display: none; }
+    .toc-m { display: block; border-radius: 14px; background: #F4F1EE; padding: 4px 18px; }
+    .toc-m summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-weight: 700; cursor: pointer; }
+    .toc-m summary span { font-weight: 600; color: rgb(20 1 3 / 0.7); }
+    .toc-m ol { padding-bottom: 12px; }
+    .toc-m a { display: block; padding: 9px 0; color: var(--crimson); font-weight: 600; }
+  }
+  @media (max-width: 860px) {
+    .hero { align-items: start; min-height: 0; padding-top: calc(min(70vw, 44svh) - 16px); }
+    .frame { width: 100%; bottom: auto; height: min(70vw, 44svh);
+      -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+    .frame figcaption { top: 12px; bottom: auto; }
+    .has .h-in > * { max-width: 100%; }
+    .hero:not(.has) { padding-top: clamp(32px, 6svh, 72px); }
+  }
+  @media (max-width: 640px) { .m-cards { grid-template-columns: 1fr; } }
 </style>

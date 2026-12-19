@@ -4,6 +4,7 @@ dek: No. It is an interdenominational prayer mountain in Abule Egba, Lagos, call
 date: 2026-12-16
 kind: story
 source: The Prophet's welcome address in the 15th Anniversary brochure, November 2026, and the ministry's own positioning line.
+photo: praiseManyChurches
 related:
   - { label: "How it began, on the About page", href: /about }
   - { label: "When to come", href: /visit }

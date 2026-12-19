@@ -4,6 +4,7 @@ dek: Once a month the 3-Day Programme ends with a night of prayer that runs from
 date: 2026-12-16
 kind: visitor-guide
 source: The 3-Day Programme timetable and the December 2026 programme, "My Story Must Change".
+photo: womenPrayingStill
 related:
   - { label: "Directions and staying on the mountain", href: /visit }
   - { label: "The next five weeks", href: /programmes }
