@@ -1,0 +1,120 @@
+---
+// Privacy (pv1, Joseey, 19 Dec 2026). A plain page: what the site collects, why, who reads it, how long
+// it is kept, and how to ask for it to be removed, in line with the Nigeria Data Protection Act 2023.
+// Facts come from the database itself (supabase/migrations): keep this page in step with them.
+// CONFIRM with the ministry before launch: the 90 days for prayer requests, and the email inbox.
+import Page from '@/layouts/Page.astro';
+import { site } from '@/config/site';
+const updated = '19 December 2026';
+const [user, domain] = site.email.split('@') as [string, string];
+const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
+
+const kept = [
+  { what: 'Prayer requests', how: 'Deleted after 90 days.' },
+  { what: 'Testimonies not yet read', how: 'Deleted after 180 days.' },
+  { what: 'Testimonies we do not use', how: 'Deleted 30 days after we read them, with any voice note.' },
+  { what: 'Testimonies we share or keep', how: 'Kept until you ask us to remove them.' },
+  { what: 'Brick pledges not yet given', how: 'Deleted after a year.' },
+  { what: 'Brick pledges given', how: 'Kept, so your name stays on the new building.' },
+  { what: 'Good morning check-ins', how: 'Deleted after 400 days.' },
+];
+---
+<Page title="Privacy" description={`How ${site.name} looks after what you share on this site: prayer requests, testimonies, voice notes and brick pledges.`}>
+  <article class="pv tone tone-white cool">
+    <div class="wrap">
+      <div class="top">
+        <p class="chap"><b>Privacy</b> Updated {updated}</p>
+        <h1 class="loud-h">Your details are safe with us.</h1>
+        <p class="lead">What this site collects, why, who can read it, and how long we keep it. There are no adverts on this site, nothing tracks you, and we never sell or share what you send us.</p>
+      </div>
+
+      <div class="body">
+        <section aria-labelledby="pv-who">
+          <h2 id="pv-who">Who we are</h2>
+          <div>
+            <p>This site belongs to {site.name}, {site.place}, {site.address.street}, {site.address.area}, {site.address.city}. We decide how the details you send through it are used, and we are responsible for keeping them safe.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="pv-what">
+          <h2 id="pv-what">What you send us</h2>
+          <div>
+            <h3>A prayer request</h3>
+            <p>Your request, and the first name and place you give, if you give them. Only the prayer team reads requests. The words are locked (encrypted) when they are saved, so nobody else, not even the people who run the site's systems, can read them. If you ask the family to pray with you, the team writes a short version for the prayer wall with your first name and place only.</p>
+            <h3>A testimony</h3>
+            <p>What you write or record, and the name and place you give. You choose whether it may be shared on the site or kept for the ministry. The team reads every testimony before anything is shown, and only ever shows words it has written out or approved. <strong>Voice notes are never published.</strong> They are kept in a private store that only the team can open.</p>
+            <h3>A brick pledge</h3>
+            <p>The name for the wall, your place, the amount and how often, if you give them, and a phone number or email so we can thank you and match your gift. Your contact details are locked (encrypted) and only the team can read them. The new building only ever shows the name you chose for it, never an amount.</p>
+            <h3>Good morning</h3>
+            <p>When you say good morning, we keep the day, your time zone and a random number for your device, so we can count your mornings and the family's. We never know who you are from it.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="pv-device">
+          <h2 id="pv-device">On your device</h2>
+          <div>
+            <p>The site keeps a random number in your browser's storage. It stops the forms being flooded and lets an "I prayed" count once from each phone. It also remembers which requests are yours, so you can see their progress. The site uses no cookies and no tracking. Clearing your browser's data for this site removes all of it.</p>
+            <p>Services on YouTube only load when you press play, and then YouTube's own privacy policy applies. Links to Facebook and Google Maps take you to those sites, under their own policies.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="pv-where">
+          <h2 id="pv-where">Where it is kept</h2>
+          <div>
+            <p>Prayer requests, testimonies, voice notes and pledges are kept with Supabase, on servers in London, United Kingdom. The site itself runs on our web team's server, with Cloudflare in front of it to deliver the pages and protect the site; like any website, they see your device's internet address while you visit. Nobody else receives your details.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="pv-long">
+          <h2 id="pv-long">How long we keep it</h2>
+          <div>
+            <dl class="kept">
+              {kept.map((k) => <div><dt>{k.what}</dt><dd>{k.how}</dd></div>)}
+            </dl>
+          </div>
+        </section>
+
+        <section aria-labelledby="pv-rights">
+          <h2 id="pv-rights">Your rights</h2>
+          <div>
+            <p>Under the Nigeria Data Protection Act 2023 you can ask us what we hold about you, ask us to correct it, ask us to delete it, or change your mind about something you allowed, such as sharing a testimony. Tell us which request or testimony it is, with the name and the day you sent it, and we will answer within 30 days.</p>
+            <p>If you are not happy with our answer, you can complain to the Nigeria Data Protection Commission.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="pv-ask">
+          <h2 id="pv-ask">Ask us</h2>
+          <div>
+            <p>Write to <a href={`mailto:${site.email}`}>{user}<wbr />@{domain}</a> or call <a href={tel(site.helplines[0]!)}>{site.helplines[0]}</a>. If this page changes, the date at the top will change with it.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </article>
+</Page>
+
+<style>
+  .pv { padding: clamp(48px, 8svh, 104px) var(--gutter) clamp(64px, 10svh, 128px); }
+  .top { display: grid; gap: clamp(12px, 2.2svh, 20px); padding-bottom: clamp(32px, 6svh, 64px); border-bottom: 2px solid var(--royal-deep); }
+  .chap { color: var(--royal); }
+  .chap b { color: var(--t-ink); }
+  .top h1 { color: var(--royal-deep); max-width: 16ch; }
+  .lead { margin: 0; max-width: 54ch; color: var(--t-soft); font-size: var(--step-lead, 1.15rem); }
+  .body { display: grid; }
+  .body section { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: 12px clamp(24px, 5vw, 80px); padding-block: clamp(24px, 4svh, 40px); border-bottom: 1px solid var(--t-line); }
+  .body h2 { margin: 0; font: 500 clamp(1.3rem, 1.05rem + 0.8vw, 1.75rem) / 1.2 var(--font-display); color: var(--royal-deep); }
+  .body h3 { margin: 22px 0 6px; font: 600 1.05rem / 1.3 var(--font-body); color: var(--royal-deep); }
+  .body h3:first-child { margin-top: 0; }
+  .body p { margin: 0 0 12px; max-width: 62ch; }
+  .body p:last-child { margin-bottom: 0; }
+  .body a { color: var(--royal-deep); font-weight: 600; text-underline-offset: 0.2em; }
+  .kept { margin: 0; display: grid; max-width: 62ch; }
+  .kept div { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--t-line); }
+  .kept div:first-child { border-top: 0; padding-top: 0; }
+  .kept dt { font-weight: 600; color: var(--royal-deep); }
+  .kept dd { margin: 0; }
+  @media (max-width: 760px) {
+    .body section { grid-template-columns: minmax(0, 1fr); }
+    .kept div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
+</style>

@@ -50,7 +50,7 @@ import ChannelIcon from '@/components/brand/ChannelIcon.astro';
     </div>
 
     <div class="base">
-      <span>© {year} {site.name}</span>
+      <span>© {year} {site.name}<a class="pv" href="/privacy">Privacy</a></span>
       <span>{site.place}, {site.address.area}, {site.address.city}</span>
     </div>
   </div>
@@ -80,6 +80,8 @@ import ChannelIcon from '@/components/brand/ChannelIcon.astro';
   .plain a:hover, .u:hover, .brand:hover b { color: var(--gold); }
   .site-footer :focus-visible { outline-color: var(--gold); }
 
+  .pv { margin-left: 18px; color: #fff; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; display: inline-flex; min-height: 24px; align-items: center; }
+  .pv:hover { color: var(--gold); }
   .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 0.14); font-size: var(--step-caption); color: #cdb6b6; }
 
   @media (max-width: 960px) {

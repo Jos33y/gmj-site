@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { services, programmeList } from '@/content/watch';
 import { posts } from '@/lib/blog';
 
-const fixed = ['/', '/programmes', '/watch', '/pray', '/testimonies', '/visit', '/about', '/2026', '/covenant-of-his-mercy', '/anniversary', '/give', '/building', '/blog'];
+const fixed = ['/', '/programmes', '/watch', '/pray', '/testimonies', '/visit', '/about', '/2026', '/covenant-of-his-mercy', '/anniversary', '/give', '/building', '/blog', '/privacy'];
 
 export const GET: APIRoute = async ({ site }) => {
   const url = (path: string, lastmod?: string) =>
