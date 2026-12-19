@@ -19,7 +19,7 @@ PICKS = {  # catalogue idx -> slug used by the site
     8: 'hall-arms-raised', 111: 'ministers-praying', 96: 'covenant-handkerchiefs',
     158: 'pray-women-blue', 125: 'testimony-orange',
     93: 'welcome-smiles', 109: 'praise-many-churches', 46: 'women-praying-still', 151: 'man-fists-raised', 156: 'woman-hands-open',
-    102: 'covenant-white-joy', 36: 'covenant-choir', 60: 'covenant-white-cloth', 76: 'covenant-drama', 115: 'covenant-women-praying', 104: 'covenant-choir-white',
+    102: 'covenant-white-joy', 36: 'covenant-choir', 60: 'covenant-white-cloth', 76: 'covenant-drama', 115: 'covenant-women-praying', 85: 'covenant-last-day',
 }
 NAVY = np.array([0.03, 0.06, 0.17])
 GOLD = np.array([1.0, 0.86, 0.62])
