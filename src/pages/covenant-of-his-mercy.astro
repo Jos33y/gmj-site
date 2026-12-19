@@ -3,7 +3,7 @@
 // season's own colour, royal the mountain's; no red. One geometric idea from
 // top to bottom, the bow, God's sign of covenant (Genesis 9:13), drawn as a few broad bands, never a
 // rainbow. Each section begins inside the curve of the one before.
-// 01 Every May: the bow with the grand finale inside it. 02 One week: five photographs, no captions,
+// 01 Every May: the bow with the grand finale inside it. 02 One week: six photographs, no captions,
 // at different scales. 03 2026: what happened, the host and guest ministers (names
 // only, the flyer portraits are the media team's). 04 A testimony from the
 // Covenant. 05 Every year since 2021, one year open at a time, no view counts. 06 Come in May.
@@ -29,12 +29,13 @@ const range = (a: string, b: string) => (a === b ? dm(a, { day: 'numeric', month
 const hm = (secs: number) => { const m = Math.round(secs / 60); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} hr ${r} min` : `${h} hr`) : `${r} min`; };
 const nextLine = next ? `The next Covenant of His Mercy begins on ${long(next.start)}.` : `Covenant of His Mercy ${y26.year + 1}: mid-May. The dates will be announced here.`;
 
-// The week in five photographs, no captions: the pictures do the work (Joseey, 19 Dec). Fewer,
+// The week in six photographs, no captions: the pictures do the work (Joseey, 19 Dec). Fewer,
 // stronger pictures at very different scales, set asymmetrically on the grid, the last breaking out
 // to the full width.
 const week = [
   { p: photos.covenantChoir, cls: 'm-a' },
   { p: photos.covenantWord, cls: 'm-b' },
+  { p: photos.covenantHall, cls: 'm-h' },
   { p: photos.covenantWhiteCloth, cls: 'm-c' },
   { p: photos.covenantDrama, cls: 'm-d' },
   { p: photos.covenantHands, cls: 'm-e' },
@@ -251,7 +252,7 @@ const week = [
   /* 02 One week */
   .s2 { padding-bottom: clamp(48px, 8svh, 96px); }
   .head2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4) clamp(24px, 4vw, 64px); align-items: end; }
-  /* The week in five photographs: very different scales, set off the grid's centre, no captions. */
+  /* The week in six photographs: very different scales, set off the grid's centre, no captions. */
   .photos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(12px, 2vw, 32px); row-gap: clamp(40px, 9svh, 120px); margin-top: clamp(36px, 7svh, 88px); align-items: start; }
   .ph { margin: 0; }
   .ph :global(picture) { display: block; }
@@ -260,7 +261,9 @@ const week = [
   .m-a :global(img) { aspect-ratio: 3 / 2; object-position: 50% 22%; }
   .m-b { grid-column: 9 / span 4; margin-top: clamp(80px, 22svh, 220px); }
   .m-b :global(img) { aspect-ratio: 4 / 5; object-position: 60% 20%; }
-  .m-c { grid-column: 2 / span 6; }
+  .m-h { grid-column: 3 / span 8; }
+  .m-h :global(img) { aspect-ratio: 16 / 9; object-position: 50% 35%; }
+  .m-c { grid-column: 1 / span 6; }
   .m-c :global(img) { aspect-ratio: 4 / 3; object-position: 40% 40%; }
   .m-d { grid-column: 8 / span 5; margin-top: clamp(60px, 16svh, 160px); }
   .m-d :global(img) { aspect-ratio: 1 / 1; object-position: 55% 50%; }
