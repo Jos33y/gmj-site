@@ -2,6 +2,7 @@
 // 2026 on the Mountain: the year month by month, climbing to Cross Over Night and the word for 2027.
 import Page from '@/layouts/Page.astro';
 import YearMountain from '@/components/year/YearMountain.astro';
+import YearHero from '@/components/year/YearHero.astro';
 import { Picture } from 'astro:assets';
 import { chapters, totals, yearTheme } from '@/content/year2026';
 import { rules } from '@/content/schedule';
@@ -20,24 +21,7 @@ const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''
 const months = chapters.map((c) => c.name);
 ---
 <Page title="2026 on the Mountain" image="/og/2026.jpg" description={`${yearTheme.theme}: the year at ${site.place}, month by month, from Shiloh to Cross Over Night.`}>
-  <section class="hero tone tone-blood" aria-labelledby="y-h">
-    <div class="wrap h-grid">
-      <div class="h-copy">
-        <p class="chap"><b>01</b> The year</p>
-        <h1 id="y-h" class="loud-h">2026 on the Mountain.</h1>
-        <p class="y-theme">{yearTheme.theme}</p>
-        {yearTheme.verse.text && (
-          <blockquote class="verse">
-            <p>{yearTheme.verse.text}</p>
-            <footer class="small">{yearTheme.verse.ref}, King James Version</footer>
-          </blockquote>
-        )}
-      </div>
-      <p class="h-sum lead">
-        This year the mountain streamed <strong>{n(totals.services)} services</strong>, about <strong>{n(totals.hours)} hours</strong> of prayer and the Word, to the family in Lagos and across the world. They were watched <strong>{n(totals.views)} times</strong>. Here is the year, one month at a time.
-      </p>
-    </div>
-  </section>
+  <YearHero />
 
   <div class="climb">
     <aside class="peak tone tone-blood" aria-label="The year so far">
@@ -105,7 +89,7 @@ const months = chapters.map((c) => c.name);
     </div>
   </div>
 
-  <section class="band tone tone-gold share" aria-labelledby="share-h">
+  <section class="band tone tone-gold share" aria-labelledby="share-h" data-theme={yearTheme.theme} data-verse={yearTheme.verse.text ?? ''} data-ref={yearTheme.verse.ref ?? ''}>
     <div class="wrap s-grid">
       <div class="s-copy">
         <p class="chap"><b>02</b> Share it</p>
@@ -192,9 +176,10 @@ const months = chapters.map((c) => c.name);
   const note = document.querySelector<HTMLElement>('[data-card-note]')!;
   const css = getComputedStyle(document.documentElement);
   const v = (name: string) => css.getPropertyValue(name).trim();
-  const theme = document.querySelector('.y-theme')!.textContent!.trim();
-  const verse = document.querySelector('.hero .verse p')?.textContent?.trim() ?? '';
-  const verseRef = document.querySelector('.hero .verse footer')?.textContent?.replace(', King James Version', '').trim() ?? '';
+  const shareBand = document.querySelector<HTMLElement>('section.share')!;
+  const theme = shareBand.dataset.theme ?? '';
+  const verse = shareBand.dataset.verse ?? '';
+  const verseRef = shareBand.dataset.ref ?? '';
   let mornings = 0;
 
   const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -280,16 +265,6 @@ const months = chapters.map((c) => c.name);
 </script>
 
 <style>
-  .hero { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter) clamp(var(--space-7), 6vw, var(--space-9)); }
-  .h-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: end; }
-  .h-copy { display: grid; gap: var(--space-4); }
-  .hero h1 { max-width: 10ch; }
-  .y-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--gold); max-width: 24ch; }
-  .verse { margin: var(--space-2) 0 0; padding-left: var(--space-5); border-left: 2px solid var(--gold); max-width: 44ch; display: grid; gap: var(--space-2); }
-  .verse p { font: 400 var(--step-body) / 1.6 var(--font-display); }
-  .verse footer { color: var(--night-text-muted); }
-  .h-sum { color: var(--night-text); max-width: 38ch; }
-  .h-sum strong { font-weight: 600; color: var(--gold); }
 
   .climb { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
   .peak { position: relative; }
@@ -340,7 +315,7 @@ const months = chapters.map((c) => c.name);
   .card { width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; border-radius: var(--box-radius); justify-self: center; background: var(--blood); box-shadow: 0 18px 40px rgb(43 10 51 / 0.3); }
 
   @media (max-width: 960px) {
-    .h-grid, .s-grid { grid-template-columns: 1fr; }
+    .s-grid { grid-template-columns: 1fr; }
     .climb { grid-template-columns: 1fr; }
     .peak { position: sticky; top: 72px; z-index: 2; border-bottom: 1px solid var(--night-line); }
     .peak-inner { position: static; }
