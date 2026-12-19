@@ -25,7 +25,7 @@ NAVY = np.array([0.03, 0.06, 0.17])
 GOLD = np.array([1.0, 0.86, 0.62])
 
 # 15th Anniversary set (Joseey's anniversary.zip, 19 Dec): position in the zip's sorted file list -> slug. Graded the same way.
-ANNIV_PICKS = {"4": "anniv-horse", "53": "anniv-hands-up", "72": "anniv-prophet", "50": "anniv-arms-raised", "43": "anniv-rally-dance", "19": "anniv-prints", "12": "anniv-fifteen", "3": "anniv-walk", "32": "anniv-shirt", "55": "anniv-hall", "37": "anniv-group", "69": "anniv-singers", "57": "anniv-dance"}
+ANNIV_PICKS = {"4": "anniv-horse", "53": "anniv-hands-up", "72": "anniv-prophet", "41": "anniv-joy", "43": "anniv-rally-dance", "9": "anniv-mic", "3": "anniv-walk", "32": "anniv-shirt", "5": "anniv-march", "47": "anniv-smile", "55": "anniv-hall", "59": "anniv-praise", "57": "anniv-dance"}
 
 
 def grade(im: Image.Image) -> Image.Image:
