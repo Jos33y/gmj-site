@@ -98,6 +98,10 @@ const week = [
             <h2 id="y26-h" class="loud-m">{covenant2026.theme}.</h2>
             <p>The {y26.year} Covenant ran from Monday 11 to Saturday 16 May, after three days of rallies through Abule Egba. The last day fell on the Prophet’s birthday.</p>
             <p><a class="link" href={`/watch/${y26.days.find((d) => !d.rally)?.service.slug ?? 'covenant-of-his-mercy'}`}>Watch {y26.year} from the first day</a></p>
+            <figure class="guest-ph">
+              <Picture src={photos.covenantRotimi.src} alt={photos.covenantRotimi.alt} widths={[480, 800]} sizes="(max-width: 900px) 100vw, 34vw" formats={['avif', 'webp']} loading="lazy" />
+              <figcaption><b>Evang. Shola Rotimi</b> from the USA</figcaption>
+            </figure>
           </div>
           <div class="guests">
             <p class="gl">Hosted by</p>
@@ -274,6 +278,11 @@ const week = [
   .g3 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
   .s3 .copy p:not(.chap) { margin: 0; max-width: 46ch; }
   .s3 h2 { color: var(--royal-deep); max-width: 16ch; }
+  .guest-ph { margin: clamp(20px, 4svh, 40px) 0 0; max-width: 30rem; }
+  .guest-ph :global(picture) { display: block; }
+  .guest-ph :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 42% 20%; }
+  .guest-ph figcaption { margin-top: 10px; font: 500 var(--step-small) / 1.4 var(--font-body); color: var(--t-soft); }
+  .guest-ph figcaption b { color: var(--t-ink); font-weight: 600; }
   .guests { display: grid; gap: 6px; padding-top: 6px; }
   .gl { margin: 0; font: 600 var(--step-small) / 1.3 var(--font-body); color: var(--royal); }
   .host { margin: 0 0 14px; font: 500 clamp(1.2rem, 1rem + 0.6vw, 1.55rem) / 1.2 var(--font-display); color: var(--royal-deep); }
