@@ -10,10 +10,10 @@ export const kindLabel: Record<Post['data']['kind'], string> = {
 };
 /** Each kind wears the colours of the part of the site it belongs to. */
 export const kindTone: Record<Post['data']['kind'], { bg: string; ink: string; accent: string; soft: string }> = {
-  'service-notes': { bg: '#7A0710', ink: '#FFFFFF', accent: '#F6B92B', soft: '#F6DDE0' }, // Watch, crimson
+  'service-notes': { bg: '#2F40BB', ink: '#FFFFFF', accent: '#F6B92B', soft: '#E3E7FF' }, // the seal's royal blue
   'visitor-guide': { bg: '#FBDDA0', ink: '#140103', accent: '#7A0710', soft: '#4A050B' }, // Visit, dawn
   story: { bg: '#140103', ink: '#FFFFFF', accent: '#F6B92B', soft: '#F3E7EA' }, // About, night
-  'new-month': { bg: '#1C2784', ink: '#FFFFFF', accent: '#F6B92B', soft: '#DDE2FF' }, // Prophetic, royal
+  'new-month': { bg: '#16206E', ink: '#FFFFFF', accent: '#F6B92B', soft: '#DCE4FF' }, // deep mountain blue
   testimonies: { bg: '#2B0A33', ink: '#FFFFFF', accent: '#F6B92B', soft: '#E9D9F2' }, // Praise, plum
 };
 export const toneStyle = (k: Post['data']['kind']) => { const t = kindTone[k]; return `--k-bg:${t.bg};--k-ink:${t.ink};--k-acc:${t.accent};--k-soft:${t.soft};--k-rule:${t.bg === '#FBDDA0' ? t.accent : t.bg}`; };

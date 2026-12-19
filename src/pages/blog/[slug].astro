@@ -1,7 +1,7 @@
 ---
-// A post. 01: a band in the kind's colour, the title in Anton, the dek, date and reading time, Share on
-// WhatsApp and Copy link; the photograph on the right in true colour, melting into the band. A thin bar
-// at the top of the screen fills as the post is read. 02: the text in a reading column; beside it "In this
+// A post. 01: an editorial top on white: the title in Anton, the dek with date, reading time, Share on
+// WhatsApp and Copy link beside it; for service notes, the days as a contents row (day, topic, moments);
+// then the photograph as a clean frame with its caption. Blue (the seal's) for actions. A thin bar at the top fills as the post is read. 02: the text in a reading column; beside it "In this
 // post" (the sections, the one being read marked), where the post comes from, related links. Every
 // "Watch from 1:04:59" link to a moment in a stream reads as a small play button. 03: Keep reading.
 import { Picture } from 'astro:assets';
@@ -36,33 +36,67 @@ const jsonLd = JSON.stringify({
   author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name },
 });
 const tone = toneStyle(d.kind);
+
+// Service notes: each day (h2) and how many moments in the streams its notes link to.
+const days: { name: string; mos: number[] }[] = [];
+{
+  let cur: (typeof days)[number] | null = null;
+  for (const line of (post.body ?? '').split('\n')) {
+    const h = line.match(/^##\s+(.+)/);
+    if (h) { cur = { name: h[1]!.split(':')[0]!.trim(), mos: [] }; days.push(cur); continue; }
+    if (cur) for (const m of line.matchAll(/youtube\.com\/watch\?v=[\w-]+&t=(\d+)s/g)) cur.mos.push(Number(m[1]));
+  }
+}
+const mapDays = d.kind === 'service-notes' ? days.filter((x) => x.mos.length > 0) : [];
 ---
 <Page title={d.title} description={d.dek} noindex={d.draft}>
   <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
   <div class="bar" aria-hidden="true" style={tone}><i data-progress></i></div>
 
   <article style={tone}>
-    <header class:list={['hero', { has: !!ph }]}>
+    <header class="top">
+      <div class="wrap t-in">
+        <p class="crumb"><a href="/blog">From the mountain</a><span aria-hidden="true">/</span><span class="k">{kindLabel[d.kind]}</span></p>
+        <h1 class="h-t">{d.title}</h1>
+        <div class="t-row">
+          <p class="dek">{d.dek}</p>
+          <div class="t-side">
+            <p class="meta"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} minute read</span>{d.draft && <span class="draft">Draft</span>}</p>
+            <div class="acts">
+              <a class="wa" href={share} target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+                Share on WhatsApp
+              </a>
+              <button class="cp" type="button" data-copy={url}>Copy link</button>
+              <span class="cp-ok" role="status" data-copied></span>
+            </div>
+          </div>
+        </div>
+
+        {mapDays.length > 0 && (
+          <nav class="contents" aria-label="The days">
+            <ol>
+              {mapDays.map((dy) => {
+                const h = toc.find((x) => x.text.startsWith(dy.name));
+                const topic = h ? h.text.slice(h.text.indexOf(':') + 1).trim() : '';
+                return (
+                  <li><a href={h ? `#${h.slug}` : '#'}>
+                    <span class="c-day">{dy.name}</span>
+                    <span class="c-topic">{topic}</span>
+                    <span class="c-n">{dy.mos.length} moments to watch</span>
+                  </a></li>
+                );
+              })}
+            </ol>
+          </nav>
+        )}
+      </div>
       {ph && (
-        <figure class="frame">
-          <Picture src={ph.src} alt={ph.alt} widths={[640, 1000, 1316]} sizes="(max-width: 860px) 100vw, 52vw" formats={['avif', 'webp']} loading="eager" />
+        <figure class="wrap pic">
+          <Picture src={ph.src} alt={ph.alt} widths={[800, 1316]} sizes="(max-width: 1240px) 100vw, 1240px" formats={['avif', 'webp']} loading="eager" />
           <figcaption>{ph.caption}</figcaption>
         </figure>
       )}
-      <div class="wrap h-in">
-        <p class="crumb"><a href="/blog">From the mountain</a><span aria-hidden="true">/</span>{kindLabel[d.kind]}</p>
-        <h1 class="h-t">{d.title}</h1>
-        <p class="dek">{d.dek}</p>
-        <p class="meta"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} minute read</span>{d.draft && <span class="draft">Draft</span>}</p>
-        <div class="acts">
-          <a class="wa" href={share} target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
-            Share on WhatsApp
-          </a>
-          <button class="cp" type="button" data-copy={url}>Copy link</button>
-          <span class="cp-ok" role="status" data-copied></span>
-        </div>
-      </div>
     </header>
 
     <div class="wrap body">
@@ -154,31 +188,46 @@ const tone = toneStyle(d.kind);
 
 <style>
   .bar { position: fixed; z-index: 60; inset: 0 0 auto 0; height: 4px; pointer-events: none; }
-  .bar i { display: block; height: 100%; background: var(--k-acc); transform: scaleX(0); transform-origin: left; }
+  .bar i { display: block; height: 100%; background: var(--royal); transform: scaleX(0); transform-origin: left; }
 
-  /* 01 The band. */
-  .hero { position: relative; isolation: isolate; overflow: clip; background: var(--k-bg); color: var(--k-ink);
-    min-height: clamp(420px, 64svh, 720px); display: grid; align-items: center; padding: clamp(32px, 6svh, 72px) var(--gutter); }
-  .frame { position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: 50%; margin: 0;
-    -webkit-mask-image: linear-gradient(270deg, #000 72%, transparent 100%); mask-image: linear-gradient(270deg, #000 72%, transparent 100%); }
-  .frame :global(picture), .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .frame figcaption { position: absolute; right: var(--gutter); bottom: 14px; padding: 4px 10px; border-radius: 999px; background: rgb(20 1 3 / 0.66); color: #fff; font-size: 0.85rem; }
-  .h-in { width: 100%; display: grid; gap: clamp(12px, 2svh, 18px); justify-items: start; }
-  .has .h-in > * { max-width: min(38rem, 46vw); }
-  .crumb { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 700; color: var(--k-soft); }
-  .crumb a { color: var(--k-acc); text-decoration: none; }
-  .crumb a:hover { text-decoration: underline; }
-  .h-t { margin: 0; font: 400 clamp(2.4rem, 1.4rem + 3.4vw, 5rem) / 0.92 var(--font-loud); text-transform: uppercase; text-wrap: balance; }
-  .dek { font: 400 clamp(1.1rem, 1rem + 0.45vw, 1.4rem) / 1.45 var(--font-display); color: var(--k-soft); max-width: 44ch; }
-  .meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 600; color: var(--k-soft); }
-  .draft { color: var(--k-acc); }
-  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding-top: 4px; }
-  .wa { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 22px; border-radius: 999px; background: var(--k-acc); color: var(--k-bg); font-weight: 700; text-decoration: none; }
-  .wa:hover { filter: brightness(1.08); }
-  .cp { min-height: 50px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--k-ink); font: 700 1rem / 1 var(--font-body); box-shadow: inset 0 0 0 2px var(--k-soft); cursor: pointer; }
-  .cp:hover { box-shadow: inset 0 0 0 2px var(--k-ink); }
-  .cp-ok { font-weight: 600; color: var(--k-soft); }
-  .hero :focus-visible { outline: 3px solid var(--k-ink); outline-offset: 3px; }
+  /* 01 The top: white and editorial. Title large, the dek and the actions on one line under it, then for
+     service notes the map of moments, then the photograph as a clean frame. */
+  .top { background: #fff; color: var(--blood); padding-top: clamp(28px, 5svh, 60px); }
+  .t-in { padding-inline: var(--gutter); display: grid; gap: clamp(14px, 2.4svh, 22px); }
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: rgb(20 1 3 / 0.7); }
+  .crumb a { color: var(--blood); text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; text-decoration-color: var(--royal); text-decoration-thickness: 2px; }
+  .crumb .k { display: inline-flex; align-items: center; gap: 8px; }
+  .crumb .k::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--k-rule); }
+  .h-t { margin: 0; max-width: 16ch; font: 400 clamp(2.6rem, 1.4rem + 4.2vw, 6rem) / 0.9 var(--font-loud); text-transform: uppercase; text-wrap: balance; }
+  .t-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px clamp(24px, 5vw, 80px); align-items: end; padding-top: 4px; }
+  .dek { font: 400 clamp(1.15rem, 1rem + 0.5vw, 1.45rem) / 1.45 var(--font-display); max-width: 46ch; color: rgb(20 1 3 / 0.86); }
+  .t-side { display: grid; gap: 14px; justify-items: start; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 600; color: rgb(20 1 3 / 0.74); }
+  .draft { color: var(--seal-red); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .wa { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 22px; border-radius: 999px; background: var(--royal); color: #fff; font-weight: 700; text-decoration: none; }
+  .wa:hover { background: var(--royal-deep); }
+  .cp { min-height: 50px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--blood); font: 700 1rem / 1 var(--font-body); box-shadow: inset 0 0 0 2px rgb(20 1 3 / 0.25); cursor: pointer; }
+  .cp:hover { box-shadow: inset 0 0 0 2px var(--royal); }
+  .cp-ok { font-weight: 600; color: var(--royal); }
+  .top :focus-visible { outline: 3px solid var(--royal); outline-offset: 3px; }
+
+  /* Service notes: the days, as a contents row. */
+  .contents { margin-top: clamp(6px, 1.6svh, 14px); border-top: 2px solid var(--blood); }
+  .contents ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .contents li + li { border-left: 1px solid rgb(20 1 3 / 0.14); }
+  .contents a { display: grid; align-content: start; gap: 6px; height: 100%; padding: 16px 20px 18px; color: var(--blood); text-decoration: none; }
+  .contents li:first-child a { padding-left: 0; }
+  .c-day { font-weight: 700; }
+  .c-topic { font: 500 clamp(1.1rem, 1rem + 0.35vw, 1.3rem) / 1.3 var(--font-display); text-wrap: balance; }
+  .c-n { font-size: var(--step-small); color: rgb(20 1 3 / 0.7); }
+  .contents a:hover .c-topic, .contents a:focus-visible .c-topic { text-decoration: underline; text-decoration-color: var(--royal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  .pic { margin: clamp(22px, 4svh, 40px) auto 0; padding-inline: var(--gutter); }
+  .pic :global(picture), .pic :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; object-position: 50% 32%; border-radius: 4px; }
+  .pic figcaption { margin-top: 10px; font-size: var(--step-small); color: rgb(20 1 3 / 0.72); }
+
 
   /* 02 The text. */
   .body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 17rem); justify-content: space-between; gap: 32px clamp(32px, 5vw, 80px); padding: clamp(40px, 7svh, 80px) var(--gutter) clamp(32px, 5svh, 56px); }
@@ -186,18 +235,18 @@ const tone = toneStyle(d.kind);
   .prose :global(> * + *) { margin-top: 1.1em; }
   .prose :global(> p:first-child) { font-size: 1.25rem; line-height: 1.6; }
   .prose :global(h2) { scroll-margin-top: 96px; margin-top: 2.2em; padding-top: 0.7em; border-top: 4px solid var(--k-rule); font: 500 clamp(1.5rem, 1.2rem + 1vw, 2.1rem) / 1.2 var(--font-display); }
-  .prose :global(h3) { scroll-margin-top: 96px; margin-top: 1.8em; font: 400 1.35rem / 1.1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; color: var(--crimson); }
+  .prose :global(h3) { scroll-margin-top: 96px; margin-top: 1.8em; font: 400 1.35rem / 1.1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; color: var(--royal-deep); }
   .prose :global(h2 + h3) { margin-top: 1em; }
   .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; display: grid; gap: 0.7em; }
-  .prose :global(ul li::marker) { color: var(--seal-red); }
+  .prose :global(ul li::marker) { color: var(--royal); }
   .prose :global(strong) { font-weight: 700; }
   .prose :global(em) { font-family: var(--font-display); font-size: 1.04em; }
-  .prose :global(a) { color: var(--crimson); font-weight: 600; text-underline-offset: 0.18em; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
+  .prose :global(a) { color: var(--royal-deep); font-weight: 600; text-underline-offset: 0.18em; text-decoration-color: var(--cyan); text-decoration-thickness: 2px; }
   .prose :global(blockquote) { margin-left: 0; padding: 0.2em 0 0.2em 1.1em; border-left: 4px solid var(--gold); font: italic 400 1.2rem / 1.55 var(--font-display); }
   /* A moment in a stream: a small play button with the time. */
-  .prose :global(a.moment) { display: inline-flex; align-items: center; gap: 7px; margin-left: 2px; padding: 3px 12px 3px 8px; min-height: 32px; border-radius: 999px; background: #FBEAEA; color: var(--crimson); font-size: 0.9rem; font-weight: 700; line-height: 1.2; text-decoration: none; vertical-align: 1px; white-space: nowrap; }
-  .prose :global(a.moment::before) { content: ''; width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--seal-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5.5v7l5.5-3.5z' fill='%23fff'/%3E%3C/svg%3E") center / 18px no-repeat; }
-  .prose :global(a.moment:hover) { background: var(--seal-red); color: #fff; }
+  .prose :global(a.moment) { display: inline-flex; align-items: center; gap: 7px; margin-left: 2px; padding: 3px 12px 3px 8px; min-height: 32px; border-radius: 999px; background: #E8EBFB; color: var(--royal-deep); font-size: 0.9rem; font-weight: 700; line-height: 1.2; text-decoration: none; vertical-align: 1px; white-space: nowrap; }
+  .prose :global(a.moment::before) { content: ''; width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--royal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M7 5.5v7l5.5-3.5z' fill='%23fff'/%3E%3C/svg%3E") center / 18px no-repeat; }
+  .prose :global(a.moment:hover) { background: var(--royal); color: #fff; }
 
   .side { display: grid; gap: 28px; align-content: start; position: sticky; top: 96px; align-self: start; font-size: 1rem; }
   .s-head { font-weight: 700; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 3px solid var(--k-rule); }
@@ -205,14 +254,14 @@ const tone = toneStyle(d.kind);
   .toc ol, .toc-m ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
   .toc a { display: block; padding: 7px 0 7px 12px; border-left: 3px solid transparent; color: rgb(20 1 3 / 0.82); text-decoration: none; line-height: 1.35; }
   .toc a:hover { color: var(--blood); border-left-color: rgb(20 1 3 / 0.2); }
-  .toc a[aria-current] { color: var(--blood); font-weight: 700; border-left-color: var(--seal-red); }
+  .toc a[aria-current] { color: var(--blood); font-weight: 700; border-left-color: var(--royal); }
   .rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .rel a { color: var(--crimson); font-weight: 600; text-decoration-color: var(--seal-red); text-underline-offset: 0.18em; }
+  .rel a { color: var(--royal-deep); font-weight: 600; text-decoration-color: var(--cyan); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
   .toc-m { display: none; }
 
   .end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 0 var(--gutter) clamp(48px, 8svh, 88px); }
   .end .e-q { font: 500 clamp(1.2rem, 1rem + 0.6vw, 1.5rem) / 1.3 var(--font-display); color: var(--blood); }
-  .end .wa { background: var(--k-bg); color: var(--k-ink); }
+
 
   /* 03 Keep reading. */
   .more { background: #F4F1EE; color: var(--blood); padding: clamp(40px, 7svh, 80px) var(--gutter); }
@@ -229,15 +278,13 @@ const tone = toneStyle(d.kind);
     .toc-m summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-weight: 700; cursor: pointer; }
     .toc-m summary span { font-weight: 600; color: rgb(20 1 3 / 0.7); }
     .toc-m ol { padding-bottom: 12px; }
-    .toc-m a { display: block; padding: 9px 0; color: var(--crimson); font-weight: 600; }
+    .toc-m a { display: block; padding: 9px 0; color: var(--royal-deep); font-weight: 600; }
   }
   @media (max-width: 860px) {
-    .hero { align-items: start; min-height: 0; padding-top: calc(min(70vw, 44svh) - 16px); }
-    .frame { width: 100%; bottom: auto; height: min(70vw, 44svh);
-      -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
-    .frame figcaption { top: 12px; bottom: auto; }
-    .has .h-in > * { max-width: 100%; }
-    .hero:not(.has) { padding-top: clamp(32px, 6svh, 72px); }
+    .t-row { grid-template-columns: 1fr; }
+    .contents li + li { border-left: 0; border-top: 1px solid rgb(20 1 3 / 0.14); }
+    .contents a { padding-left: 0; padding-right: 0; }
+    .pic :global(img) { aspect-ratio: 4 / 3; }
   }
   @media (max-width: 640px) { .m-cards { grid-template-columns: 1fr; } }
 </style>
