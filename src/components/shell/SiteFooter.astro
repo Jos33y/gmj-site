@@ -44,6 +44,7 @@ import ChannelIcon from '@/components/brand/ChannelIcon.astro';
           <li><a href="/blog">Blog</a></li>
           <li><a href={site.navAction.href}>{site.navAction.label}</a></li>
           <li><a href="/building">The new building</a></li>
+          <li><a href="/2026">2026 on the Mountain</a></li>
         </ul>
       </div>
     </div>
@@ -73,7 +74,7 @@ import ChannelIcon from '@/components/brand/ChannelIcon.astro';
   .h { font: 700 var(--step-small) / 1.4 var(--font-body); color: var(--gold); margin-bottom: 10px; }
   address { font-style: normal; margin-bottom: 8px; line-height: 1.5; }
   .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .plain.two { grid-template-columns: repeat(2, max-content); column-gap: 32px; }
+  .plain.two { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 32px; }
   .plain a, .u { text-decoration: none; display: inline-flex; min-height: 28px; align-items: center; }
   .u { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
   .plain a:hover, .u:hover, .brand:hover b { color: var(--gold); }
