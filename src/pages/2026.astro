@@ -1,10 +1,14 @@
 ---
-// 2026 on the Mountain: twelve words, the months turning one page at a time, Cross Over Night and the word
-// for 2027, then the share card.
+// 2026 on the Mountain, told as achievements (Joseey approved the direction on 19 Dec). One fact per
+// screen, each screen its own colour, the panels snapping as the page scrolls (never auto-advancing).
+// One geometric idea from the seal carries the page: the year as a ring of twelve arcs. Each month's
+// panel draws its arc; at Cross Over Night the ring closes and the seal's outer ring draws round it.
+// Order: the year's word, three numbers, twelve months, the five most watched (order only, never view
+// counts), your month (a card for WhatsApp status), Cross Over Night and the word for 2027.
+import { Image } from 'astro:assets';
 import Page from '@/layouts/Page.astro';
-import YearHero from '@/components/year/YearHero.astro';
-import YearMonths from '@/components/year/YearMonths.astro';
-import { yearTheme } from '@/content/year2026';
+import YearRing from '@/components/year/YearRing.astro';
+import { chapters, totals, top5, yearTheme } from '@/content/year2026';
 import { rules } from '@/content/schedule';
 import { site } from '@/config/site';
 import { prayConfigured } from '@/lib/pray/api';
@@ -15,72 +19,198 @@ const crossOverStart = new Date(Date.UTC(2026, 11, 31, sh - 1, sm)).toISOString(
 const midnight = new Date(Date.UTC(2026, 11, 31, 23, 0)).toISOString(); // 00:00 Lagos on 1 January
 const crossOverEnd = new Date(Date.UTC(2027, 0, 1, 4, 0)).toISOString(); // 5am Lagos
 const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''}${sh >= 12 ? 'pm' : 'am'}`;
+
+const n = (x: number) => x.toLocaleString('en-GB');
+const days = Math.floor(totals.hours / 24);
+const twice = totals.growth >= 2 ? (totals.growth === 2 ? 'Twice' : `${totals.growth}×`) : null;
+const numbers = [
+  { tone: 'royal', figure: String(days), label: 'days and nights', big: `${days} days and nights of prayer and the word.`, text: `Every service streamed from the mountain this year, laid end to end: ${n(totals.hours)} hours.` },
+  { tone: 'cyan', figure: String(totals.services), label: 'services', big: `${totals.services} times the family gathered online.`, text: 'Monday mornings, Thursdays on the mountain, every 3-Day Programme and every Cross Over, wherever you were.' },
+  twice
+    ? { tone: 'white', figure: totals.growth === 2 ? '2×' : `${totals.growth}×`, label: 'by November', big: `${twice} as many by November.`, text: `By November twice as many were pressing play as in January: ${n(totals.views)} times in all this year.` }
+    : { tone: 'white', figure: n(totals.views), label: 'times watched', big: `${n(totals.views)} times someone pressed play.`, text: 'From Abule Egba to wherever the family is in the world.' },
+] as const;
+const tone = (t: string) => `tone tone-${t === 'white' ? 'white cool' : t}`;
+const watchUrl = (slug: string) => `/watch/${slug}`;
+const short = yearTheme.verse.text.replace(/\.$/, '');
 ---
-<Page title="2026 on the Mountain" image="/og/2026.jpg" description={`${yearTheme.theme}: the year at ${site.place}, month by month, from Shiloh to Cross Over Night.`}>
-  <YearHero />
+<Page title="2026 on the Mountain" image="/og/2026.jpg" description={`${yearTheme.theme}: the year at ${site.place}, told month by month, from Shiloh to Cross Over Night.`}>
+  <div class="deck" data-deck>
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('anim');</script>
 
-  <YearMonths />
-
-  <section class="finale tone tone-blood" aria-labelledby="co-h" data-finale
-    data-start={crossOverStart} data-midnight={midnight} data-end={crossOverEnd}>
-    <div class="wrap fin-in">
-    <p class="chap"><b>03</b> Cross Over Night</p>
-    <h2 id="co-h" class="m-name loud-m">Cross Over Night.</h2>
-    <p class="m-label small">31 December, from {startText} in Lagos, and online</p>
-    <p class="m-theme" data-co-status>We end the year together on the mountain, and cross into 2027 in prayer.</p>
-    <p class="countdown" data-co-count hidden></p>
-    <div class="word27" data-word hidden>
-      <p class="small">The word for 2027</p>
-      <p class="w-theme" data-word-theme></p>
-      <p class="small" data-word-ref></p>
-    </div>
-    <div class="co-actions">
-      <a class="btn" href="/visit">Come to the mountain</a>
-      <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener" data-co-watch>Watch online</a>
-    </div>
-    </div>
-  </section>
-
-  <section class="band tone tone-gold share" aria-labelledby="share-h" data-theme={yearTheme.theme} data-verse={yearTheme.verse.text ?? ''} data-ref={yearTheme.verse.ref ?? ''}>
-    <div class="wrap s-grid">
-      <div class="s-copy">
-        <p class="chap"><b>04</b> Share it</p>
-        <h2 id="share-h" class="loud-m">Your 2026 on the Mountain.</h2>
-        <p class="muted">Make a card for your WhatsApp status and give God the glory for the year.{prayConfigured ? ' If you have been saying good morning to Jesus on this phone, your mornings are counted in.' : ''}</p>
-        <label class="field"><span class="label">Your first name <span class="opt">(optional)</span></span><input data-card-name maxlength="40" autocomplete="given-name" /></label>
-        <div class="s-actions">
-          <button class="btn" type="button" data-card-share>Share my card</button>
-          <a class="btn-quiet" data-card-save download="my-2026-on-the-mountain.png" href="#">Save the image</a>
+    <section class="p tone tone-night" aria-labelledby="yr-h" data-p>
+      <div class="grid">
+        <div class="copy">
+          <p class="chap rise">2026 on the Mountain</p>
+          <h1 id="yr-h" class="big rise">{yearTheme.theme}.</h1>
+          <p class="lead rise"><span class="q">“{short}.”</span> <span class="ref">{yearTheme.verse.ref}</span></p>
+          <p class="hint rise">The year, one screen at a time. Scroll to begin.</p>
         </div>
-        <p class="small muted" data-card-note role="status"></p>
+        <div class="ringbox"><YearRing at={-1}><p class="fig"><b>2026</b></p></YearRing></div>
       </div>
-      <canvas class="card" width="1080" height="1920" data-card aria-label="Preview of your 2026 card"></canvas>
-    </div>
-  </section>
+    </section>
+
+    {numbers.map((x, k) => (
+      <section class={`p ${tone(x.tone)}`} aria-labelledby={`num-${k}`} data-p>
+        <div class="grid">
+          <div class="copy">
+            <p class="chap rise">The year in numbers</p>
+            <h2 id={`num-${k}`} class="big rise">{x.big}</h2>
+            <p class="lead rise">{x.text}</p>
+          </div>
+          <div class="ringbox"><YearRing at={-1}><p class="fig"><b data-count={/^\d+$/.test(x.figure) ? x.figure : undefined}>{x.figure}</b><span>{x.label}</span></p></YearRing></div>
+        </div>
+      </section>
+    ))}
+
+    {chapters.map((c) => (
+      <section class={`p month ${tone(c.tone)}`} id={`m-${c.i + 1}`} aria-labelledby={`m-${c.i + 1}-h`} data-p>
+        <div class="grid">
+          <div class="copy">
+            <p class="chap rise"><b>{String(c.i + 1).padStart(2, '0')}</b> {c.name}</p>
+            <h2 id={`m-${c.i + 1}-h`} class="big rise">{c.headline}</h2>
+            <p class="lead rise">{c.detail}</p>
+            <div class="acts rise">
+              {c.watch && <a class="btn" href={watchUrl(c.watch.service.slug)}>Watch it again</a>}
+              <a class="btn-quiet" href="#yours" data-pick={c.i}>Make {c.name} my month</a>
+            </div>
+          </div>
+          <div class="ringbox">
+            <YearRing at={c.i} photo={'photo' in c.disc}>
+              {'photo' in c.disc
+                ? <Image src={c.disc.photo.src} alt="" widths={[480, 800, 1100]} sizes="(max-width: 900px) 80vw, 44vw" loading="lazy" />
+                : <p class="fig"><b>{c.disc.figure}</b><span>{c.disc.label}</span></p>}
+            </YearRing>
+          </div>
+          <div class="word rise">
+            <div class="w1">
+              <p class="wl">{c.label}</p>
+              <p class="wt">{c.theme}</p>
+            </div>
+            {c.quote ? <p class="wv">{c.quote.text} <span>{c.quote.ref}</span></p> : <span />}
+            {c.prophecy && (
+              <figure class="w2">
+                <blockquote>{c.prophecy}</blockquote>
+                <figcaption>{site.founder.styled}</figcaption>
+              </figure>
+            )}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section class="p tone tone-white cool top" aria-labelledby="top-h" data-p>
+      <div class="solo">
+        <div class="tophead">
+          <p class="chap">Watched most</p>
+          <h2 id="top-h" class="big">The five the family watched most.</h2>
+        </div>
+        <ol class="five">
+          {top5.map((t, k) => (
+            <li class="rise">
+              <span class="rank">{k + 1}</span>
+              <a href={watchUrl(t.service.slug)}><span class="tt">{t.title}</span><span class="tm">{t.meta}</span></a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="p tone tone-gold yours" id="yours" aria-labelledby="yours-h" data-p data-yours
+      data-months={JSON.stringify(chapters.map((c) => ({ name: c.name, tone: c.tone, theme: c.theme, prophecy: c.prophecy, figure: 'figure' in c.disc ? c.disc.figure : null })))}>
+      <div class="grid">
+        <div class="copy">
+          <p class="chap rise">Your month</p>
+          <h2 id="yours-h" class="big rise">Which month did God answer you?</h2>
+          <p class="lead rise">Choose it, and we will make a card for your WhatsApp status with that month’s word.{prayConfigured ? ' If you have been saying good morning to Jesus on this phone, your mornings are counted in.' : ''}</p>
+          <div class="pick rise" role="group" aria-label="Choose your month">
+            {chapters.map((c) => <button type="button" data-m={c.i} aria-pressed={c.i === 11 ? 'true' : 'false'}>{c.name.slice(0, 3)}</button>)}
+          </div>
+          <label class="field rise"><span class="label">Your first name <span class="opt">(optional)</span></span><input data-card-name maxlength="40" autocomplete="given-name" /></label>
+          <div class="acts rise">
+            <button class="btn" type="button" data-card-share>Share my card</button>
+            <a class="btn-quiet" data-card-save download="my-2026-on-the-mountain.png" hidden>Save the image</a>
+          </div>
+          <p class="small" data-card-note role="status"></p>
+        </div>
+        <div class="cardbox"><canvas class="card" width="1080" height="1920" data-card aria-label="Preview of your card"></canvas></div>
+      </div>
+    </section>
+
+    <section class="p tone tone-night finale" aria-labelledby="co-h" data-p data-finale
+      data-start={crossOverStart} data-midnight={midnight} data-end={crossOverEnd}>
+      <div class="grid">
+        <div class="copy">
+          <p class="chap rise">31 December, from {startText} in Lagos, and online</p>
+          <h2 id="co-h" class="big rise">Cross Over Night.</h2>
+          <p class="lead rise" data-co-status>We end the year together on the mountain, and cross into 2027 in prayer.</p>
+          <p class="count rise" data-co-count hidden></p>
+          <div class="word27" data-word hidden>
+            <p class="wl">The word for 2027</p>
+            <p class="w27" data-word-theme></p>
+            <p class="small" data-word-ref></p>
+          </div>
+          <div class="acts rise">
+            <a class="btn" href="/visit">Come to the mountain</a>
+            <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener">Watch online</a>
+          </div>
+        </div>
+        <div class="ringbox"><YearRing at={12}><p class="fig" data-co-fig><b>31</b><span>December</span></p></YearRing></div>
+      </div>
+    </section>
+  </div>
 </Page>
 
 <script>
   import { prayConfigured, yearWord, myMornings } from '@/lib/pray/api';
+
+  // ---------- panels arrive: the arc draws, the words rise, figures count up
+  const deck = document.querySelector<HTMLElement>('[data-deck]')!;
+  const anim = deck.classList.contains('anim');
+  const countUp = (el: HTMLElement) => {
+    const to = Number(el.dataset.count); const t0 = performance.now(); const dur = 1100;
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / dur); el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      const p = e.target as HTMLElement;
+      p.classList.add('on');
+      if (anim) p.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+      io.unobserve(p);
+    }
+  }, { threshold: 0.3 });
+  deck.querySelectorAll('[data-p]').forEach((p) => io.observe(p));
 
   // ---------- clock (test any moment with ?at=2026-12-31T23:30, Lagos time)
   const at = new URLSearchParams(location.search).get('at')?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
   const offset = at ? new Date(`${at[1]}T${at[2]}:00+01:00`).getTime() - Date.now() : 0;
   const now = () => new Date(Date.now() + offset);
 
-  // ---------- Cross Over finale
+  // ---------- Cross Over Night: the countdown sits inside the closed ring
   const fin = document.querySelector<HTMLElement>('[data-finale]')!;
   const status = fin.querySelector<HTMLElement>('[data-co-status]')!;
   const count = fin.querySelector<HTMLElement>('[data-co-count]')!;
   const word = fin.querySelector<HTMLElement>('[data-word]')!;
+  const fig = fin.querySelector<HTMLElement>('[data-co-fig]')!;
   const coStart = new Date(fin.dataset.start!), coMidnight = new Date(fin.dataset.midnight!), coEnd = new Date(fin.dataset.end!);
+  const part = (v: number, u: string) => `${v} ${u}${v === 1 ? '' : 's'}`;
   const span = (ms: number) => {
     const m = Math.max(0, Math.round(ms / 60000));
     const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-    const part = (v: number, u: string) => `${v} ${u}${v === 1 ? '' : 's'}`;
-    if (d >= 2) return `${part(d, 'day')} and ${part(h, 'hour')}`;
+    if (d >= 2) return h ? `${part(d, 'day')} and ${part(h, 'hour')}` : part(d, 'day');
     if (d === 1) return `${part(d, 'day')}, ${part(h, 'hour')} and ${part(mm, 'minute')}`;
     if (h) return `${part(h, 'hour')} and ${part(mm, 'minute')}`;
     return part(mm, 'minute');
+  };
+  const figB = fig.querySelector('b')!, figS = fig.querySelector('span')!;
+  const setFig = (big: string, small: string) => { figB.textContent = big; figS.textContent = small; };
+  const big = (ms: number, what: string) => {
+    const m = Math.max(0, Math.ceil(ms / 60000));
+    if (m >= 2880) return setFig(String(Math.floor(m / 1440)), `days to ${what}`);
+    if (m >= 120) return setFig(String(Math.floor(m / 60)), `hours to ${what}`);
+    return setFig(String(m), `${m === 1 ? 'minute' : 'minutes'} to ${what}`);
   };
   let revealed = false;
   async function showWord() {
@@ -100,100 +230,114 @@ const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''
       status.textContent = 'We end the year together on the mountain, and cross into 2027 in prayer.';
       count.textContent = `Cross Over Night begins in ${span(coStart.getTime() - t.getTime())}.`;
       count.hidden = false;
+      big(coStart.getTime() - t.getTime(), 'Cross Over');
     } else if (t < coMidnight) {
       status.textContent = 'Cross Over Night is live now. Join the family on the mountain or online.';
       count.textContent = `${span(coMidnight.getTime() - t.getTime())} to midnight, and the word for 2027.`;
       count.hidden = false;
-    } else if (t < coEnd) {
-      status.textContent = 'Happy New Year from the mountain. We are still praying into 2027.';
-      count.hidden = true;
-      showWord();
+      big(coMidnight.getTime() - t.getTime(), 'midnight');
     } else {
-      status.textContent = 'We crossed into 2027 together on the mountain.';
+      status.textContent = t < coEnd ? 'Happy New Year from the mountain. We are still praying into 2027.' : 'We crossed into 2027 together on the mountain.';
       count.hidden = true;
+      setFig('2027', 'Happy New Year');
       showWord();
-    }
-    if (!revealed && t >= coMidnight && !prayConfigured) {
-      status.textContent += ' The word for 2027 was declared at midnight.';
+      if (!revealed && !prayConfigured) status.textContent += ' The word for 2027 was declared at midnight.';
     }
   }
   tick();
   setInterval(tick, 20000);
 
-  // ---------- share card
+  // ---------- your month: a card for WhatsApp status (1080 x 1920, drawn in the browser)
+  type M = { name: string; tone: string; theme: string; prophecy: string | null; figure: string | null };
+  const yours = document.querySelector<HTMLElement>('[data-yours]')!;
+  const months: M[] = JSON.parse(yours.dataset.months!);
   const canvas = document.querySelector<HTMLCanvasElement>('[data-card]')!;
   const nameIn = document.querySelector<HTMLInputElement>('[data-card-name]')!;
   const shareBtn = document.querySelector<HTMLButtonElement>('[data-card-share]')!;
   const save = document.querySelector<HTMLAnchorElement>('[data-card-save]')!;
   const note = document.querySelector<HTMLElement>('[data-card-note]')!;
+  const picks = [...yours.querySelectorAll<HTMLButtonElement>('[data-m]')];
   const css = getComputedStyle(document.documentElement);
   const v = (name: string) => css.getPropertyValue(name).trim();
-  const shareBand = document.querySelector<HTMLElement>('section.share')!;
-  const theme = shareBand.dataset.theme ?? '';
-  const verse = shareBand.dataset.verse ?? '';
-  const verseRef = shareBand.dataset.ref ?? '';
+  let chosen = 11;
   let mornings = 0;
+  // Colours as the panels wear them: background, ink, accent.
+  const palette: Record<string, [string, string, string]> = {
+    night: ['#020824', '#FFFFFF', '#F6B92B'], deep: ['#16206E', '#FFFFFF', '#F6B92B'], royal: ['#1C2784', '#FFFFFF', '#F6B92B'],
+    cyan: ['#6FC3DC', '#1C2784', '#1C2784'], white: ['#FFFFFF', '#0E1530', '#2F40BB'], gold: ['#F6B92B', '#2B0A33', '#2B0A33'], plum: ['#2B0A33', '#FFFFFF', '#F6B92B'],
+  };
 
   const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-  function mountainImage(): Promise<HTMLImageElement | null> {
-    const svg = document.querySelector<SVGSVGElement>('[data-ym-svg]');
-    if (!svg) return Promise.resolve(null);
-    const copy = svg.cloneNode(true) as SVGSVGElement;
-    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    copy.querySelectorAll('path').forEach((p) => { p.setAttribute('stroke', v('--sky-gold-300')); p.setAttribute('stroke-opacity', '0.5'); p.setAttribute('stroke-width', '1.6'); });
-    copy.querySelector('circle')?.setAttribute('fill', v('--sky-gold-300'));
-    return loadImg(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`);
-  }
   function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number): number {
-    const words = text.split(' ');
     let line = '';
-    for (const w of words) {
+    for (const w of text.split(' ')) {
       const test = line ? `${line} ${w}` : w;
       if (ctx.measureText(test).width > max && line) { ctx.fillText(line, x, y); y += lh; line = w; } else line = test;
     }
     if (line) { ctx.fillText(line, x, y); y += lh; }
     return y;
   }
-  let assets: { seal: HTMLImageElement | null; mtn: HTMLImageElement | null } | null = null;
+  let seal: HTMLImageElement | null | undefined;
   async function draw() {
-    const display = v('--font-display'), body = v('--font-body');
-    const loud = v('--font-loud');
+    const display = v('--font-display'), body = v('--font-body'), loud = v('--font-loud');
     await Promise.all([document.fonts.load(`400 80px ${loud}`), document.fonts.load(`500 80px ${display}`), document.fonts.load(`400 36px ${body}`), document.fonts.load(`600 36px ${body}`)]).catch(() => {});
-    assets ??= { seal: await loadImg('/brand/seal.svg'), mtn: await mountainImage() };
+    if (seal === undefined) seal = await loadImg('/brand/seal.svg');
+    const m = months[chosen]!;
+    const [bg, ink, hi] = palette[m.tone] ?? palette.deep!;
     const ctx = canvas.getContext('2d')!;
-    const W = 1080, H = 1920, X = 96, M = W - X * 2;
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#140103'); g.addColorStop(0.55, '#2A0207'); g.addColorStop(0.85, '#4A050B'); g.addColorStop(1, '#8E0A12');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    if (assets.mtn) { ctx.globalAlpha = 0.9; ctx.drawImage(assets.mtn, 140, 1060, 800, 950); ctx.globalAlpha = 1; }
-    if (assets.seal) ctx.drawImage(assets.seal, X, 120, 150, 150);
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#F6B92B'; ctx.font = `400 128px ${loud}`;
-    let y = wrap(ctx, 'MY 2026 ON THE MOUNTAIN.', X, 420, M, 128);
-    const name = nameIn.value.trim();
-    if (name) { ctx.fillStyle = '#fff'; ctx.font = `600 40px ${body}`; y = wrap(ctx, name, X, y + 4, M, 52); }
-    y += 40;
-    ctx.fillStyle = '#fff'; ctx.font = `500 62px ${display}`;
-    y = wrap(ctx, theme, X, y, M, 74);
-    if (verse) {
-      y += 30; ctx.fillStyle = v('--night-text'); ctx.font = `400 34px ${body}`;
-      y = wrap(ctx, verse, X, y, M - 60, 48);
-      ctx.fillStyle = v('--sky-gold-300'); ctx.font = `600 30px ${body}`; ctx.fillText(verseRef, X, y + 6); y += 50;
+    const W = 1080, H = 1920, X = 96, MW = W - X * 2;
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // The ring rises from the foot of the card, turned so the chosen month's arc sits at the top in the
+    // accent; the footer sits inside it, clear of every arc.
+    const cx = W / 2, cy = 2060, r = 640, turn = -(chosen * 30 + 15);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 12; i++) {
+      const a = (-90 + turn + i * 30 + 2.2) * Math.PI / 180, b = (-90 + turn + (i + 1) * 30 - 2.2) * Math.PI / 180;
+      ctx.beginPath(); ctx.arc(cx, cy, r, a, b);
+      ctx.strokeStyle = i === chosen ? hi : ink; ctx.globalAlpha = i === chosen ? 1 : i < chosen ? 0.55 : 0.2;
+      ctx.lineWidth = i === chosen ? 36 : i < chosen ? 18 : 12; ctx.stroke();
     }
-    y += 40;
-    ctx.fillStyle = '#fff'; ctx.font = `500 46px ${display}`;
-    const lines = [
-      mornings > 1 ? `I said good morning to Jesus on ${mornings} mornings.` : mornings === 1 ? 'I said good morning to Jesus with the family.' : 'Thank You, Lord, for 2026.',
-      'Cross Over Night: 31 December, on the mountain.',
-    ];
-    for (const l of lines) { y = wrap(ctx, l, X, y, M, 58) + 14; }
-    ctx.fillStyle = v('--night-text'); ctx.font = `600 32px ${body}`;
-    ctx.fillText('Good Morning Jesus Global Prayer Ministries', X, H - 150);
-    ctx.font = `400 30px ${body}`; ctx.fillStyle = v('--night-text-muted');
-    ctx.fillText('Mountain in the City, Abule Egba, Lagos', X, H - 104);
-    ctx.fillText(location.host, X, H - 60);
+    ctx.globalAlpha = 1;
+    if (seal) ctx.drawImage(seal, X, 110, 132, 132);
+
+    ctx.textBaseline = 'alphabetic';
+    const name = nameIn.value.trim();
+    ctx.fillStyle = ink; ctx.font = `600 38px ${body}`;
+    ctx.fillText(name ? `${name}’s 2026 on the Mountain` : 'My 2026 on the Mountain', X, 340);
+    const mname = `${m.name.toUpperCase()}.`;
+    ctx.font = `400 250px ${loud}`;
+    const size = Math.min(250, Math.floor(250 * MW / ctx.measureText(mname).width));
+    ctx.fillStyle = hi; ctx.font = `400 ${size}px ${loud}`;
+    ctx.fillText(mname, X - 4, 590);
+    ctx.fillStyle = ink; ctx.font = `500 64px ${display}`;
+    let y = wrap(ctx, 'The month God answered me.', X, 700, MW, 76);
+    y += 36; ctx.font = `600 34px ${body}`; ctx.globalAlpha = 0.86;
+    y = wrap(ctx, m.theme, X, y, MW - 120, 46); ctx.globalAlpha = 1;
+    if (m.prophecy) {
+      y += 30; ctx.font = `italic 500 42px ${display}`;
+      y = wrap(ctx, `“${m.prophecy}”`, X, y, MW - 160, 56);
+      ctx.font = `600 30px ${body}`; ctx.fillText('Prophet S.S.A. Oruku', X, y + 10); y += 60;
+    }
+    if (mornings > 1) { ctx.font = `600 34px ${body}`; ctx.fillText(`I said good morning to Jesus on ${mornings} mornings.`, X, y + 20); }
+
+    ctx.fillStyle = ink; ctx.font = `600 32px ${body}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Good Morning Jesus Global Prayer Ministries', W / 2, H - 150);
+    ctx.font = `400 30px ${body}`; ctx.globalAlpha = 0.86;
+    ctx.fillText('Mountain in the City, Abule Egba, Lagos', W / 2, H - 104);
+    ctx.fillText(`${location.host}/2026`, W / 2, H - 60);
+    ctx.globalAlpha = 1; ctx.textAlign = 'start';
     save.href = canvas.toDataURL('image/png');
+    save.hidden = false;
   }
+  const choose = (i: number) => {
+    chosen = i;
+    picks.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.m) === i)));
+    draw();
+  };
+  picks.forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.m))));
+  document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => a.addEventListener('click', () => choose(Number(a.dataset.pick))));
   let t = 0;
   nameIn.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(draw, 250); });
   shareBtn.addEventListener('click', async () => {
@@ -202,45 +346,124 @@ const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''
     if (!blob) return;
     const file = new File([blob], 'my-2026-on-the-mountain.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: `My 2026 on the Mountain. ${theme}. ${location.origin}/2026` }); note.textContent = ''; }
+      try { await navigator.share({ files: [file], text: `My 2026 on the Mountain. ${location.origin}/2026` }); note.textContent = ''; }
       catch { /* closed the share sheet */ }
     } else {
       save.click();
-      note.textContent = 'Saved. Add it to your WhatsApp status from your photos.';
+      note.textContent = 'Saved to your phone. Add it to your WhatsApp status from your photos.';
     }
   });
   (async () => {
     if (prayConfigured) { try { mornings = (await myMornings()).mornings; } catch { /* no count */ } }
-    const io = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) { draw(); io.disconnect(); } }, { rootMargin: '400px' });
-    io.observe(canvas);
+    const seen = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) { draw(); seen.disconnect(); } }, { rootMargin: '600px' });
+    seen.observe(canvas);
   })();
 </script>
 
 <style>
-  /* 03 Cross Over Night: interim styles; its full section comes next. */
-  .finale { padding: clamp(48px, 9svh, 120px) var(--gutter); }
-  .fin-in { display: grid; gap: var(--space-4); justify-items: start; }
-  .finale .chap { color: var(--gold); }
-  .m-name { margin: 0; }
-  .m-label { font-weight: 600; color: rgb(255 255 255 / 0.9); }
-  .m-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); max-width: 28ch; }
-  .countdown { font: 500 var(--step-h4) / 1.4 var(--font-body); color: var(--gold); }
-  .word27 { display: grid; gap: var(--space-2); }
-  .word27 .small { color: rgb(255 255 255 / 0.86); }
-  .w-theme { font: 400 clamp(2rem, 1.3rem + 2vw, 3.2rem) / 1 var(--font-loud); text-transform: uppercase; color: var(--gold); }
-  .co-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+  /* The page snaps panel to panel, gently: proximity, so a tall panel (large text on a phone) still
+     scrolls freely inside. */
+  :global(html:has(.deck)) { scroll-snap-type: y proximity; }
+  .tone-night { --t-bg: #020824; --t-ink: #fff; --t-soft: rgb(255 255 255 / 0.88); --t-line: rgb(255 255 255 / 0.22); --t-focus: var(--gold); --t-hi: var(--gold); --t-act: var(--gold); --t-act-ink: #020824; --t-act-hover: #fff; }
+  .tone-deep { --t-bg: #16206E; --t-ink: #fff; --t-soft: rgb(255 255 255 / 0.9); --t-line: rgb(255 255 255 / 0.24); --t-focus: var(--gold); --t-hi: var(--gold); --t-act: var(--gold); --t-act-ink: #16206E; --t-act-hover: #fff; }
+  .p { --ring-hi: var(--gold); }
+  .tone-cyan { --ring-hi: var(--royal-deep); }
+  .tone-white { --ring-hi: var(--royal); }
+  .tone-gold { --ring-hi: var(--plum); }
 
-  .s-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
-  .s-copy { display: grid; gap: var(--space-4); align-content: start; max-width: 32rem; }
-  .field { display: grid; gap: var(--space-2); }
+  .p {
+    position: relative; overflow: hidden; scroll-snap-align: start;
+    min-height: 100svh; display: grid; align-content: center;
+    padding: clamp(84px, 12svh, 120px) var(--gutter) clamp(28px, 6svh, 64px);
+  }
+  .grid {
+    width: 100%; max-width: var(--content); margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); grid-template-areas: 'copy ring' 'word word';
+    column-gap: clamp(24px, 4vw, 72px); row-gap: clamp(16px, 3.5svh, 36px); align-items: center;
+  }
+  .copy { grid-area: copy; display: grid; gap: clamp(10px, 2.2svh, 22px); justify-items: start; align-content: center; }
+  .ringbox { grid-area: ring; justify-self: end; width: min(100%, 72svh, 620px); margin-right: calc(-1 * min(8vw, 100px)); }
+  .month .ringbox { width: min(100%, 54svh, 620px); }
+  .chap { color: var(--t-hi); }
+  .chap b { color: var(--t-ink); }
+  .big {
+    margin: 0; font: 400 clamp(2.4rem, min(6vw, 11svh), 6.2rem) / 0.94 var(--font-loud);
+    text-transform: uppercase; letter-spacing: 0.005em; text-wrap: balance; max-width: 13ch;
+  }
+  .lead { margin: 0; font: 400 clamp(1.05rem, 0.9rem + 0.5vw, 1.35rem) / 1.45 var(--font-body); color: var(--t-soft); max-width: 36rem; }
+  .q { font: italic 500 1.1em / 1.35 var(--font-display); color: var(--t-ink); }
+  .ref, .wv span { font-weight: 600; color: var(--t-hi); white-space: nowrap; }
+  .hint { margin: 0; font-weight: 600; color: var(--t-hi); }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: 4px; }
+
+  /* The figure inside the ring */
+  .fig { margin: 0; display: grid; justify-items: center; gap: 0.2em; container-type: inline-size; width: 100%; }
+  .fig b { font: 400 clamp(4rem, 46cqw, 18rem) / 0.86 var(--font-loud); color: var(--t-ink); letter-spacing: 0.01em; }
+  .fig span { font: 600 clamp(0.95rem, 6.2cqw, 1.5rem) / 1.2 var(--font-body); color: var(--t-soft); max-width: 16ch; }
+
+  /* The month's word, at the panel's foot */
+  .month .big { font-size: clamp(2.4rem, min(5.4vw, 9.6svh), 5.6rem); max-width: 16ch; }
+  .word { grid-area: word; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.2fr); gap: clamp(16px, 2.4vw, 36px); padding-top: clamp(12px, 2.4svh, 22px); border-top: 1px solid var(--t-line); align-self: end; }
+  .w1, .w2, .wv { margin: 0; }
+  .w1, .w2 { display: grid; gap: 6px; align-content: start; }
+  .wv { align-self: start; padding-top: calc(var(--step-small) * 1.3 + 6px); }
+  .wl { margin: 0; font: 600 var(--step-small) / 1.3 var(--font-body); color: var(--t-hi); }
+  .wt { margin: 0; font: 500 clamp(1.05rem, 0.95rem + 0.45vw, 1.35rem) / 1.25 var(--font-display); color: var(--t-ink); }
+  .wv { margin: 0; font: italic 400 clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem) / 1.45 var(--font-display); color: var(--t-soft); }
+  .w2 blockquote { margin: 0; font: 400 clamp(0.98rem, 0.92rem + 0.25vw, 1.1rem) / 1.45 var(--font-body); color: var(--t-ink); }
+  .w2 figcaption { font: 600 var(--step-small) / 1.3 var(--font-body); color: var(--t-hi); }
+
+  /* The five most watched */
+  .solo { width: 100%; max-width: var(--content); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
+  .tophead { display: grid; gap: clamp(10px, 2.2svh, 22px); }
+  .five { list-style: none; margin: clamp(4px, 1svh, 12px) 0 0; padding: 0; width: 100%; display: grid; }
+  .five li { display: grid; grid-template-columns: clamp(56px, 8vw, 110px) minmax(0, 1fr); align-items: center; gap: clamp(12px, 2vw, 28px); padding-block: clamp(6px, 1.4svh, 14px); border-top: 1px solid var(--t-line); }
+  .five li:last-child { border-bottom: 1px solid var(--t-line); }
+  .rank { font: 400 clamp(2.4rem, min(5vw, 9svh), 4.6rem) / 0.9 var(--font-loud); color: var(--royal); }
+  .five li:first-child .rank { color: var(--royal-deep); }
+  .five a { display: grid; gap: 2px; color: inherit; text-decoration: none; min-height: 44px; align-content: center; }
+  .tt { font: 500 clamp(1.15rem, 0.95rem + 0.9vw, 1.9rem) / 1.15 var(--font-display); }
+  .five a:hover .tt { text-decoration: underline; text-underline-offset: 0.15em; }
+  .tm { font: 400 var(--step-small) / 1.35 var(--font-body); color: var(--t-soft); }
+
+  /* Your month */
+  .yours .big { max-width: 14ch; }
+  .pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 34rem; }
+  .pick button { min-height: 48px; border: 1.5px solid rgb(43 10 51 / 0.45); border-radius: 999px; background: transparent; color: var(--plum); font: 600 1rem / 1 var(--font-body); cursor: pointer; }
+  .pick button[aria-pressed='true'] { background: var(--plum); border-color: var(--plum); color: #fff; }
+  .pick button:hover { border-color: var(--plum); }
+  .field { display: grid; gap: var(--space-2); width: 100%; max-width: 34rem; }
   .label { font-weight: 600; }
-  .opt { font-weight: 400; color: var(--day-text-muted); }
-  .field input { width: 100%; min-height: 48px; border: 1px solid rgb(43 10 51 / 0.3); border-radius: 12px; padding: 0 16px; background: #fff; }
-  .field input:focus { outline: 2px solid var(--day-focus); outline-offset: 1px; border-color: transparent; }
-  .s-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .card { width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; border-radius: var(--box-radius); justify-self: center; background: var(--blood); box-shadow: 0 18px 40px rgb(43 10 51 / 0.3); }
+  .opt { font-weight: 400; color: var(--t-soft); }
+  .field input { width: 100%; min-height: 48px; border: 1px solid rgb(43 10 51 / 0.35); border-radius: 12px; padding: 0 16px; background: #fff; color: var(--plum); }
+  .field input:focus { outline: 2px solid var(--plum); outline-offset: 1px; border-color: transparent; }
+  .cardbox { grid-area: ring; justify-self: center; width: min(100%, 44svh, 380px); }
+  .card { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 18px; background: #F6B92B; box-shadow: 0 0 0 1px rgb(43 10 51 / 0.18); }
+  .yours .small { margin: 0; min-height: 1.4em; }
 
-  @media (max-width: 960px) {
-    .s-grid { grid-template-columns: 1fr; }
+  /* Cross Over */
+  .count { margin: 0; font: 600 clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem) / 1.4 var(--font-body); color: var(--gold); }
+  .word27 { display: grid; gap: 6px; }
+  .w27 { margin: 0; font: 400 clamp(2rem, 1.3rem + 2vw, 3.4rem) / 1 var(--font-loud); text-transform: uppercase; color: var(--gold); }
+
+  /* Arrival: words rise in turn (only when motion is welcome; without it everything is simply there) */
+  .anim .rise { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .anim .on .rise { opacity: 1; transform: none; }
+  .anim .on .rise:nth-child(2) { transition-delay: 0.08s; }
+  .anim .on .rise:nth-child(3) { transition-delay: 0.18s; }
+  .anim .on .rise:nth-child(4) { transition-delay: 0.26s; }
+  .anim .on .rise:nth-child(5) { transition-delay: 0.32s; }
+  .anim .on .word.rise { transition-delay: 0.45s; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'ring' 'copy' 'word'; row-gap: 22px; }
+    .ringbox { width: min(82vw, 52svh); justify-self: end; margin: -8px calc(-1 * var(--gutter) - 10vw) -4px 0; }
+    .cardbox { width: min(72vw, 340px); }
+    .pick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .yours .grid { grid-template-areas: 'copy' 'ring'; }
+    .word { grid-template-columns: minmax(0, 1fr); }
+    .wv { padding-top: 0; }
+    .solo { grid-template-columns: minmax(0, 1fr); }
+    .p { align-content: start; }
   }
 </style>

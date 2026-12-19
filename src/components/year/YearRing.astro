@@ -1,0 +1,51 @@
+---
+// The year as a ring, from the seal's cyan and white rings: twelve arcs, one per month. On a month's
+// panel the months before it are drawn, its own arc draws itself in the panel's accent as the panel
+// arrives, and the months after it wait faintly. At Cross Over Night the gaps close and the seal's
+// outer ring draws round it. Whatever sits inside (a photograph, a figure, the countdown) comes in
+// through the slot and is cut by the inner circle. Decoration: hidden from screen readers.
+interface Props {
+  /** -1: nothing drawn yet; 0 to 11: that month is the current one; 12: the year is closed. */
+  at: number;
+  photo?: boolean;
+}
+const { at, photo = false } = Astro.props;
+const R = 88;
+const rad = (d: number) => (d * Math.PI) / 180;
+const pt = (d: number) => `${(R * Math.cos(rad(d))).toFixed(3)} ${(R * Math.sin(rad(d))).toFixed(3)}`;
+const gap = at === 12 ? 0 : 2.2;
+const arcs = Array.from({ length: 12 }, (_, i) => {
+  const a = -90 + i * 30 + gap;
+  const b = -90 + (i + 1) * 30 - gap;
+  return { d: `M ${pt(a)} A ${R} ${R} 0 0 1 ${pt(b)}`, state: at === 12 || i < at ? 'past' : i === at ? 'cur' : 'next' };
+});
+---
+<div class={`yr ${photo ? 'has-photo' : ''} ${at === 12 ? 'closed' : ''}`} aria-hidden="true">
+  <div class="disc"><slot /></div>
+  <svg viewBox="-100 -100 200 200" focusable="false">
+    {at === 12 && <circle class="seal" r="97" pathLength="1" />}
+    {arcs.map((a, i) => <path class={a.state} d={a.d} pathLength="1" style={`--i:${i}`} />)}
+  </svg>
+</div>
+
+<style>
+  .yr { position: relative; aspect-ratio: 1; width: 100%; }
+  .yr svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .yr path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+  .yr .next { opacity: 0.2; stroke-width: 3; }
+  .yr .past { opacity: 0.6; }
+  .yr .cur { stroke: var(--ring-hi, var(--gold)); stroke-width: 9; }
+  .yr.closed path { opacity: 1; stroke: var(--ring-hi, var(--gold)); stroke-width: 6; stroke-linecap: butt; }
+  .yr .seal { fill: none; stroke: var(--cyan); stroke-width: 2; }
+  /* The inside of the ring: a circle a little inside the arcs (radius 80 of 100). */
+  .disc { position: absolute; inset: 10%; border-radius: 50%; overflow: hidden; display: grid; place-items: center; text-align: center; }
+  .yr.has-photo .disc :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Motion (set up by the deck only when motion is welcome): the current arc draws on arrival. */
+  :global(.anim) .yr .cur { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 1.4s cubic-bezier(0.3, 0.6, 0.2, 1) 0.25s, opacity 0.1s linear 0.25s; }
+  :global(.anim .on) .yr .cur { stroke-dashoffset: 0; opacity: 1; }
+  :global(.anim) .yr.closed path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.6s ease-out calc(var(--i, 0) * 70ms); }
+  :global(.anim .on) .yr.closed path { stroke-dashoffset: 0; }
+  :global(.anim) .yr .seal { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s ease-in-out 0.9s; }
+  :global(.anim .on) .yr .seal { stroke-dashoffset: 0; }
+</style>
