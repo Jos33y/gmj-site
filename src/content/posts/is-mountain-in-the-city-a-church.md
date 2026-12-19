@@ -20,7 +20,7 @@ The 15th Anniversary in November 2026 put four words under its theme, Divine Tou
 
 ## Why a mountain in the city
 
-Nigerians have long gone up to prayer mountains to seek God, often far outside town. This one is in the city, at 6/8 Shode Street, off Adepegba Street, on the Lagos-Abeokuta Expressway side of Abule Egba. The ministry also calls it the Mount of Solution.
+Nigerians have long gone up to prayer mountains to seek God, often far outside town. This one is in the city, at 6/8 Shode Street, off Adepegba Street, on the Lagos-Abeokuta Expressway side of Abule Egba. The ministry also calls it the Mount of Solutions.
 
 ## How it began
 
