@@ -1,10 +1,10 @@
 ---
 // Covenant of His Mercy (cv1, Joseey chose "the bow", 19 Dec). White and royal with gold: white is the
-// season's own colour (the last day in white), royal the mountain's; no red. One geometric idea from
+// season's own colour, royal the mountain's; no red. One geometric idea from
 // top to bottom, the bow, God's sign of covenant (Genesis 9:13), drawn as a few broad bands, never a
 // rainbow. Each section begins inside the curve of the one before.
-// 01 Every May: the bow with the last day in white inside it. 02 One week: the week in photographs, in
-// five moments, words held beside pictures at different scales. 03 2026: what happened, the host and guest ministers (names
+// 01 Every May: the bow with the grand finale inside it. 02 One week: five photographs, no captions,
+// at different scales. 03 2026: what happened, the host and guest ministers (names
 // only, the flyer portraits are the media team's). 04 A testimony from the
 // Covenant. 05 Every year since 2021, one year open at a time, no view counts. 06 Come in May.
 import { Picture } from 'astro:assets';
@@ -29,18 +29,18 @@ const range = (a: string, b: string) => (a === b ? dm(a, { day: 'numeric', month
 const hm = (secs: number) => { const m = Math.round(secs / 60); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} hr ${r} min` : `${h} hr`) : `${r} min`; };
 const nextLine = next ? `The next Covenant of His Mercy begins on ${long(next.start)}.` : `Covenant of His Mercy ${y26.year + 1}: mid-May. The dates will be announced here.`;
 
-// The week in five moments (cv4, after Joseey's critique and a look at how editorial teams set a photo
-// sequence): fewer, stronger pictures at very different scales; each moment's words hold still while
-// its picture passes, so the words are the captions; the last picture breaks out to the full width.
+// The week in five photographs, no captions: the pictures do the work (Joseey, 19 Dec). Fewer,
+// stronger pictures at very different scales, set asymmetrically on the grid, the last breaking out
+// to the full width.
 const week = [
-  { p: photos.covenantChoir, t: 'From 7:00am', h: 'Every morning, the choir.', d: 'The hall fills before the sun is high, and the choir leads the family in.', cls: 'm-a' },
-  { p: photos.covenantWord, t: 'The word', h: 'The host and the guest ministers.', d: 'Day after day the word comes from pulpits across the churches, under one theme.', cls: 'm-b' },
-  { p: photos.covenantWhiteCloth, t: 'The ministration', h: 'A white cloth.', d: 'The Prophet covers a worshipper, and the hall prays with them.', cls: 'm-c' },
-  { p: photos.covenantDrama, t: 'The drama', h: 'The bound man set free.', d: 'The drama ministration tells the week’s message without a sermon.', cls: 'm-d' },
-  { p: photos.covenantHands, t: 'Praise', h: 'Handkerchiefs in the air.', d: 'By the end of the week the hall is on its feet.', cls: 'm-e' },
+  { p: photos.covenantChoir, cls: 'm-a' },
+  { p: photos.covenantWord, cls: 'm-b' },
+  { p: photos.covenantWhiteCloth, cls: 'm-c' },
+  { p: photos.covenantDrama, cls: 'm-d' },
+  { p: photos.covenantHands, cls: 'm-e' },
 ];
 ---
-<Page title="Covenant of His Mercy" description={`Covenant of His Mercy at ${site.place}, Abule Egba: one week of mercy every May since ${first.year}, ending in white. Every day to watch again.`}>
+<Page title="Covenant of His Mercy" description={`Covenant of His Mercy at ${site.place}, Abule Egba: a week of prayer every May since ${first.year}, open to everyone. Every day to watch again.`}>
   <div class="cov" data-cov>
     <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('anim');</script>
 
@@ -49,7 +49,7 @@ const week = [
         <div class="copy">
           <p class="chap"><b>01</b> Every May</p>
           <h1 id="cov-h" class="loud-h">Covenant of His Mercy.</h1>
-          <p class="lead">Every May the family goes up the mountain for a week of mercy: rallies through the streets of Abule Egba, six days from 7:00am, and a last day in white.</p>
+          <p class="lead">A week of prayer on the mountain every May, open to everyone from any church.</p>
           {verse && (
             <blockquote class="verse">
               <p set:html={verseHtml(verse.text)} />
@@ -77,20 +77,13 @@ const week = [
             <p class="chap"><b>02</b> One week</p>
             <h2 id="week-h" class="loud-m">One week, every May.</h2>
           </div>
-          <p class="lead">The shape has held since 2023: rallies through the streets first, then six days on the mountain from Monday to Saturday, each from 7:00am, and a last day in white. This was {y26.year}.</p>
+          <p class="lead">Rallies through Abule Egba come first, then six days on the mountain.</p>
         </div>
-        <div class="moments">
+        <div class="photos">
           {week.map((m) => (
-            <article class={`mo ${m.cls}`}>
-              <div class="mo-t">
-                <p class="mo-k">{m.t}</p>
-                <h3>{m.h}</h3>
-                <p class="mo-d">{m.d}</p>
-              </div>
-              <figure class="mo-f">
-                <Picture src={m.p.src} alt={m.p.alt} widths={[640, 960, 1316]} sizes={m.cls === 'm-e' ? '100vw' : '(max-width: 900px) 100vw, 60vw'} formats={['avif', 'webp']} loading="lazy" />
-              </figure>
-            </article>
+            <figure class={`ph ${m.cls}`}>
+              <Picture src={m.p.src} alt={m.p.alt} widths={[640, 960, 1316]} sizes={m.cls === 'm-e' ? '100vw' : '(max-width: 900px) 100vw, 60vw'} formats={['avif', 'webp']} loading="lazy" />
+            </figure>
           ))}
         </div>
       </div>
@@ -102,8 +95,7 @@ const week = [
           <div class="copy">
             <p class="chap"><b>03</b> {y26.year}</p>
             <h2 id="y26-h" class="loud-m">{covenant2026.theme}.</h2>
-            <p>Six days on the mountain from Monday 11 May, each from 7:00am, after rallies through the streets of Abule Egba. {covenant2026.host} hosted guest ministers from across the churches, one of them from the USA.</p>
-            <p>The second day became the most watched service of the first half of the year. The week closed on {covenant2026.finale}, with the family in white.</p>
+            <p>The {y26.year} Covenant ran from Monday 11 to Saturday 16 May, after three days of rallies through Abule Egba. The last day fell on the Prophet’s birthday.</p>
             <p><a class="link" href={`/watch/${y26.days.find((d) => !d.rally)?.service.slug ?? 'covenant-of-his-mercy'}`}>Watch {y26.year} from the first day</a></p>
           </div>
           <div class="guests">
@@ -141,7 +133,7 @@ const week = [
             <p class="chap"><b>05</b> Every year</p>
             <h2 id="years-h" class="loud-m">Every year since {first.year}.</h2>
           </div>
-          <p class="lead">Choose a year to see its days. Every day can be watched again.</p>
+          <p class="lead">Every day of every Covenant since {first.year} is on our YouTube channel. Choose a year.</p>
         </div>
         <div class="yrs" role="tablist" aria-label="Years of the Covenant" hidden data-tabs>
           {eds.map((e, i) => (
@@ -172,7 +164,7 @@ const week = [
         <div class="copy">
           <p class="chap"><b>06</b> Come in May</p>
           <h2 id="come-h" class="loud-m">Come up the mountain in May.</h2>
-          <p class="lead">{nextLine} Six days, Monday to Saturday, from 7:00am at 6/8 Shode Street, Abule Egba, and live online. Come as you are, from any church. There is nothing to book.</p>
+          <p class="lead">Monday to Saturday from 7:00am at 6/8 Shode Street, Abule Egba, and live online. Everyone is welcome, from any church, and there is no need to register.</p>
           <div class="acts">
             <a class="btn" href="/visit">Plan your visit</a>
             <a class="btn-quiet" href="/watch/covenant-of-his-mercy">Watch every day of every year</a>
@@ -197,7 +189,7 @@ const week = [
   const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }, { threshold: 0.2 });
   cov.querySelectorAll('[data-s]').forEach((s) => io.observe(s));
   const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }, { threshold: 0.15 });
-  cov.querySelectorAll('.mo-f').forEach((f) => seen.observe(f));
+  cov.querySelectorAll('.ph').forEach((f) => seen.observe(f));
 
   // Every year: one year open at a time (no-JS: every year is shown, one under the other).
   const box = cov.querySelector<HTMLElement>('[data-years]')!;
@@ -259,28 +251,21 @@ const week = [
   /* 02 One week */
   .s2 { padding-bottom: clamp(48px, 8svh, 96px); }
   .head2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4) clamp(24px, 4vw, 64px); align-items: end; }
-  /* The week in five moments: words that hold still beside pictures at very different scales. */
-  .moments { display: grid; gap: clamp(64px, 14svh, 160px); margin-top: clamp(40px, 8svh, 96px); }
-  .mo { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(24px, 5vw, 88px); align-items: start; }
-  .mo-t { position: sticky; top: clamp(88px, 18svh, 160px); display: grid; gap: 10px; max-width: 24rem; }
-  .mo-k { margin: 0; font: 600 var(--step-small) / 1.2 var(--font-body); color: var(--gold); }
-  .mo h3 { margin: 0; font: 500 clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem) / 1.08 var(--font-display); color: #fff; }
-  .mo-d { margin: 0; color: var(--t-soft); }
-  .mo-f { margin: 0; }
-  .mo-f :global(picture) { display: block; }
-  .mo-f :global(img) { display: block; width: 100%; height: auto; object-fit: cover; }
-  /* Scale and placement change from moment to moment. */
-  .m-a .mo-f :global(img) { aspect-ratio: 3 / 2; object-position: 50% 22%; }
-  .m-b .mo-f { width: 58%; justify-self: end; }
-  .m-b .mo-f :global(img) { aspect-ratio: 4 / 5; object-position: 60% 20%; }
-  .m-c .mo-f { width: 82%; }
-  .m-c .mo-f :global(img) { aspect-ratio: 4 / 3; object-position: 40% 40%; }
-  .m-d .mo-f { width: 66%; justify-self: center; }
-  .m-d .mo-f :global(img) { aspect-ratio: 1 / 1; object-position: 55% 50%; }
-  .m-e { grid-template-columns: minmax(0, 1fr); }
-  .m-e .mo-t { position: static; max-width: 30rem; }
-  .m-e .mo-f { margin-inline: calc(-1 * var(--gutter)); }
-  .m-e .mo-f :global(img) { aspect-ratio: 21 / 9; max-height: 80svh; object-position: 50% 30%; }
+  /* The week in five photographs: very different scales, set off the grid's centre, no captions. */
+  .photos { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(12px, 2vw, 32px); row-gap: clamp(40px, 9svh, 120px); margin-top: clamp(36px, 7svh, 88px); align-items: start; }
+  .ph { margin: 0; }
+  .ph :global(picture) { display: block; }
+  .ph :global(img) { display: block; width: 100%; height: auto; object-fit: cover; }
+  .m-a { grid-column: 1 / span 8; }
+  .m-a :global(img) { aspect-ratio: 3 / 2; object-position: 50% 22%; }
+  .m-b { grid-column: 9 / span 4; margin-top: clamp(80px, 22svh, 220px); }
+  .m-b :global(img) { aspect-ratio: 4 / 5; object-position: 60% 20%; }
+  .m-c { grid-column: 2 / span 6; }
+  .m-c :global(img) { aspect-ratio: 4 / 3; object-position: 40% 40%; }
+  .m-d { grid-column: 8 / span 5; margin-top: clamp(60px, 16svh, 160px); }
+  .m-d :global(img) { aspect-ratio: 1 / 1; object-position: 55% 50%; }
+  .m-e { grid-column: 1 / -1; margin-inline: calc(-1 * var(--gutter)); }
+  .m-e :global(img) { aspect-ratio: 21 / 9; max-height: 80svh; object-position: 50% 30%; }
 
   /* 03 2026 */
   .g3 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
@@ -337,8 +322,8 @@ const week = [
   .anim .on .bow path { stroke-dashoffset: 0; }
   .anim .bow-ph { opacity: 0; transform: translateY(14px); transition: opacity 0.9s ease 0.4s, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s; }
   .anim .on .bow-ph { opacity: 1; transform: none; }
-  .anim .mo-f { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .anim .mo-f.seen { opacity: 1; transform: none; }
+  .anim .ph { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .anim .ph.seen { opacity: 1; transform: none; }
 
   /* Short laptops (Joseey's 1272 x 554): the hero still fits under the header. */
   @media (max-height: 700px) and (min-width: 901px) {
@@ -356,11 +341,9 @@ const week = [
     .s1 { padding-top: clamp(24px, 4svh, 40px); }
     .s1 .copy { padding-bottom: 32px; }
     .cap-note { text-align: left; }
-    .mo { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    .mo-t { position: static; }
-    .m-b .mo-f, .m-c .mo-f, .m-d .mo-f { width: auto; justify-self: stretch; }
-    .mo-f { margin-inline: calc(-1 * var(--gutter)); }
-    .mo-f :global(img) { aspect-ratio: 4 / 3 !important; }
+    .photos { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+    .ph { grid-column: auto !important; margin: 0 calc(-1 * var(--gutter)) !important; }
+    .ph :global(img) { aspect-ratio: 4 / 3 !important; }
     .yrs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .days a { grid-template-columns: 5em minmax(0, 1fr); row-gap: 2px; }
     .d-len { grid-column: 2; }

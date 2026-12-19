@@ -61,7 +61,7 @@ const stories: Story[] = [
     disc: { figure: '72', label: 'hours with God' }, quote: verse('Haggai 2:9', '2:9', undefined, 'than of the former'), watch: '2026-03-26-thursday-service' },
   { tone: 'cyan', headline: 'More hours than any month.', detail: 'April gave more time to prayer and the word than any other month of the year, and the 3-Day Programme stood against the storm: Power to Calm the Storm of Life.',
     disc: { figure: '71', label: 'hours of prayer and the word' }, quote: verse('Heb 4:16', '4:16'), watch: '2026-04-30-cross-over' },
-  { tone: 'white', headline: 'Six days of mercy.', detail: 'The Covenant of His Mercy, 11 to 16 May: a rally through Abule Egba, nine services in six days, and a last day in white. Its second day was the most watched service of the first half of the year.',
+  { tone: 'white', headline: 'Six days of mercy.', detail: 'The Covenant of His Mercy, 11 to 16 May: rallies through Abule Egba, then six days on the mountain, the last of them the Prophet’s birthday. Its second day was the most watched service of the first half of the year.',
     disc: { photo: photos.covenantWhite }, quote: verse('Ps 102:13', '102:13'), watch: '2026-05-12-covenant-of-his-mercy' },
   { tone: 'deep', headline: 'It ought not to be so.', detail: 'The second 72 Hours with God, from Wednesday morning to the Friday vigil till dawn.',
     disc: { photo: photos.programmePrayer }, quote: verse('Luke 1:26-36', '1:30'), watch: '2026-06-18-3-day-programme-day-2' },

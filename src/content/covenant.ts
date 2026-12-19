@@ -19,6 +19,6 @@ export const covenant2026 = {
     { name: 'Apostle Israel Olumide Isiavwe', from: 'Nigeria' },
     { name: 'Evang. Foluke Awoleye (Mama Testimony)', from: 'Nigeria' },
   ],
-  // The last day was the Prophet's birthday (Joseey, 19 Dec 2026).
-  finale: 'Saturday 16 May, the Prophet’s birthday',
+  // The last day was the Prophet's birthday (Joseey, 19 Dec 2026). Only the ministers, the Prophet and
+  // his wife wore white that day, not the congregation: never write "the family in white".
 };

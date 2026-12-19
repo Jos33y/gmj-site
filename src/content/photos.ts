@@ -58,7 +58,7 @@ export const photos = {
   womenPrayingStill: { src: womenPrayingStill, alt: 'A woman in white standing in quiet prayer, eyes closed and hands folded, among others praying', caption: 'Covenant of His Mercy, May 2026' },
   manFistsRaised: { src: manFistsRaised, alt: 'A man in a blue kaftan raising both fists in praise, smiling', caption: '3-Day Programme, June 2026' },
   womanHandsOpen: { src: womanHandsOpen, alt: 'A woman in a bright print singing with both hands open, eyes full', caption: '3-Day Programme, June 2026' },
-  covenantWhiteJoy: { src: covenantWhiteJoy, alt: 'Ministers and a woman in white dancing at the altar on the last day of the Covenant', caption: 'The last day, in white. Covenant of His Mercy, 16 May 2026' },
+  covenantWhiteJoy: { src: covenantWhiteJoy, alt: 'Ministers and a woman in white dancing at the altar on the last day of the Covenant', caption: 'The grand finale, Covenant of His Mercy, 16 May 2026' },
   covenantChoir: { src: covenantChoir, alt: 'The choir in blue and gold prints singing at their microphones', caption: 'The choir, Covenant of His Mercy 2026' },
   covenantWhiteCloth: { src: covenantWhiteCloth, alt: 'Prophet S.S.A. Oruku, seated, holding up a white cloth over a worshipper during the ministration', caption: 'The ministration, Covenant of His Mercy 2026' },
   covenantDrama: { src: covenantDrama, alt: 'In the drama ministration, a man in naval white with a sword sets free a man bound in cloth', caption: 'The drama ministration, Covenant of His Mercy 2026' },
