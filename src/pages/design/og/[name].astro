@@ -3,6 +3,7 @@
 // Captured to public/og/*.png by tools/og.py. Not linked anywhere and not indexed.
 import Base from '@/layouts/Base.astro';
 import ContourMountain from '@/components/brand/ContourMountain.astro';
+import YearRing from '@/components/year/YearRing.astro';
 import { site } from '@/config/site';
 import { yearTheme } from '@/content/schedule';
 
@@ -10,25 +11,27 @@ export function getStaticPaths() { return [{ params: { name: 'default' } }, { pa
 const { name } = Astro.params;
 ---
 <Base title="Social preview" noindex>
-  <div class="og night" data-og>
-    <div class="art"><ContourMountain animate={false} levels={name === '2026' ? 12 : 16} streets={name !== '2026'} /></div>
-    <div class="copy">
-      <img src="/brand/seal.svg" width="112" height="112" alt="" />
-      {name === '2026' ? (
-        <>
-          <p class="t1">2026 on the Mountain</p>
-          <p class="t2">{yearTheme.theme}</p>
-          <p class="t3">The year month by month, climbing to Cross Over Night.</p>
-        </>
-      ) : (
-        <>
-          <p class="t1">{site.place}</p>
-          <p class="t2">{site.positioning}</p>
-          <p class="t3">{site.name}, Abule Egba, Lagos</p>
-        </>
-      )}
+  {name === '2026' ? (
+    <div class="og y26" data-og>
+      <div class="copy">
+        <img src="/brand/seal.svg" width="96" height="96" alt="" />
+        <p class="y1">2026 on the Mountain.</p>
+        <p class="t2">{yearTheme.theme}</p>
+        <p class="t3">The year told month by month, to Cross Over Night.</p>
+      </div>
+      <div class="ring"><YearRing at={12} bg="mountain"><p class="fig"><b>2026</b></p></YearRing></div>
     </div>
-  </div>
+  ) : (
+    <div class="og night" data-og>
+      <div class="art"><ContourMountain animate={false} levels={16} streets={true} /></div>
+      <div class="copy">
+        <img src="/brand/seal.svg" width="112" height="112" alt="" />
+        <p class="t1">{site.place}</p>
+        <p class="t2">{site.positioning}</p>
+        <p class="t3">{site.name}, Abule Egba, Lagos</p>
+      </div>
+    </div>
+  )}
 </Base>
 <style>
   :global(body) { margin: 0; }
@@ -38,4 +41,12 @@ const { name } = Astro.params;
   .t1 { font: 500 76px / 1.02 var(--font-display); color: var(--night-heading); letter-spacing: -0.02em; }
   .t2 { font: 500 34px / 1.2 var(--font-display); color: #fff; max-width: 17em; }
   .t3 { font: 500 22px / 1.4 var(--font-body); color: var(--night-text-muted); max-width: 28em; }
+  /* 2026: the page's ring, closed, on the night of Cross Over (yr4). */
+  .y26 { background: #020824; color: #fff; isolation: isolate; grid-template-columns: 660px 1fr; --ring-hi: var(--gold); }
+  .y1 { margin: 0; font: 400 92px / 0.92 var(--font-loud); text-transform: uppercase; color: var(--gold); }
+  .y26 .t2, .y26 .t3 { margin: 0; }
+  .y26 .t3 { color: rgb(255 255 255 / 0.86); }
+  .ring { align-self: center; width: 430px; margin-left: 20px; }
+  .fig { margin: 0; }
+  .fig b { font: 400 128px / 1 var(--font-loud); color: #fff; }
 </style>

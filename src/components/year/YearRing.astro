@@ -3,26 +3,93 @@
 // panel the months before it are drawn, its own arc draws itself in the panel's accent as the panel
 // arrives, and the months after it wait faintly. At Cross Over Night the gaps close and the seal's
 // outer ring draws round it. Whatever sits inside (a photograph, a figure, the countdown) comes in
-// through the slot and is cut by the inner circle. Decoration: hidden from screen readers.
+// through the slot and is cut by the inner circle.
+//
+// Behind it, a faint background that belongs to the panel's story, always centred on the ring so the
+// geometry carries from panel to panel (yr4, Joseey: "be creative with the backgrounds without doing
+// too much"): the contour mountain, ripples, the seal's globe, widening rings, cloth folds, a dawn
+// horizon, the altar's sunflowers, the GMJ@15 cloth, arc sweeps, the seal's rings. Each is drawn in
+// the panel's own ink at a few per cent, so it adds texture and never noise. All decoration.
+import { contourMountain } from '@/lib/contours';
+import fabric from '@/assets/home/fabric-gmj15.webp';
+
+export type RingBg = 'none' | 'mountain' | 'ripples' | 'globe' | 'widening' | 'folds' | 'dawn' | 'sunflowers' | 'cloth' | 'sweep-a' | 'sweep-b' | 'seal';
 interface Props {
   /** -1: nothing drawn yet; 0 to 11: that month is the current one; 12: the year is closed. */
   at: number;
   photo?: boolean;
+  bg?: RingBg;
 }
-const { at, photo = false } = Astro.props;
+const { at, photo = false, bg = 'none' } = Astro.props;
 const R = 88;
 const rad = (d: number) => (d * Math.PI) / 180;
-const pt = (d: number) => `${(R * Math.cos(rad(d))).toFixed(3)} ${(R * Math.sin(rad(d))).toFixed(3)}`;
+const pt = (d: number, r = R) => `${(r * Math.cos(rad(d))).toFixed(2)} ${(r * Math.sin(rad(d))).toFixed(2)}`;
 const gap = at === 12 ? 0 : 2.2;
 const arcs = Array.from({ length: 12 }, (_, i) => {
   const a = -90 + i * 30 + gap;
   const b = -90 + (i + 1) * 30 - gap;
   return { d: `M ${pt(a)} A ${R} ${R} 0 0 1 ${pt(b)}`, state: at === 12 || i < at ? 'past' : i === at ? 'cur' : 'next' };
 });
+
+// Background geometry, in a box 3.4 times the ring's (ring radius 88 of 100 there, so -340..340 here).
+const mountain = bg === 'mountain' ? contourMountain({ width: 680, height: 420, levels: 13, cols: 110, peak: [0.5, 0.42] }) : null;
+const ripples = [124, 162, 210, 268, 336];
+const widening = [{ r: 112, w: 1 }, { r: 124, w: 1.6 }, { r: 144, w: 2.6 }, { r: 176, w: 4.2 }, { r: 222, w: 6.5 }, { r: 286, w: 10 }];
+const meridians = [0, 22, 44, 62, 78].map((d) => 210 * Math.cos(rad(d)));
+const parallels = [-60, -40, -20, 0, 20, 40, 60].map((d) => ({ y: 210 * Math.sin(rad(d)), w: 210 * Math.cos(rad(d)) }));
+const folds = Array.from({ length: 9 }, (_, k) => {
+  const y0 = -300 + k * 72;
+  let d = `M -340 ${y0}`;
+  for (let x = -340; x <= 340; x += 85) d += ` Q ${x + 42} ${y0 + (k % 2 ? 26 : -26)} ${x + 85} ${y0 + (x % 170 === 0 ? 8 : -8)}`;
+  return d;
+});
+const petals = (cx: number, cy: number, r0: number, r1: number, n: number) =>
+  Array.from({ length: n }, (_, k) => {
+    const a = (360 / n) * k - 90;
+    const tip = pt(a, r1).split(' ').map(Number), l = pt(a - 4, r0 + (r1 - r0) * 0.45).split(' ').map(Number), rr = pt(a + 4, r0 + (r1 - r0) * 0.45).split(' ').map(Number);
+    const base = pt(a, r0).split(' ').map(Number);
+    return `M ${cx + base[0]!} ${cy + base[1]!} Q ${cx + l[0]!} ${cy + l[1]!} ${cx + tip[0]!} ${cy + tip[1]!} Q ${cx + rr[0]!} ${cy + rr[1]!} ${cx + base[0]!} ${cy + base[1]!} Z`;
+  });
+const flowers = bg === 'sunflowers' ? [...petals(0, 0, 104, 178, 24), ...petals(-250, 236, 34, 92, 18), ...petals(262, 250, 22, 60, 16)] : [];
 ---
 <div class={`yr ${photo ? 'has-photo' : ''} ${at === 12 ? 'closed' : ''}`} aria-hidden="true">
+  {bg !== 'none' && (
+    <div class={`bg bg-${bg}`}>
+      {bg === 'cloth' ? (
+        <div class="cloth" style={`--fabric:url(${fabric.src})`}></div>
+      ) : (
+        <svg viewBox="-340 -340 680 680" focusable="false">
+          {mountain && <g transform="translate(-340 -176)">{mountain.lines.map((l) => <path d={l.d} />)}</g>}
+          {bg === 'ripples' && ripples.map((r, k) => <circle r={r} style={`opacity:${0.16 - k * 0.025}`} />)}
+          {bg === 'widening' && widening.map((c) => <circle r={c.r} style={`stroke-width:${c.w}`} />)}
+          {bg === 'globe' && (
+            <g>
+              <circle r="210" />
+              {meridians.map((rx) => <ellipse rx={Math.max(rx, 0.5)} ry="210" />)}
+              {parallels.map((p) => <line x1={-p.w} x2={p.w} y1={p.y} y2={p.y} />)}
+            </g>
+          )}
+          {bg === 'folds' && folds.map((d) => <path d={d} />)}
+          {bg === 'dawn' && <g><circle cx="0" cy="760" r="620" /><circle cx="0" cy="760" r="660" class="thin" /></g>}
+          {flowers.map((d) => <path d={d} />)}
+          {bg === 'sunflowers' && <g><circle cx="-250" cy="236" r="30" /><circle cx="262" cy="250" r="20" /></g>}
+          {bg === 'sweep-a' && <g><circle cx="560" cy="470" r="716" class="wide" /><circle cx="560" cy="470" r="680" class="thin" /></g>}
+          {bg === 'sweep-b' && <g><circle cx="560" cy="-470" r="716" class="wide" /><circle cx="560" cy="-470" r="680" class="thin" /></g>}
+          {bg === 'seal' && (
+            <g>
+              <circle r="114" class="wide" />
+              <circle r="130" class="cy" />
+              <circle r="158" class="wider" />
+              <circle r="196" class="cy" />
+              <circle r="262" class="thin" />
+            </g>
+          )}
+        </svg>
+      )}
+    </div>
+  )}
   <div class="disc"><slot /></div>
-  <svg viewBox="-100 -100 200 200" focusable="false">
+  <svg class="ring" viewBox="-100 -100 200 200" focusable="false">
     {at === 12 && <circle class="seal" r="97" pathLength="1" />}
     {arcs.map((a, i) => <path class={a.state} d={a.d} pathLength="1" style={`--i:${i}`} />)}
   </svg>
@@ -30,22 +97,43 @@ const arcs = Array.from({ length: 12 }, (_, i) => {
 
 <style>
   .yr { position: relative; aspect-ratio: 1; width: 100%; }
-  .yr svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .yr path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
-  .yr .next { opacity: 0.2; stroke-width: 3; }
-  .yr .past { opacity: 0.6; }
-  .yr .cur { stroke: var(--ring-hi, var(--gold)); stroke-width: 9; }
-  .yr.closed path { opacity: 1; stroke: var(--ring-hi, var(--gold)); stroke-width: 6; stroke-linecap: butt; }
-  .yr .seal { fill: none; stroke: var(--cyan); stroke-width: 2; }
+  .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ring path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
+  .ring .next { opacity: 0.22; stroke-width: 3; }
+  .ring .past { opacity: 0.62; }
+  .ring .cur { stroke: var(--ring-hi, var(--gold)); stroke-width: 9; }
+  .yr.closed .ring path { opacity: 1; stroke: var(--ring-hi, var(--gold)); stroke-width: 6; stroke-linecap: butt; }
+  .ring .seal { fill: none; stroke: var(--cyan); stroke-width: 2; }
   /* The inside of the ring: a circle a little inside the arcs (radius 80 of 100). */
-  .disc { position: absolute; inset: 10%; border-radius: 50%; overflow: hidden; display: grid; place-items: center; text-align: center; }
+  .disc { position: absolute; inset: 10%; border-radius: 50%; overflow: hidden; display: grid; place-items: center; text-align: center; container-type: inline-size; }
   .yr.has-photo .disc :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+  /* The background: 3.4 times the ring, centred on it, behind everything in the panel. */
+  .bg { position: absolute; inset: -120%; z-index: -1; pointer-events: none; color: inherit; }
+  .bg svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .bg svg :is(path, circle, ellipse, line) { fill: none; stroke: currentColor; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+  .bg-mountain svg { opacity: 0.16; }
+  .bg-globe svg, .bg-folds svg { opacity: 0.12; }
+  .bg-widening svg { opacity: 0.09; }
+  .bg-widening svg circle { vector-effect: none; }
+  .bg-sunflowers svg { opacity: 0.16; }
+  .bg-dawn svg { opacity: 0.2; }
+  .bg svg .wide { stroke-width: 26; vector-effect: none; opacity: 0.07; }
+  .bg svg .wider { stroke-width: 40; vector-effect: none; opacity: 0.05; }
+  .bg svg .thin { opacity: 0.22; }
+  .bg-seal svg .cy { stroke: var(--cyan); opacity: 0.35; }
+  .bg-seal svg .wide { opacity: 0.1; }
+  /* The GMJ@15 cloth in a band round the ring (radius 104 to 128 of 100), cut clean, no fade. */
+  .cloth { position: absolute; inset: 31.2%; border-radius: 50%; background: var(--fabric) center / 70% auto repeat; opacity: 0.55;
+    -webkit-mask: radial-gradient(circle closest-side, transparent 81%, #000 81.2%); mask: radial-gradient(circle closest-side, transparent 81%, #000 81.2%); }
+
   /* Motion (set up by the deck only when motion is welcome): the current arc draws on arrival. */
-  :global(.anim) .yr .cur { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 1.4s cubic-bezier(0.3, 0.6, 0.2, 1) 0.25s, opacity 0.1s linear 0.25s; }
-  :global(.anim .on) .yr .cur { stroke-dashoffset: 0; opacity: 1; }
-  :global(.anim) .yr.closed path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.6s ease-out calc(var(--i, 0) * 70ms); }
-  :global(.anim .on) .yr.closed path { stroke-dashoffset: 0; }
-  :global(.anim) .yr .seal { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s ease-in-out 0.9s; }
-  :global(.anim .on) .yr .seal { stroke-dashoffset: 0; }
+  :global(.anim) .ring .cur { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 1.4s cubic-bezier(0.3, 0.6, 0.2, 1) 0.25s, opacity 0.1s linear 0.25s; }
+  :global(.anim .on) .ring .cur { stroke-dashoffset: 0; opacity: 1; }
+  :global(.anim) .yr.closed .ring path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.6s ease-out calc(var(--i, 0) * 70ms); }
+  :global(.anim .on) .yr.closed .ring path { stroke-dashoffset: 0; }
+  :global(.anim) .ring .seal { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s ease-in-out 0.9s; }
+  :global(.anim .on) .ring .seal { stroke-dashoffset: 0; }
+  :global(.anim) .bg { opacity: 0; transition: opacity 1.2s ease 0.2s; }
+  :global(.anim .on) .bg { opacity: 1; }
 </style>

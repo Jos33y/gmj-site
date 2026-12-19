@@ -8,6 +8,7 @@
 import { Image } from 'astro:assets';
 import Page from '@/layouts/Page.astro';
 import YearRing from '@/components/year/YearRing.astro';
+import type { RingBg } from '@/components/year/YearRing.astro';
 import { chapters, totals, top5, yearTheme } from '@/content/year2026';
 import { rules } from '@/content/schedule';
 import { site } from '@/config/site';
@@ -33,6 +34,23 @@ const numbers = [
 const tone = (t: string) => `tone tone-${t === 'white' ? 'white cool' : t}`;
 const watchUrl = (slug: string) => `/watch/${slug}`;
 const short = yearTheme.verse.text.replace(/\.$/, '');
+// Each panel's background, from the seal and the ministry's own material (yr4).
+const numberBg: RingBg[] = ['ripples', 'globe', 'widening'];
+const monthBg: RingBg[] = ['sweep-a', 'sweep-b', 'sweep-a', 'sweep-b', 'folds', 'dawn', 'sweep-a', 'sweep-b', 'sunflowers', 'sweep-a', 'cloth', 'sweep-b'];
+const pageUrl = new URL('/2026', Astro.site).href;
+const shareText = `2026 on the Mountain: ${yearTheme.theme}. The year at ${site.place}, month by month.`;
+const wa = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${pageUrl}`)}`;
+const yearData = {
+  theme: yearTheme.theme, verse: yearTheme.verse.text.replace(/\.$/, ''), ref: yearTheme.verse.ref,
+  numbers: [
+    { figure: String(days), text: 'days and nights of prayer and the word.' },
+    { figure: String(totals.services), text: 'times the family gathered online.' },
+    twice ? { figure: totals.growth === 2 ? '2×' : `${totals.growth}×`, text: 'as many watching by November as in January.' } : { figure: n(totals.views), text: 'times someone pressed play.' },
+  ],
+  top: top5.map((t) => ({ title: t.title, meta: t.meta })),
+  crossOver: `From ${startText} in Lagos, on the mountain and online.`,
+  address: '6/8 Shode Street, Abule Egba, Lagos',
+};
 ---
 <Page title="2026 on the Mountain" image="/og/2026.jpg" description={`${yearTheme.theme}: the year at ${site.place}, told month by month, from Shiloh to Cross Over Night.`}>
   <div class="deck" data-deck>
@@ -45,8 +63,9 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
           <h1 id="yr-h" class="big rise">{yearTheme.theme}.</h1>
           <p class="lead rise"><span class="q">“{short}.”</span> <span class="ref">{yearTheme.verse.ref}</span></p>
           <p class="hint rise">The year, one screen at a time. Scroll to begin.</p>
+          <a class="share-page rise" href={wa} target="_blank" rel="noopener" data-share-page>Share this page</a>
         </div>
-        <div class="ringbox"><YearRing at={-1}><p class="fig"><b>2026</b></p></YearRing></div>
+        <div class="ringbox"><YearRing at={-1} bg="mountain"><p class="fig" style="--len:4"><b>2026</b></p></YearRing></div>
       </div>
     </section>
 
@@ -58,13 +77,13 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
             <h2 id={`num-${k}`} class="big rise">{x.big}</h2>
             <p class="lead rise">{x.text}</p>
           </div>
-          <div class="ringbox"><YearRing at={-1}><p class="fig"><b data-count={/^\d+$/.test(x.figure) ? x.figure : undefined}>{x.figure}</b><span>{x.label}</span></p></YearRing></div>
+          <div class="ringbox"><YearRing at={-1} bg={numberBg[k]}><p class="fig" style={`--len:${x.figure.length}`}><b data-count={/^\d+$/.test(x.figure) ? x.figure : undefined}>{x.figure}</b><span>{x.label}</span></p></YearRing></div>
         </div>
       </section>
     ))}
 
     {chapters.map((c) => (
-      <section class={`p month ${tone(c.tone)}`} id={`m-${c.i + 1}`} aria-labelledby={`m-${c.i + 1}-h`} data-p>
+      <section class={`p month ${tone(c.tone)} ${monthBg[c.i] === 'dawn' ? 'dawn' : ''} ${monthBg[c.i] === 'cloth' ? 'clothed' : ''}`} id={`m-${c.i + 1}`} aria-labelledby={`m-${c.i + 1}-h`} data-p>
         <div class="grid">
           <div class="copy">
             <p class="chap rise"><b>{String(c.i + 1).padStart(2, '0')}</b> {c.name}</p>
@@ -76,10 +95,10 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
             </div>
           </div>
           <div class="ringbox">
-            <YearRing at={c.i} photo={'photo' in c.disc}>
+            <YearRing at={c.i} photo={'photo' in c.disc} bg={monthBg[c.i]}>
               {'photo' in c.disc
                 ? <Image src={c.disc.photo.src} alt="" widths={[480, 800, 1100]} sizes="(max-width: 900px) 80vw, 44vw" loading="lazy" />
-                : <p class="fig"><b>{c.disc.figure}</b><span>{c.disc.label}</span></p>}
+                : <p class="fig" style={`--len:${c.disc.figure.length}`}><b>{c.disc.figure}</b><span>{c.disc.label}</span></p>}
             </YearRing>
           </div>
           <div class="word rise">
@@ -117,21 +136,27 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
     </section>
 
     <section class="p tone tone-gold yours" id="yours" aria-labelledby="yours-h" data-p data-yours
-      data-months={JSON.stringify(chapters.map((c) => ({ name: c.name, tone: c.tone, theme: c.theme, prophecy: c.prophecy, figure: 'figure' in c.disc ? c.disc.figure : null })))}>
+      data-months={JSON.stringify(chapters.map((c) => ({ name: c.name, tone: c.tone, theme: c.theme, prophecy: c.prophecy })))}
+      data-year={JSON.stringify(yearData)}>
       <div class="grid">
         <div class="copy">
           <p class="chap rise">Your month</p>
           <h2 id="yours-h" class="big rise">Which month did God answer you?</h2>
-          <p class="lead rise">Choose it, and we will make a card for your WhatsApp status with that month’s word.{prayConfigured ? ' If you have been saying good morning to Jesus on this phone, your mornings are counted in.' : ''}</p>
-          <div class="pick rise" role="group" aria-label="Choose your month">
+          <p class="lead rise">Choose one, or as many as you like, and we will make a card for your WhatsApp status.{prayConfigured ? ' If you have been saying good morning to Jesus on this phone, your mornings are counted in.' : ''}</p>
+          <div class="pick rise" role="group" aria-label="Choose your months">
             {chapters.map((c) => <button type="button" data-m={c.i} aria-pressed={c.i === 11 ? 'true' : 'false'}>{c.name.slice(0, 3)}</button>)}
           </div>
           <label class="field rise"><span class="label">Your first name <span class="opt">(optional)</span></span><input data-card-name maxlength="40" autocomplete="given-name" /></label>
           <div class="acts rise">
             <button class="btn" type="button" data-card-share>Share my card</button>
-            <a class="btn-quiet" data-card-save download="my-2026-on-the-mountain.png" hidden>Save the image</a>
+            <button class="btn-quiet" type="button" data-year-share>Share my whole year</button>
+            <a class="save" data-card-save download="my-2026-on-the-mountain.png" hidden>Save the image</a>
           </div>
           <p class="small" data-card-note role="status"></p>
+          <div class="five-cards" data-year-cards hidden>
+            <p class="small">Your year in five cards. Save each one, then add them to your status in order.</p>
+            <ol data-year-list></ol>
+          </div>
         </div>
         <div class="cardbox"><canvas class="card" width="1080" height="1920" data-card aria-label="Preview of your card"></canvas></div>
       </div>
@@ -154,8 +179,9 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
             <a class="btn" href="/visit">Come to the mountain</a>
             <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener">Watch online</a>
           </div>
+          <a class="share-page rise" href={wa} target="_blank" rel="noopener" data-share-page>Share this page</a>
         </div>
-        <div class="ringbox"><YearRing at={12}><p class="fig" data-co-fig><b>31</b><span>December</span></p></YearRing></div>
+        <div class="ringbox"><YearRing at={12} bg="seal"><p class="fig" data-co-fig style="--len:2"><b>31</b><span>December</span></p></YearRing></div>
       </div>
     </section>
   </div>
@@ -163,6 +189,7 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
 
 <script>
   import { prayConfigured, yearWord, myMornings } from '@/lib/pray/api';
+  import { ready, drawMonths, wholeYear, type MonthData, type YearData } from '@/scripts/yearcards';
 
   // ---------- panels arrive: the arc draws, the words rise, figures count up
   const deck = document.querySelector<HTMLElement>('[data-deck]')!;
@@ -247,104 +274,53 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
   tick();
   setInterval(tick, 20000);
 
-  // ---------- your month: a card for WhatsApp status (1080 x 1920, drawn in the browser)
-  type M = { name: string; tone: string; theme: string; prophecy: string | null; figure: string | null };
+  // ---------- share the page
+  document.querySelectorAll<HTMLAnchorElement>('[data-share-page]').forEach((a) => a.addEventListener('click', async (e) => {
+    if (!navigator.share) return;
+    e.preventDefault();
+    try { await navigator.share({ title: document.title, url: location.origin + '/2026' }); } catch { /* closed */ }
+  }));
+
+  // ---------- your months: a card for WhatsApp status, and the whole year as five cards
   const yours = document.querySelector<HTMLElement>('[data-yours]')!;
-  const months: M[] = JSON.parse(yours.dataset.months!);
+  const months: MonthData[] = JSON.parse(yours.dataset.months!);
+  const year: YearData = JSON.parse(yours.dataset.year!);
   const canvas = document.querySelector<HTMLCanvasElement>('[data-card]')!;
   const nameIn = document.querySelector<HTMLInputElement>('[data-card-name]')!;
   const shareBtn = document.querySelector<HTMLButtonElement>('[data-card-share]')!;
+  const yearBtn = document.querySelector<HTMLButtonElement>('[data-year-share]')!;
   const save = document.querySelector<HTMLAnchorElement>('[data-card-save]')!;
   const note = document.querySelector<HTMLElement>('[data-card-note]')!;
+  const yearBox = document.querySelector<HTMLElement>('[data-year-cards]')!;
+  const yearList = document.querySelector<HTMLElement>('[data-year-list]')!;
   const picks = [...yours.querySelectorAll<HTMLButtonElement>('[data-m]')];
-  const css = getComputedStyle(document.documentElement);
-  const v = (name: string) => css.getPropertyValue(name).trim();
-  let chosen = 11;
+  let chosen: number[] = [11];
   let mornings = 0;
-  // Colours as the panels wear them: background, ink, accent.
-  const palette: Record<string, [string, string, string]> = {
-    night: ['#020824', '#FFFFFF', '#F6B92B'], deep: ['#16206E', '#FFFFFF', '#F6B92B'], royal: ['#1C2784', '#FFFFFF', '#F6B92B'],
-    cyan: ['#6FC3DC', '#1C2784', '#1C2784'], white: ['#FFFFFF', '#0E1530', '#2F40BB'], gold: ['#F6B92B', '#2B0A33', '#2B0A33'], plum: ['#2B0A33', '#FFFFFF', '#F6B92B'],
-  };
+  const fname = () => nameIn.value.trim();
 
-  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-  function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number): number {
-    let line = '';
-    for (const w of text.split(' ')) {
-      const test = line ? `${line} ${w}` : w;
-      if (ctx.measureText(test).width > max && line) { ctx.fillText(line, x, y); y += lh; line = w; } else line = test;
-    }
-    if (line) { ctx.fillText(line, x, y); y += lh; }
-    return y;
-  }
-  let seal: HTMLImageElement | null | undefined;
   async function draw() {
-    const display = v('--font-display'), body = v('--font-body'), loud = v('--font-loud');
-    await Promise.all([document.fonts.load(`400 80px ${loud}`), document.fonts.load(`500 80px ${display}`), document.fonts.load(`400 36px ${body}`), document.fonts.load(`600 36px ${body}`)]).catch(() => {});
-    if (seal === undefined) seal = await loadImg('/brand/seal.svg');
-    const m = months[chosen]!;
-    const [bg, ink, hi] = palette[m.tone] ?? palette.deep!;
-    const ctx = canvas.getContext('2d')!;
-    const W = 1080, H = 1920, X = 96, MW = W - X * 2;
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-    // The ring rises from the foot of the card, turned so the chosen month's arc sits at the top in the
-    // accent; the footer sits inside it, clear of every arc.
-    const cx = W / 2, cy = 2060, r = 640, turn = -(chosen * 30 + 15);
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 12; i++) {
-      const a = (-90 + turn + i * 30 + 2.2) * Math.PI / 180, b = (-90 + turn + (i + 1) * 30 - 2.2) * Math.PI / 180;
-      ctx.beginPath(); ctx.arc(cx, cy, r, a, b);
-      ctx.strokeStyle = i === chosen ? hi : ink; ctx.globalAlpha = i === chosen ? 1 : i < chosen ? 0.55 : 0.2;
-      ctx.lineWidth = i === chosen ? 36 : i < chosen ? 18 : 12; ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    if (seal) ctx.drawImage(seal, X, 110, 132, 132);
-
-    ctx.textBaseline = 'alphabetic';
-    const name = nameIn.value.trim();
-    ctx.fillStyle = ink; ctx.font = `600 38px ${body}`;
-    ctx.fillText(name ? `${name}’s 2026 on the Mountain` : 'My 2026 on the Mountain', X, 340);
-    const mname = `${m.name.toUpperCase()}.`;
-    ctx.font = `400 250px ${loud}`;
-    const size = Math.min(250, Math.floor(250 * MW / ctx.measureText(mname).width));
-    ctx.fillStyle = hi; ctx.font = `400 ${size}px ${loud}`;
-    ctx.fillText(mname, X - 4, 590);
-    ctx.fillStyle = ink; ctx.font = `500 64px ${display}`;
-    let y = wrap(ctx, 'The month God answered me.', X, 700, MW, 76);
-    y += 36; ctx.font = `600 34px ${body}`; ctx.globalAlpha = 0.86;
-    y = wrap(ctx, m.theme, X, y, MW - 120, 46); ctx.globalAlpha = 1;
-    if (m.prophecy) {
-      y += 30; ctx.font = `italic 500 42px ${display}`;
-      y = wrap(ctx, `“${m.prophecy}”`, X, y, MW - 160, 56);
-      ctx.font = `600 30px ${body}`; ctx.fillText('Prophet S.S.A. Oruku', X, y + 10); y += 60;
-    }
-    if (mornings > 1) { ctx.font = `600 34px ${body}`; ctx.fillText(`I said good morning to Jesus on ${mornings} mornings.`, X, y + 20); }
-
-    ctx.fillStyle = ink; ctx.font = `600 32px ${body}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('Good Morning Jesus Global Prayer Ministries', W / 2, H - 150);
-    ctx.font = `400 30px ${body}`; ctx.globalAlpha = 0.86;
-    ctx.fillText('Mountain in the City, Abule Egba, Lagos', W / 2, H - 104);
-    ctx.fillText(`${location.host}/2026`, W / 2, H - 60);
-    ctx.globalAlpha = 1; ctx.textAlign = 'start';
+    await ready();
+    drawMonths(canvas.getContext('2d')!, months, chosen, fname(), mornings, year);
     save.href = canvas.toDataURL('image/png');
     save.hidden = false;
   }
-  const choose = (i: number) => {
-    chosen = i;
-    picks.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.m) === i)));
-    draw();
-  };
-  picks.forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.m))));
-  document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => a.addEventListener('click', () => choose(Number(a.dataset.pick))));
+  const sync = () => picks.forEach((b) => b.setAttribute('aria-pressed', String(chosen.includes(Number(b.dataset.m)))));
+  picks.forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.m);
+    if (chosen.includes(i)) { if (chosen.length > 1) chosen = chosen.filter((x) => x !== i); }
+    else chosen = [...chosen, i];
+    sync(); draw();
+  }));
+  // "Make May my month" from a month's panel: that month alone, ready to add others.
+  document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) => a.addEventListener('click', () => { chosen = [Number(a.dataset.pick)]; sync(); draw(); }));
   let t = 0;
   nameIn.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(draw, 250); });
+
+  const toFile = (c: HTMLCanvasElement, nm: string) => new Promise<File | null>((r) => c.toBlob((b) => r(b ? new File([b], nm, { type: 'image/png' }) : null), 'image/png'));
   shareBtn.addEventListener('click', async () => {
     await draw();
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
-    if (!blob) return;
-    const file = new File([blob], 'my-2026-on-the-mountain.png', { type: 'image/png' });
+    const file = await toFile(canvas, 'my-2026-on-the-mountain.png');
+    if (!file) return;
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file], text: `My 2026 on the Mountain. ${location.origin}/2026` }); note.textContent = ''; }
       catch { /* closed the share sheet */ }
@@ -352,6 +328,31 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
       save.click();
       note.textContent = 'Saved to your phone. Add it to your WhatsApp status from your photos.';
     }
+  });
+  yearBtn.addEventListener('click', async () => {
+    yearBtn.disabled = true;
+    note.textContent = 'Making your five cards…';
+    try {
+      const cards = await wholeYear(months, chosen, fname(), mornings, year);
+      const files = (await Promise.all(cards.map((c, k) => toFile(c, `my-2026-on-the-mountain-${k + 1}.png`)))).filter((f): f is File => !!f);
+      if (files.length === 5 && navigator.canShare?.({ files })) {
+        try { await navigator.share({ files, text: `My 2026 on the Mountain. ${location.origin}/2026` }); note.textContent = ''; }
+        catch { note.textContent = ''; }
+      } else {
+        // Phones and computers that cannot share several images at once: save them one by one.
+        yearList.innerHTML = '';
+        cards.forEach((c, k) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = c.toDataURL('image/png'); a.download = `my-2026-on-the-mountain-${k + 1}.png`;
+          const img = document.createElement('img'); img.src = c.toDataURL('image/jpeg', 0.7); img.alt = `Card ${k + 1} of 5`;
+          const s = document.createElement('span'); s.textContent = `Save card ${k + 1}`;
+          a.append(img, s); li.append(a); yearList.append(li);
+        });
+        yearBox.hidden = false;
+        note.textContent = '';
+      }
+    } finally { yearBtn.disabled = false; }
   });
   (async () => {
     if (prayConfigured) { try { mornings = (await myMornings()).mornings; } catch { /* no count */ } }
@@ -372,7 +373,7 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
   .tone-gold { --ring-hi: var(--plum); }
 
   .p {
-    position: relative; overflow: hidden; scroll-snap-align: start;
+    position: relative; isolation: isolate; overflow: hidden; scroll-snap-align: start;
     min-height: 100svh; display: grid; align-content: center;
     padding: clamp(84px, 12svh, 120px) var(--gutter) clamp(28px, 6svh, 64px);
   }
@@ -381,9 +382,10 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
     display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); grid-template-areas: 'copy ring' 'word word';
     column-gap: clamp(24px, 4vw, 72px); row-gap: clamp(16px, 3.5svh, 36px); align-items: center;
   }
+  .copy, .word, .solo, .cardbox { position: relative; z-index: 1; }
   .copy { grid-area: copy; display: grid; gap: clamp(10px, 2.2svh, 22px); justify-items: start; align-content: center; }
-  .ringbox { grid-area: ring; justify-self: end; width: min(100%, 72svh, 620px); margin-right: calc(-1 * min(8vw, 100px)); }
-  .month .ringbox { width: min(100%, 54svh, 620px); }
+  .ringbox { grid-area: ring; justify-self: center; width: min(100%, 68svh, 600px); }
+  .month .ringbox { width: min(100%, 56svh, 560px); }
   .chap { color: var(--t-hi); }
   .chap b { color: var(--t-ink); }
   .big {
@@ -394,12 +396,14 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
   .q { font: italic 500 1.1em / 1.35 var(--font-display); color: var(--t-ink); }
   .ref, .wv span { font-weight: 600; color: var(--t-hi); white-space: nowrap; }
   .hint { margin: 0; font-weight: 600; color: var(--t-hi); }
-  .acts { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: 4px; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: 4px; }
+  .share-page, .save { font-weight: 600; color: var(--t-ink); text-decoration: underline; text-underline-offset: 0.2em; min-height: 44px; display: inline-flex; align-items: center; }
+  .dawn { background: linear-gradient(180deg, #16206E 0%, #16206E 42%, #24319A 78%, #3B55C4 100%); }
 
   /* The figure inside the ring */
   .fig { margin: 0; display: grid; justify-items: center; gap: 0.2em; container-type: inline-size; width: 100%; }
-  .fig b { font: 400 clamp(4rem, 46cqw, 18rem) / 0.86 var(--font-loud); color: var(--t-ink); letter-spacing: 0.01em; }
-  .fig span { font: 600 clamp(0.95rem, 6.2cqw, 1.5rem) / 1.2 var(--font-body); color: var(--t-soft); max-width: 16ch; }
+  .fig b { font: 400 min(46cqw, calc(150cqw / var(--len, 2))) / 0.86 var(--font-loud); color: var(--t-ink); letter-spacing: 0.01em; }
+  .fig span { font: 600 clamp(0.72rem, 5.6cqw, 1.4rem) / 1.2 var(--font-body); color: var(--t-soft); max-width: 68cqw; }
 
   /* The month's word, at the panel's foot */
   .month .big { font-size: clamp(2.4rem, min(5.4vw, 9.6svh), 5.6rem); max-width: 16ch; }
@@ -440,6 +444,10 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
   .cardbox { grid-area: ring; justify-self: center; width: min(100%, 44svh, 380px); }
   .card { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 18px; background: #F6B92B; box-shadow: 0 0 0 1px rgb(43 10 51 / 0.18); }
   .yours .small { margin: 0; min-height: 1.4em; }
+  .five-cards { display: grid; gap: var(--space-3); width: 100%; }
+  .five-cards ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 34rem; }
+  .five-cards a { display: grid; gap: 6px; color: var(--plum); font: 600 0.9rem / 1.2 var(--font-body); text-decoration: none; }
+  .five-cards img { width: 100%; aspect-ratio: 9 / 16; border-radius: 8px; box-shadow: 0 0 0 1px rgb(43 10 51 / 0.2); }
 
   /* Cross Over */
   .count { margin: 0; font: 600 clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem) / 1.4 var(--font-body); color: var(--gold); }
@@ -457,7 +465,9 @@ const short = yearTheme.verse.text.replace(/\.$/, '');
 
   @media (max-width: 900px) {
     .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'ring' 'copy' 'word'; row-gap: 22px; }
-    .ringbox { width: min(82vw, 52svh); justify-self: end; margin: -8px calc(-1 * var(--gutter) - 10vw) -4px 0; }
+    .ringbox, .month .ringbox { width: min(76vw, 46svh); justify-self: center; }
+    .five-cards ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .clothed .ringbox { margin-block: 14vw; }
     .cardbox { width: min(72vw, 340px); }
     .pick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .yours .grid { grid-template-areas: 'copy' 'ring'; }
