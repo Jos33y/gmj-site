@@ -79,7 +79,7 @@ const short = 'And I will restore to you the years';
 
 <style>
   /* One screen of night; the wall fills the stage, the year's word sits over it. */
-  .yh { background: var(--blood); color: #fff; padding: clamp(20px, 4svh, 56px) var(--gutter); }
+  .yh { overflow: clip; background: var(--blood); color: #fff; padding: clamp(20px, 4svh, 56px) var(--gutter); }
   .stage { position: relative; height: clamp(440px, calc(100svh - 72px - 2 * clamp(20px, 4svh, 56px)), 860px); display: grid; align-items: end; }
   .wall { position: absolute; inset: 0; margin: 0; overflow: hidden; font: 400 40px / 1.02 var(--font-loud); text-transform: uppercase; letter-spacing: 0.005em; color: rgb(255 255 255 / 0.13); text-align: left; hyphens: none; }
   .ph { transition: color 500ms ease; }

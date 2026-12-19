@@ -1,98 +1,50 @@
 ---
-// 2026 on the Mountain: the year month by month, climbing to Cross Over Night and the word for 2027.
+// 2026 on the Mountain: twelve words, the months turning one page at a time, Cross Over Night and the word
+// for 2027, then the share card.
 import Page from '@/layouts/Page.astro';
-import YearMountain from '@/components/year/YearMountain.astro';
 import YearHero from '@/components/year/YearHero.astro';
-import { Picture } from 'astro:assets';
-import { chapters, totals, yearTheme } from '@/content/year2026';
+import YearMonths from '@/components/year/YearMonths.astro';
+import { yearTheme } from '@/content/year2026';
 import { rules } from '@/content/schedule';
 import { site } from '@/config/site';
 import { prayConfigured } from '@/lib/pray/api';
 
-const n = (x: number) => x.toLocaleString('en-GB');
-const day = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
-const label = (s: { title: string; programme: string }) => (s.title === s.programme ? s.programme : s.title);
 const start = rules.crossOver.start; // 21:00 Lagos
 const [sh, sm] = start.split(':').map(Number) as [number, number];
 const crossOverStart = new Date(Date.UTC(2026, 11, 31, sh - 1, sm)).toISOString();
 const midnight = new Date(Date.UTC(2026, 11, 31, 23, 0)).toISOString(); // 00:00 Lagos on 1 January
 const crossOverEnd = new Date(Date.UTC(2027, 0, 1, 4, 0)).toISOString(); // 5am Lagos
 const startText = `${sh % 12 || 12}${sm ? `:${String(sm).padStart(2, '0')}` : ''}${sh >= 12 ? 'pm' : 'am'}`;
-const months = chapters.map((c) => c.name);
 ---
 <Page title="2026 on the Mountain" image="/og/2026.jpg" description={`${yearTheme.theme}: the year at ${site.place}, month by month, from Shiloh to Cross Over Night.`}>
   <YearHero />
 
-  <div class="climb">
-    <aside class="peak tone tone-blood" aria-label="The year so far">
-      <div class="peak-inner"><YearMountain months={months} /></div>
-    </aside>
+  <YearMonths />
 
-    <div class="chapters tone tone-white">
-      {chapters.map((c, i) => (
-        <section class:list={['chapter', { big: c.season }]} data-chapter={i} data-label={c.name} aria-labelledby={`m-${i}`}>
-          <h2 id={`m-${i}`} class="m-name loud-m">{c.name}.</h2>
-          <p class="m-label small">{c.label}</p>
-          <p class="m-theme">{c.theme}</p>
-          {c.verse && (
-            <blockquote class="m-verse">
-              <p>{c.verse}</p>
-              <footer class="small">{c.scripture}</footer>
-            </blockquote>
-          )}
-          {c.prophecy && <p class="m-prophecy"><span class="small">The prophecy</span> {c.prophecy}</p>}
-
-          {c.season && (
-            <div class="season">
-              <h3>{c.season.title}</h3>
-              <p>{c.season.text}</p>
-              <p class="small"><a href={c.month.endsWith('05') ? '/covenant-of-his-mercy' : '/anniversary'}>{c.month.endsWith('05') ? 'Every year of the Covenant of His Mercy' : 'Every anniversary since 2011'}</a></p>
-            </div>
-          )}
-
-          {c.photos.length > 0 && (
-            <div class:list={['m-photos', { two: c.photos.length > 1 }]}>
-              {c.photos.map((p) => (
-                <figure>
-                  <Picture src={p.src} alt={p.alt} widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 40vw" formats={['avif', 'webp']} loading="lazy" />
-                  <figcaption class="caption muted">{p.caption}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
-
-          <dl class="facts">
-            {c.threeDay && (<div><dt>3-Day Programme</dt><dd>{c.threeDay}</dd></div>)}
-            {c.crossOver && (<div><dt>Cross Over</dt><dd><a href={`/watch/${c.crossOver.slug}`}>{label(c.crossOver)}</a></dd></div>)}
-            {c.watched && (<div><dt>Most watched</dt><dd><a href={`/watch/${c.watched.slug}`}>{label(c.watched)}</a><span class="muted small"> {c.watched.programme === label(c.watched) ? '' : `${c.watched.programme}, `}{day(c.watched.date)}. Watched {n(c.watched.views)} times.</span></dd></div>)}
-            {c.services > 0 && (<div><dt>Streamed</dt><dd>{c.services} {c.services === 1 ? 'service' : 'services'}, about {c.hours} hours</dd></div>)}
-          </dl>
-        </section>
-      ))}
-
-      <section class="chapter summit-ch" data-chapter="12" data-label="Cross Over" aria-labelledby="co-h" data-finale
-        data-start={crossOverStart} data-midnight={midnight} data-end={crossOverEnd}>
-        <h2 id="co-h" class="m-name loud-m">Cross Over Night.</h2>
-        <p class="m-label small">31 December, from {startText} in Lagos, and online</p>
-        <p class="m-theme" data-co-status>We end the year together on the mountain, and cross into 2027 in prayer.</p>
-        <p class="countdown" data-co-count hidden></p>
-        <div class="word27" data-word hidden>
-          <p class="small">The word for 2027</p>
-          <p class="w-theme" data-word-theme></p>
-          <p class="small" data-word-ref></p>
-        </div>
-        <div class="co-actions">
-          <a class="btn" href="/visit">Come to the mountain</a>
-          <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener" data-co-watch>Watch online</a>
-        </div>
-      </section>
+  <section class="finale tone tone-blood" aria-labelledby="co-h" data-finale
+    data-start={crossOverStart} data-midnight={midnight} data-end={crossOverEnd}>
+    <div class="wrap fin-in">
+    <p class="chap"><b>03</b> Cross Over Night</p>
+    <h2 id="co-h" class="m-name loud-m">Cross Over Night.</h2>
+    <p class="m-label small">31 December, from {startText} in Lagos, and online</p>
+    <p class="m-theme" data-co-status>We end the year together on the mountain, and cross into 2027 in prayer.</p>
+    <p class="countdown" data-co-count hidden></p>
+    <div class="word27" data-word hidden>
+      <p class="small">The word for 2027</p>
+      <p class="w-theme" data-word-theme></p>
+      <p class="small" data-word-ref></p>
     </div>
-  </div>
+    <div class="co-actions">
+      <a class="btn" href="/visit">Come to the mountain</a>
+      <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener" data-co-watch>Watch online</a>
+    </div>
+    </div>
+  </section>
 
   <section class="band tone tone-gold share" aria-labelledby="share-h" data-theme={yearTheme.theme} data-verse={yearTheme.verse.text ?? ''} data-ref={yearTheme.verse.ref ?? ''}>
     <div class="wrap s-grid">
       <div class="s-copy">
-        <p class="chap"><b>02</b> Share it</p>
+        <p class="chap"><b>04</b> Share it</p>
         <h2 id="share-h" class="loud-m">Your 2026 on the Mountain.</h2>
         <p class="muted">Make a card for your WhatsApp status and give God the glory for the year.{prayConfigured ? ' If you have been saying good morning to Jesus on this phone, your mornings are counted in.' : ''}</p>
         <label class="field"><span class="label">Your first name <span class="opt">(optional)</span></span><input data-card-name maxlength="40" autocomplete="given-name" /></label>
@@ -265,41 +217,15 @@ const months = chapters.map((c) => c.name);
 </script>
 
 <style>
-
-  .climb { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
-  .peak { position: relative; }
-  .peak-inner { position: sticky; top: 72px; height: calc(100vh - 72px); display: grid; place-items: center; padding: var(--space-7) var(--space-6); }
-  .chapters { padding: 0 var(--gutter) 0 clamp(var(--space-6), 5vw, var(--space-9)); }
-  .chapter { display: grid; gap: var(--space-4); padding-block: clamp(var(--space-8), 9vh, var(--space-10)); border-bottom: 1px solid var(--day-line); max-width: 44rem; }
-  .m-name { color: var(--crimson); }
-  .m-label { color: var(--day-text-muted); font-weight: 600; margin-top: calc(-1 * var(--space-2)); }
-  .m-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); color: var(--blood); max-width: 28ch; }
-  .m-verse { margin: 0; padding-left: var(--space-5); border-left: 2px solid var(--day-line); display: grid; gap: var(--space-1); max-width: 52ch; }
-  .m-verse p { font: 400 var(--step-body) / 1.6 var(--font-display); }
-  .m-verse footer { color: var(--day-text-muted); }
-  .m-prophecy { max-width: 52ch; }
-  .m-prophecy span { display: block; font-weight: 600; color: var(--day-text-muted); }
-  .season { padding: var(--space-5) var(--space-6); background: #FBF1EE; border-radius: var(--box-radius); box-shadow: inset 0 0 0 1px rgb(122 7 16 / 0.1); display: grid; gap: var(--space-2); }
-  .season h3 { font: 400 1.6rem / 1 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; color: var(--crimson); }
-  .season p { max-width: 54ch; }
-  .season a, .facts a { font-weight: 600; text-decoration-color: var(--seal-red); text-decoration-thickness: 2px; }
-  .m-photos { display: grid; gap: var(--space-4); }
-  .m-photos.two { grid-template-columns: 1fr 1fr; }
-  .m-photos figure { margin: 0; display: grid; gap: var(--space-2); }
-  .m-photos :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
-  .m-photos.two { grid-template-columns: 3fr 2fr; align-items: stretch; }
-  .m-photos.two figure { grid-template-rows: 1fr auto; }
-  .m-photos.two :global(picture), .m-photos.two :global(img) { height: 100%; }
-  .m-photos.two :global(img) { aspect-ratio: auto; min-height: 14rem; }
-  .facts { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
-  .facts div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--day-line); }
-  .facts dt { font-weight: 600; font-size: var(--step-small); color: var(--day-text-muted); }
-  .facts dd { margin: 0; }
-  .facts a { font-weight: 600; }
-
-  .summit-ch { border-bottom: 0; min-height: 80vh; align-content: center; }
-  .countdown { font: 500 var(--step-h4) / 1.4 var(--font-body); }
-  .word27 { display: grid; gap: var(--space-2); padding: var(--space-6); border-radius: var(--box-radius); background: var(--blood); color: #fff; box-shadow: var(--box-line), var(--box-lift); }
+  /* 03 Cross Over Night: interim styles; its full section comes next. */
+  .finale { padding: clamp(48px, 9svh, 120px) var(--gutter); }
+  .fin-in { display: grid; gap: var(--space-4); justify-items: start; }
+  .finale .chap { color: var(--gold); }
+  .m-name { margin: 0; }
+  .m-label { font-weight: 600; color: rgb(255 255 255 / 0.9); }
+  .m-theme { font: 500 var(--step-h3) / 1.25 var(--font-display); max-width: 28ch; }
+  .countdown { font: 500 var(--step-h4) / 1.4 var(--font-body); color: var(--gold); }
+  .word27 { display: grid; gap: var(--space-2); }
   .word27 .small { color: rgb(255 255 255 / 0.86); }
   .w-theme { font: 400 clamp(2rem, 1.3rem + 2vw, 3.2rem) / 1 var(--font-loud); text-transform: uppercase; color: var(--gold); }
   .co-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
@@ -316,18 +242,5 @@ const months = chapters.map((c) => c.name);
 
   @media (max-width: 960px) {
     .s-grid { grid-template-columns: 1fr; }
-    .climb { grid-template-columns: 1fr; }
-    .peak { position: sticky; top: 72px; z-index: 2; border-bottom: 1px solid var(--night-line); }
-    .peak-inner { position: static; }
-    .peak-inner { height: auto; padding: var(--space-3) var(--gutter); grid-template-columns: auto; }
-    .peak :global(.ym) { grid-template-columns: 64px 1fr; justify-items: start; align-items: center; }
-    .peak :global(.ym svg) { width: 64px; max-height: 76px; }
-    .peak :global(.ym path) { vector-effect: non-scaling-stroke; stroke-width: 1; }
-    .peak :global(.ym path.now) { stroke-width: 2; }
-    .peak :global(.ym-month) { font-size: var(--step-h4); }
-    .chapters { padding: 0 var(--gutter); }
-    .facts div { grid-template-columns: 1fr; gap: var(--space-1); }
-    .m-photos.two { grid-template-columns: 1fr; }
-    .m-photos.two :global(img) { aspect-ratio: 4 / 3; min-height: 0; }
   }
 </style>
