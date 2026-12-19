@@ -1,32 +1,185 @@
 ---
+// Not found. One screen on seal red: three of the family smiling as if to greet you, in true colour,
+// melting into the red. LOST, AND FOUND. (Luke 15:24): the page is lost, the visitor has found the mountain.
+// The page reads the address it was asked for, checks it against the old names people may type
+// (/programs, /donate, /contact) and every page in the sitemap, and offers the nearest one.
+// Then four ways on, as big rows. Works without script: the four ways are always there.
+import { Picture } from 'astro:assets';
 import Page from '@/layouts/Page.astro';
-import ContourMountain from '@/components/brand/ContourMountain.astro';
+import { photos } from '@/content/photos';
+
+const ph = photos.welcomeSmiles;
+const ways = [
+  { href: '/watch', t: 'Watch a service', d: 'Every stream since 2018, and live on Thursdays.' },
+  { href: '/pray', t: 'Send a prayer request', d: 'The prayer team reads every one.' },
+  { href: '/programmes', t: 'What is on', d: 'This week on the mountain, and the year ahead.' },
+  { href: '/', t: 'Go to the home page', d: 'Mountain in the City, Abule Egba.' },
+];
 ---
 <Page title="Page not found" noindex>
-  <section class="nf night">
-    <div class="wrap grid">
-      <div class="copy">
-        <h1>This path does not lead up the mountain</h1>
-        <p class="lead">The page you were looking for is not here. It may have moved, or the link may have a typing slip.</p>
-        <ul class="ways">
-          <li><a href="/">Go to the home page</a></li>
-          <li><a href="/watch">Watch a service</a></li>
-          <li><a href="/pray">Send a prayer request</a></li>
-          <li><a href="/visit">Find the mountain in Abule Egba</a></li>
-        </ul>
+  <section class="nf" aria-labelledby="nf-h">
+    <div class="frame" aria-hidden="true">
+      <Picture src={ph.src} alt="" widths={[640, 1000, 1316]} sizes="(max-width: 860px) 100vw, 54vw" formats={['avif', 'webp']} loading="eager" />
+    </div>
+    <div class="in">
+      <p class="chap"><b>404</b> Page not found</p>
+      <h1 id="nf-h" class="say">Lost, and found.</h1>
+      <p class="lead">The page you were looking for is not here. But you have found Mountain in the City.</p>
+      <blockquote class="verse"><p>&ldquo;He was lost, and is found.&rdquo;</p><footer>Luke 15:24</footer></blockquote>
+
+      <div class="guess" data-guess hidden>
+        <p class="g-q">Were you looking for this?</p>
+        <a class="g-btn" href="/" data-guess-link><span data-guess-label>Home</span></a>
       </div>
-      <div class="art"><ContourMountain animate={false} levels={12} /></div>
+
+      <nav class="ways" aria-label="Ways on">
+        <p class="w-h" data-ways-h>Where to now</p>
+        <ul>
+          {ways.map((w) => (
+            <li><a href={w.href}><b>{w.t}</b><span>{w.d}</span></a></li>
+          ))}
+        </ul>
+      </nav>
     </div>
   </section>
 </Page>
+
+<script>
+  // The nearest page to the address that was asked for.
+  const LABELS: Record<string, string> = {
+    '/': 'The home page', '/programmes': 'Programmes', '/watch': 'Watch', '/pray': 'Pray', '/testimonies': 'Testimonies',
+    '/visit': 'Visit the mountain', '/about': 'About', '/2026': '2026 on the Mountain', '/covenant-of-his-mercy': 'Covenant of His Mercy',
+    '/anniversary': 'The Anniversary', '/give': 'Give', '/building': 'The new building', '/blog': 'The blog',
+  };
+  // Old or likely names, as people type them.
+  const ALIAS: [RegExp, string][] = [
+    [/^\/(programs?|events?|schedule|calendar|services|programme)$/, '/programmes'],
+    [/^\/(videos?|sermons?|live|livestream|youtube|messages?|media)$/, '/watch'],
+    [/^\/(prayers?|prayer-requests?|request|prayer-wall)$/, '/pray'],
+    [/^\/(testimony|testimonials?|praise-reports?)$/, '/testimonies'],
+    [/^\/(contact(-us)?|location|directions|find-us|map|chalets?)$/, '/visit'],
+    [/^\/(about-us|who-we-are|the-prophet|prophet|history)$/, '/about'],
+    [/^\/(donate|donations?|offering|tithes?|giving|partner(ship)?|account)$/, '/give'],
+    [/^\/(buy-a-brick|brick|building-project|project|edifice|pledge)$/, '/building'],
+    [/^\/(covenant|coh?m|mercy)$/, '/covenant-of-his-mercy'],
+    [/^\/(anniversary-2026|gmj-?15|15th-anniversary)$/, '/anniversary'],
+    [/^\/(news|articles?|posts?)$/, '/blog'],
+    [/^\/(home|index|index\.php|default)$/, '/'],
+  ];
+
+  const clean = (p: string) => decodeURIComponent(p).toLowerCase()
+    .replace(/\/index\.html?$/, '').replace(/\.(html?|php|aspx?)$/, '').replace(/\/+$/, '').replace(/_/g, '-') || '/';
+
+  const lev = (a: string, b: string) => {
+    if (Math.abs(a.length - b.length) > Math.max(a.length, b.length) * 0.5) return 99;
+    const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0]!; row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const t = row[j]!;
+        row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = t;
+      }
+    }
+    return row[b.length]!;
+  };
+
+  const pretty = (path: string) => {
+    if (LABELS[path]) return LABELS[path]!;
+    const last = path.split('/').pop() ?? '';
+    const words = last.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/-/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  };
+
+  const show = (path: string, label: string) => {
+    const box = document.querySelector<HTMLElement>('[data-guess]')!;
+    box.querySelector<HTMLAnchorElement>('[data-guess-link]')!.href = path;
+    box.querySelector<HTMLElement>('[data-guess-label]')!.textContent = label;
+    box.hidden = false;
+    document.querySelector<HTMLElement>('[data-ways-h]')!.textContent = 'Or go to';
+    // Don't offer the same page twice.
+    document.querySelectorAll<HTMLAnchorElement>('.ways a').forEach((a) => { if (a.getAttribute('href') === path) a.closest('li')!.hidden = true; });
+  };
+
+  const want = clean(location.pathname);
+  const alias = ALIAS.find(([re]) => re.test(want));
+  if (alias) show(alias[1], pretty(alias[1]));
+  else if (want !== '/' && want !== '/404') {
+    fetch('/sitemap.xml').then((r) => (r.ok ? r.text() : '')).then(async (xml) => {
+      const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => clean(new URL(m[1]!).pathname));
+      let best = '', score = 99;
+      for (const p of paths) {
+        // Same section first (a mistyped service or post), then the whole site.
+        const d = lev(want, p) - (p.split('/')[1] === want.split('/')[1] ? 1 : 0);
+        if (d < score) { score = d; best = p; }
+      }
+      const limit = Math.max(2, Math.round(want.length * 0.3));
+      if (!best || score > limit) {
+        // A section page with a bad slug: offer the section.
+        const sec = '/' + (want.split('/')[1] ?? '');
+        if (LABELS[sec] && sec !== '/') show(sec, LABELS[sec]!);
+        return;
+      }
+      let label = pretty(best);
+      if (!LABELS[best]) {
+        try {
+          const html = await (await fetch(best)).text();
+          const t = html.match(/<title>([^<]+)<\/title>/)?.[1]?.split(/\s[|:]\s/)[0]?.trim();
+          if (t) label = t.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'");
+        } catch { /* keep the slug label */ }
+      }
+      show(best, label);
+    }).catch(() => {});
+  }
+</script>
+
 <style>
-  .nf { padding: clamp(var(--space-8), 8vw, var(--space-10)) var(--gutter); min-height: 70vh; display: grid; align-items: center; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(var(--space-6), 5vw, var(--space-9)); align-items: center; }
-  .copy { display: grid; gap: var(--space-5); }
-  .copy h1 { max-width: 16ch; }
-  .lead { color: var(--night-text); max-width: 40ch; }
-  .ways { list-style: none; padding: 0; display: grid; gap: var(--space-3); font-weight: 600; }
-  .ways a { text-decoration-color: var(--sky-gold-300); text-decoration-thickness: 2px; }
-  .art { aspect-ratio: 5 / 3; opacity: 0.9; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .art { order: -1; max-height: 220px; } }
+  /* One screen. The photo fills the right of the red, top to bottom, melting into it on the left and
+     at its foot. The words sit on the red. Phones: the photo fills the top and the words follow. */
+  .nf { position: relative; isolation: isolate; overflow: clip; background: var(--seal-red); color: #fff;
+    min-height: clamp(520px, calc(100svh - 72px), 980px); display: grid; align-items: center;
+    padding: clamp(28px, 5svh, 64px) var(--gutter); --cream: #FFF1E6; }
+  .nf :focus-visible { outline-color: #fff; }
+  .frame { position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: 50%;
+    -webkit-mask-image: linear-gradient(270deg, #000 80%, transparent 100%), linear-gradient(180deg, #000 78%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(270deg, #000 80%, transparent 100%), linear-gradient(180deg, #000 78%, transparent 100%);
+    mask-composite: intersect; }
+  .frame :global(picture), .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 100% 30%; }
+
+  .in { width: 100%; max-width: var(--content, 1240px); margin-inline: auto; display: grid; gap: clamp(8px, 1.6svh, 18px); justify-items: start; }
+  .in > * { max-width: min(40rem, 46vw); }
+  .chap { color: var(--cream); }
+  .chap b { color: #fff; }
+  .say { margin: 0; font: 400 clamp(2.8rem, min(5.4vw, 11svh), 6.4rem) / 0.9 var(--font-loud); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.005em; color: #fff; }
+  .lead { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem); line-height: 1.45; max-width: 30ch; }
+  .verse { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .verse p { font: italic 400 clamp(1.15rem, 1rem + 0.5vw, 1.45rem) / 1.3 var(--font-display); color: var(--cream); }
+  .verse footer { font-weight: 700; font-size: var(--step-small); color: #fff; }
+
+  .guess { display: grid; gap: 10px; padding-top: 6px; }
+  .guess[hidden] { display: none; }
+  .g-q { font-weight: 700; }
+  .g-btn { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 26px; border-radius: 999px; background: #fff; color: var(--seal-red-deep, #9E0F14);
+    font: 400 clamp(1.3rem, 1.1rem + 0.6vw, 1.7rem) / 1.05 var(--font-loud); text-transform: uppercase; text-decoration: none; box-shadow: 0 10px 30px rgb(80 0 0 / 0.3); }
+  .g-btn:hover { background: var(--cream); }
+
+  .ways { width: 100%; padding-top: 6px; }
+  .w-h { font-weight: 700; margin-bottom: 6px; }
+  .ways ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; border-top: 1px solid rgb(255 255 255 / 0.4); }
+  .ways li { border-bottom: 1px solid rgb(255 255 255 / 0.4); }
+  .ways a { display: grid; gap: 2px; padding: clamp(8px, 1.4svh, 14px) 0; color: #fff; text-decoration: none; min-height: 48px; }
+  .ways b { font: 400 clamp(1.25rem, 1.05rem + 0.6vw, 1.6rem) / 1.05 var(--font-loud); text-transform: uppercase; letter-spacing: 0.01em; }
+  .ways span { color: var(--cream); font-size: 0.98rem; }
+  .ways a:hover b, .ways a:focus-visible b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+  @media (max-width: 860px) {
+    .nf { align-items: start; padding-top: calc(min(78vw, 46svh) - 12px); }
+    .frame { width: 100%; bottom: auto; height: min(78vw, 46svh);
+      -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+    .frame :global(img) { object-position: 60% 18%; }
+    .in > * { max-width: 100%; }
+    .say { white-space: normal; font-size: clamp(3rem, 15vw, 4.6rem); }
+    .ways ul { grid-template-columns: 1fr; }
+  }
 </style>

@@ -20,6 +20,11 @@ import ministers from '@/assets/photos/ministers-praying.jpg';
 import covenantCloths from '@/assets/photos/covenant-handkerchiefs.jpg';
 import prayWomen from '@/assets/photos/pray-women-blue.jpg';
 import testimonyOrange from '@/assets/photos/testimony-orange.jpg';
+import welcomeSmiles from '@/assets/photos/welcome-smiles.jpg';
+import praiseManyChurches from '@/assets/photos/praise-many-churches.jpg';
+import womenPrayingStill from '@/assets/photos/women-praying-still.jpg';
+import manFistsRaised from '@/assets/photos/man-fists-raised.jpg';
+import womanHandsOpen from '@/assets/photos/woman-hands-open.jpg';
 
 export const photos = {
   hallHands: { src: hallHands, alt: 'A full hall on the mountain, hands raised in worship down the length of the aisle', caption: '15th Anniversary, November 2026' },
@@ -41,6 +46,11 @@ export const photos = {
   covenantCloths: { src: covenantCloths, alt: 'Worshippers waving white handkerchiefs above their heads in praise', caption: 'Covenant of His Mercy, May 2026' },
   prayWomen: { src: prayWomen, alt: 'Women in royal blue crying out in prayer in the hall, eyes closed, hands open', caption: '3-Day Programme, 2026' },
   testimonyOrange: { src: testimonyOrange, alt: 'A member in orange giving his testimony in the hall, microphone in hand, smiling', caption: '3-Day Programme, June 2026' },
+  welcomeSmiles: { src: welcomeSmiles, alt: 'Two women and a man in green on the mountain, smiling warmly as they greet someone', caption: 'Covenant of His Mercy, May 2026' },
+  praiseManyChurches: { src: praiseManyChurches, alt: 'Worshippers in bright prints singing with open hands in the hall', caption: 'Covenant of His Mercy, May 2026' },
+  womenPrayingStill: { src: womenPrayingStill, alt: 'A woman in white standing in quiet prayer, eyes closed and hands folded, among others praying', caption: 'Covenant of His Mercy, May 2026' },
+  manFistsRaised: { src: manFistsRaised, alt: 'A man in a blue kaftan raising both fists in praise, smiling', caption: '3-Day Programme, June 2026' },
+  womanHandsOpen: { src: womanHandsOpen, alt: 'A woman in a bright print singing with both hands open, eyes full', caption: '3-Day Programme, June 2026' },
   prophetPreaching: { src: prophetPreaching, alt: 'Prophet S.S.A. Oruku preaching at the altar, with sunflowers behind him', caption: 'Early 2026' },
 } as const;
 

@@ -18,6 +18,7 @@ PICKS = {  # catalogue idx -> slug used by the site
     236: 'hall-hands-high', 129: 'programme-bibles',
     8: 'hall-arms-raised', 111: 'ministers-praying', 96: 'covenant-handkerchiefs',
     158: 'pray-women-blue', 125: 'testimony-orange',
+    93: 'welcome-smiles', 109: 'praise-many-churches', 46: 'women-praying-still', 151: 'man-fists-raised', 156: 'woman-hands-open',
 }
 NAVY = np.array([0.03, 0.06, 0.17])
 GOLD = np.array([1.0, 0.86, 0.62])
