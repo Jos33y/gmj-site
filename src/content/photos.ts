@@ -31,17 +31,17 @@ import covenantWhiteCloth from '@/assets/photos/covenant-white-cloth.jpg';
 import covenantDrama from '@/assets/photos/covenant-drama.jpg';
 import covenantHall from '@/assets/photos/covenant-hall.jpg';
 import covenantRotimi from '@/assets/photos/covenant-rotimi.jpg';
-import annivHorse from '@/assets/photos/anniv-horse.jpg';
 import annivHandsUp from '@/assets/photos/anniv-hands-up.jpg';
 import annivProphet from '@/assets/photos/anniv-prophet.jpg';
 import annivRallyDance from '@/assets/photos/anniv-rally-dance.jpg';
-import annivWalk from '@/assets/photos/anniv-walk.jpg';
 import annivShirt from '@/assets/photos/anniv-shirt.jpg';
 import annivHall from '@/assets/photos/anniv-hall.jpg';
 import annivDance from '@/assets/photos/anniv-dance.jpg';
-import annivJoy from '@/assets/photos/anniv-joy.jpg';
+import annivRedCap from '@/assets/photos/anniv-red-cap.jpg';
+import annivWorship from '@/assets/photos/anniv-worship.jpg';
+import annivSmiles from '@/assets/photos/anniv-smiles.jpg';
+import annivWhite from '@/assets/photos/anniv-white.jpg';
 import annivMic from '@/assets/photos/anniv-mic.jpg';
-import annivMarch from '@/assets/photos/anniv-march.jpg';
 import annivSmile from '@/assets/photos/anniv-smile.jpg';
 import annivPraise from '@/assets/photos/anniv-praise.jpg';
 import covenantLastDay from '@/assets/photos/covenant-last-day.jpg';
@@ -79,17 +79,17 @@ export const photos = {
   covenantDrama: { src: covenantDrama, alt: 'In the drama ministration, a man in naval white with a sword sets free a man bound in cloth', caption: 'The drama ministration, Covenant of His Mercy 2026' },
   covenantHall: { src: covenantHall, alt: 'Worshippers praying aloud in the hall, rows of the congregation behind them', caption: 'In the hall, Covenant of His Mercy 2026' },
   covenantRotimi: { src: covenantRotimi, alt: 'Evang. Shola Rotimi preaching at the pulpit', caption: 'Evang. Shola Rotimi, Covenant of His Mercy 2026' },
-  annivHorse: { src: annivHorse, alt: 'A man in a GMJ@15 shirt rides a horse through Abule Egba at the anniversary rally', caption: '15th Anniversary rally, Abule Egba' },
   annivHandsUp: { src: annivHandsUp, alt: 'A woman in blue sings with both hands raised in the hall', caption: '15th Anniversary, November 2026' },
   annivProphet: { src: annivProphet, alt: 'Prophet S.S.A. Oruku in white, seated with a microphone at the 15th Anniversary', caption: 'Prophet S.S.A. Oruku, 15th Anniversary' },
   annivRallyDance: { src: annivRallyDance, alt: 'A man in a 15th Anniversary shirt dances on the street with his arms out', caption: '15th Anniversary rally, Abule Egba' },
-  annivWalk: { src: annivWalk, alt: 'A woman in a GMJ@15 shirt walks the rally route', caption: '15th Anniversary rally, Abule Egba' },
   annivShirt: { src: annivShirt, alt: 'A man in a 15th Anniversary shirt and cap on the rally route', caption: '15th Anniversary rally, Abule Egba' },
   annivHall: { src: annivHall, alt: 'The hall full of worshippers singing and dancing at the 15th Anniversary', caption: '15th Anniversary, November 2026' },
   annivDance: { src: annivDance, alt: 'Women in bright prints dance in the hall', caption: '15th Anniversary, November 2026' },
-  annivJoy: { src: annivJoy, alt: 'A man in GMJ@15 prints and a cap cheers on the rally route', caption: '15th Anniversary rally, Abule Egba' },
+  annivRedCap: { src: annivRedCap, alt: 'A man in a red cap and GMJ@15 prints points to the sky on the rally route', caption: '15th Anniversary rally, Abule Egba' },
+  annivWorship: { src: annivWorship, alt: 'A woman in a check shirt worships with her eyes closed and her arms raised', caption: '15th Anniversary, November 2026' },
+  annivSmiles: { src: annivSmiles, alt: 'Women in white caps and 15th Anniversary shirts laugh together on the rally route', caption: '15th Anniversary rally, Abule Egba' },
+  annivWhite: { src: annivWhite, alt: 'A man in white holds a microphone on the rally route', caption: '15th Anniversary rally, Abule Egba' },
   annivMic: { src: annivMic, alt: 'A man in a GMJ@15 shirt holds a microphone on the rally route', caption: '15th Anniversary rally, Abule Egba' },
-  annivMarch: { src: annivMarch, alt: 'A man in a 15th Anniversary shirt sings into a microphone as he marches', caption: '15th Anniversary rally, Abule Egba' },
   annivSmile: { src: annivSmile, alt: 'A woman in a bright print and cap smiles, a 15th Anniversary badge on her shoulder', caption: '15th Anniversary, November 2026' },
   annivPraise: { src: annivPraise, alt: 'A woman in a white blouse and purple headwrap sings with her arms open', caption: '15th Anniversary, November 2026' },
   covenantLastDay: { src: covenantLastDay, alt: 'A minister in white preaching with one arm raised on the last day', caption: 'The last day, Covenant of His Mercy 2026' },

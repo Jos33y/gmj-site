@@ -23,21 +23,22 @@ const dm = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat
 const range = (a: string, b: string) => (a === b ? dm(a, { day: 'numeric', month: 'long' }) : a.slice(5, 7) === b.slice(5, 7) ? `${dm(a, { day: 'numeric' })} to ${dm(b, { day: 'numeric', month: 'long' })}` : `${dm(a, { day: 'numeric', month: 'long' })} to ${dm(b, { day: 'numeric', month: 'long' })}`);
 const hm = (secs: number) => { const m = Math.round(secs / 60); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} hr ${r} min` : `${h} hr`) : `${r} min`; };
 
-// The four 1s of 11 11 2011: the street, the hall, the Prophet, the street again. Each crop is set
-// on the person's face (Joseey, 19 Dec: some pictures did not work in a tall frame).
+// The four 1s of 11 11 2011: the street, the hall, the Prophet, the hall again. Only the
+// photographer's camera pictures, never phone shots, each person once on the page, each crop set on
+// the face (Joseey, 19 and 21 Dec).
 const ones = [
-  { p: photos.annivHorse, x: '50% 40%' },
+  { p: photos.annivRedCap, x: '48% 12%' },
   { p: photos.annivHandsUp, x: '35% 20%' },
   { p: photos.annivProphet, x: '50% 30%' },
-  { p: photos.annivJoy, x: '50% 20%' },
+  { p: photos.annivWorship, x: '50% 25%' },
 ];
 // The rally in tall strips, set at different heights like a procession; the hall follows at full width.
 const march = [
   { p: photos.annivRallyDance, x: '38% 30%' },
   { p: photos.annivMic, x: '25% 30%' },
-  { p: photos.annivWalk, x: '50% 40%' },
+  { p: photos.annivSmiles, x: '30% 30%' },
   { p: photos.annivShirt, x: '50% 30%' },
-  { p: photos.annivMarch, x: '50% 40%' },
+  { p: photos.annivWhite, x: '50% 30%' },
   { p: photos.annivSmile, x: '50% 25%' },
 ];
 const firstDay = y26.days.find((d) => !d.rally)?.service.slug;
