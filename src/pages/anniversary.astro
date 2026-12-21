@@ -23,6 +23,8 @@ const dm = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat
 const range = (a: string, b: string) => (a === b ? dm(a, { day: 'numeric', month: 'long' }) : a.slice(5, 7) === b.slice(5, 7) ? `${dm(a, { day: 'numeric' })} to ${dm(b, { day: 'numeric', month: 'long' })}` : `${dm(a, { day: 'numeric', month: 'long' })} to ${dm(b, { day: 'numeric', month: 'long' })}`);
 const hm = (secs: number) => { const m = Math.round(secs / 60); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h} hr ${r} min` : `${h} hr`) : `${r} min`; };
 
+// A landscape photo cut to a tall pillar is drawn at the pillar's height, so it needs a file about
+// 1.5 times that height wide: the sizes below ask for that, not for the pillar's narrow width.
 // The four 1s of 11 11 2011: the street, the hall, the Prophet, the hall again. Only the
 // photographer's camera pictures, never phone shots, each person once on the page, each crop set on
 // the face (Joseey, 19 and 21 Dec).
@@ -60,7 +62,7 @@ const firstDay = y26.days.find((d) => !d.rally)?.service.slug;
           <div class="pillars">
             {ones.map((o, i) => (
               <figure class="pl" style={`--x:${o.x};--i:${i}`}>
-                <Picture src={o.p.src} alt={o.p.alt} widths={[320, 480, 720]} sizes="(max-width: 900px) 24vw, 13vw" formats={['avif', 'webp']} loading={i < 2 ? 'eager' : 'lazy'} />
+                <Picture src={o.p.src} alt={o.p.alt} widths={[640, 960, 1316]} sizes="(max-width: 900px) 100vw, 960px" formats={['avif', 'webp']} loading={i < 2 ? 'eager' : 'lazy'} />
               </figure>
             ))}
           </div>
@@ -101,7 +103,7 @@ const firstDay = y26.days.find((d) => !d.rally)?.service.slug;
         <div class="march">
           {march.map((m, i) => (
             <figure class="st ph" style={`--x:${m.x};--i:${i}`}>
-              <Picture src={m.p.src} alt={m.p.alt} widths={[320, 480, 720]} sizes="(max-width: 900px) 33vw, 16vw" formats={['avif', 'webp']} loading="lazy" />
+              <Picture src={m.p.src} alt={m.p.alt} widths={[640, 960, 1316]} sizes="(max-width: 900px) 100vw, 60vw" formats={['avif', 'webp']} loading="lazy" />
             </figure>
           ))}
         </div>
@@ -159,7 +161,7 @@ const firstDay = y26.days.find((d) => !d.rally)?.service.slug;
         <div class="two" aria-hidden="true">
           {[{ p: photos.annivPraise, x: '50% 30%' }, { p: photos.annivDance, x: '35% 30%' }].map((o, i) => (
             <figure class="pl" style={`--x:${o.x};--i:${i}`}>
-              <Picture src={o.p.src} alt="" widths={[320, 480, 720]} sizes="(max-width: 900px) 40vw, 16vw" formats={['avif', 'webp']} loading="lazy" />
+              <Picture src={o.p.src} alt="" widths={[640, 960, 1316]} sizes="(max-width: 900px) 100vw, 960px" formats={['avif', 'webp']} loading="lazy" />
             </figure>
           ))}
         </div>
