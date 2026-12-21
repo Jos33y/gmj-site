@@ -47,7 +47,7 @@ import PrayAnswered from '@/components/pray/PrayAnswered.astro';
     const text = String(data.get('body') ?? '').trim();
     if (text.length < 3) { error.textContent = problem('empty'); error.hidden = false; body.focus(); return; }
     send.disabled = true;
-    send.textContent = 'Sending';
+    send.querySelector('[data-l]')!.textContent = 'Sending';
     try {
       const family = data.get('who') === 'family';
       const token = await submitPrayer({ name: String(data.get('name') ?? ''), place: String(data.get('place') ?? ''), body: text, public: family });
@@ -65,7 +65,7 @@ import PrayAnswered from '@/components/pray/PrayAnswered.astro';
       error.hidden = false;
     } finally {
       send.disabled = false;
-      send.textContent = 'Send to the prayer team';
+      send.querySelector('[data-l]')!.textContent = 'Send to the prayer team';
     }
   });
   $('[data-again]').addEventListener('click', () => { sent.hidden = true; form.hidden = false; body.focus(); });

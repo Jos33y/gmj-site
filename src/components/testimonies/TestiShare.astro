@@ -7,6 +7,7 @@
 // on the plum over ruled lines). Then name, place, may we share it, and Send. Revelation 12:11 beside.
 // Recording and sending live in the page script (src/pages/testimonies.astro); this file adds the steps.
 import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { photos } from '@/content/photos';
 import { passage, verseHtml } from '@/lib/passage';
 import { prayConfigured } from '@/lib/pray/api';
@@ -62,7 +63,7 @@ const ph = photos.testimonyOrange;
               <p class="rec-time" data-rec-time aria-live="polite">Press to start</p>
             </div>
             <audio controls data-playback hidden></audio>
-            <button type="button" class="ghost again" data-rerecord hidden>Record again</button>
+            <button type="button" class="ghost again" data-rerecord hidden><Icon name="mic" />Record again</button>
             <p class="soft small" data-rec-note>Up to three minutes. Find a quiet spot and hold your phone close. Your browser will ask to use the microphone.</p>
           </div>
 
@@ -85,7 +86,7 @@ const ph = photos.testimonyOrange;
           </fieldset>
           <div class="row">
             <button class="ghost" type="button" data-back>Back</button>
-            <button class="go" type="submit" data-t-send disabled={!prayConfigured}>Send my testimony</button>
+            <button class="go" type="submit" data-t-send disabled={!prayConfigured}><Icon name="send" /><span data-l>Send my testimony</span></button>
           </div>
         </div>
         <p class="error" role="alert" data-t-error hidden></p>

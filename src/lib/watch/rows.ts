@@ -1,3 +1,4 @@
+import { iconSvg } from '@/lib/icons';
 // Archive rows. Used at build time and in the browser, so filtered results look exactly
 // like the first page that arrived with the HTML.
 
@@ -28,7 +29,7 @@ export function rowHtml([slug, kind, programme, title, date, secs, day, vid]: Ro
     + `<span class="r-date"><span class="r-dn">${dn}</span><span class="r-wd">${wd}</span></span>`
     + `<span class="r-thumb">${vid ? `<img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`
     + `<span class="r-text">${sameAsProg ? '' : `<span class="r-prog">${esc(prog)}</span>`}<span class="r-title">${esc(sameAsProg ? prog : title)}</span></span>`
-    + `<span class="r-len">${secs < 0 ? 'Live' : length(secs)}</span>`
+    + `<span class="r-len">${iconSvg(secs < 0 ? 'live' : 'duration')}${secs < 0 ? 'Live' : length(secs)}</span>`
     + `</a></li>`;
 }
 

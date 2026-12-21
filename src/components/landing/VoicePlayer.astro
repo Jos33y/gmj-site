@@ -2,6 +2,7 @@
 // The Prophet's voice with his words appearing as he speaks. Audio loads only when played.
 // tone: 'night' on dark or red fields, 'day' on white.
 import type { Voice } from '@/content/voices';
+import Icon from '@/components/ui/Icon.astro';
 interface Props { voice: Voice; tone?: 'night' | 'day'; compact?: boolean; id?: string }
 const { voice, tone = 'night', compact = false, id } = Astro.props;
 const all = voice.lines.map((l) => l.text).join(' ');
@@ -20,7 +21,7 @@ const all = voice.lines.map((l) => l.text).join(' ');
     </div>
   </div>
   <blockquote class="said" data-said aria-live="off"><span class="visually-hidden">{all}</span><span aria-hidden="true" data-line>{voice.lines[0]?.text}</span></blockquote>
-  <figcaption><a href={voice.watch} rel="noopener">Watch the moment on YouTube</a><span class="bars" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i style={`--i:${i}`}></i>)}</span></figcaption>
+  <figcaption><a href={voice.watch} rel="noopener"><Icon name="play" />Watch the moment on YouTube</a><span class="bars" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i style={`--i:${i}`}></i>)}</span></figcaption>
 </figure>
 
 <script>

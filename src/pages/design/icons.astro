@@ -1,0 +1,82 @@
+---
+// The icon sheet for Joseey to approve (ic1). Not linked from the site; noindex.
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import ChannelIcon from '@/components/brand/ChannelIcon.astro';
+import Base from '@/layouts/Base.astro';
+
+const set: { n: IconName; label: string; use: string }[] = [
+  { n: 'phone', label: '+234 803 495 3966', use: 'Helplines, Call' },
+  { n: 'email', label: 'Write to us', use: 'Email' },
+  { n: 'pin', label: 'Open in Google Maps', use: 'Address, on the mountain' },
+  { n: 'calendar', label: 'Friday 18 December 2026', use: 'Dates' },
+  { n: 'calendar-add', label: 'Add to my calendar', use: 'Programmes' },
+  { n: 'clock', label: '7:00am', use: 'Service times' },
+  { n: 'duration', label: '7 hr 38 min', use: 'Lengths, reading time' },
+  { n: 'play', label: 'Watch online', use: 'Watch, replays' },
+  { n: 'live', label: 'Watch live', use: 'Live streams' },
+  { n: 'copy', label: 'Copy account number', use: 'Give, Building, links' },
+  { n: 'copied', label: 'Copied', use: 'After a copy' },
+  { n: 'share', label: 'Share my card', use: '2026, Share this page' },
+  { n: 'download', label: 'Save the whole year', use: 'Calendar file, Save image' },
+  { n: 'speaker', label: 'Hear the Prophet pray', use: 'Voice clips' },
+  { n: 'mic', label: 'Record it', use: 'Voice testimony' },
+  { n: 'new-tab', label: 'Watch the moment', use: 'Opens YouTube in a new tab' },
+  { n: 'send', label: 'Send to the prayer team', use: 'Send a request or testimony' },
+];
+const bands = [
+  { cls: 'white', name: 'White' },
+  { cls: 'royal', name: 'Royal' },
+  { cls: 'blood', name: 'Footer' },
+];
+---
+<Base title="Icons" description="The site's icon set." noindex>
+    <main>
+      <header class="top">
+        <h1>Icons</h1>
+        <p>One line style: 24px grid, 1.75 stroke, round ends. Each icon sits beside its words at the size of the text. Brand marks stay as they are.</p>
+      </header>
+      <section class="big" aria-label="At large size">
+        {set.map((s) => <figure><Icon name={s.n} size="44px" /><figcaption>{s.n}</figcaption></figure>)}
+      </section>
+      {bands.map((b) => (
+        <section class={`band ${b.cls}`} aria-label={b.name}>
+          <p class="bn">{b.name}</p>
+          <ul>
+            {set.map((s) => <li><span class="t"><Icon name={s.n} />{s.label}</span><span class="u">{s.use}</span></li>)}
+          </ul>
+          <div class="btns">
+            <span class="pill"><Icon name="play" />Watch online</span>
+            <span class="pill q"><Icon name="calendar-add" />Add to my calendar</span>
+            <span class="pill q"><Icon name="copy" />Copy account number</span>
+            <span class="pill q"><ChannelIcon name="youtube" size={16} />Subscribe on YouTube</span>
+          </div>
+        </section>
+      ))}
+    </main>
+</Base>
+
+<style>
+  main { font-family: var(--font-body); color: #0E1530; }
+  .top { padding: 40px var(--gutter) 24px; display: grid; gap: 8px; }
+  .top h1 { margin: 0; font: 400 2.6rem/1 var(--font-loud); text-transform: uppercase; color: var(--royal-deep); }
+  .top p { margin: 0; max-width: 60ch; }
+  .big { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px; padding: 8px var(--gutter) 40px; color: var(--royal-deep); }
+  .big figure { margin: 0; display: grid; justify-items: center; gap: 8px; padding: 16px 6px; border: 1px solid rgb(28 39 132 / 0.16); border-radius: 12px; }
+  .big figcaption { font-size: 0.8rem; color: #4a5070; }
+  .band { padding: 32px var(--gutter) 40px; }
+  .band.white { background: #fff; color: #0E1530; --ac: var(--royal); }
+  .band.royal { background: #16206E; color: #fff; --ac: var(--gold); }
+  .band.blood { background: var(--blood); color: #fff; --ac: var(--gold); }
+  .bn { margin: 0 0 14px; font-weight: 600; color: var(--ac); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 32px; }
+  li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+  .t { display: inline-flex; align-items: center; gap: 0.5em; font-size: 1.05rem; font-weight: 500; }
+  .t :global(.ic) { color: var(--ac); }
+  .u { font-size: 0.85rem; opacity: 0.8; text-align: right; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .pill { display: inline-flex; align-items: center; gap: 0.5em; padding: 12px 20px; border-radius: 999px; font-weight: 600; background: var(--ac); color: #16206E; }
+  .white .pill { color: #fff; }
+  .white .pill.q { color: #0E1530; }
+  .pill.q { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .pill :global(svg) { width: 1.15em; height: 1.15em; }
+</style>

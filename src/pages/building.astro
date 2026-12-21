@@ -1,5 +1,6 @@
 ---
 import Page from '@/layouts/Page.astro';
+import Icon from '@/components/ui/Icon.astro';
 import TheCall from '@/components/building/TheCall.astro';
 import HallFull from '@/components/building/HallFull.astro';
 import ModelFilm from '@/components/building/ModelFilm.astro';
@@ -77,7 +78,7 @@ const billions = `₦${b.target / 1_000_000_000} billion`;
         <div class="done" data-done hidden tabindex="-1">
           <h3 class="d-head">Thank you. Your reference is</h3>
           <p class="ref" data-ref></p>
-          <button class="btn-quiet" type="button" data-copy-ref>Copy reference</button>
+          <button class="btn-quiet" type="button" data-copy-ref><Icon name="copy" /><span data-l>Copy reference</span></button>
           <p>Transfer to the building fund and put this reference in the narration. The team confirms it when the transfer comes in.</p>
           <Account {...z} tone="gold" />
         </div>
@@ -150,7 +151,7 @@ const billions = `₦${b.target / 1_000_000_000} billion`;
 
   $('[data-copy-ref]').addEventListener('click', async (e) => {
     const b = e.currentTarget as HTMLButtonElement;
-    try { await navigator.clipboard.writeText($('[data-ref]').textContent ?? ''); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy reference'; }, 2000); } catch { /* reference is on screen */ }
+    try { await navigator.clipboard.writeText($('[data-ref]').textContent ?? ''); const l = b.querySelector<HTMLElement>('[data-l]')!; l.textContent = 'Copied'; setTimeout(() => { l.textContent = 'Copy reference'; }, 2000); } catch { /* reference is on screen */ }
   });
 
 </script>

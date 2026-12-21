@@ -6,6 +6,7 @@
 // Order: the year's word, three numbers, twelve months, the five most watched (order only, never view
 // counts), your month (a card for WhatsApp status), Cross Over Night and the word for 2027.
 import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import Page from '@/layouts/Page.astro';
 import YearRing from '@/components/year/YearRing.astro';
 import type { RingBg } from '@/components/year/YearRing.astro';
@@ -63,7 +64,7 @@ const yearData = {
           <h1 id="yr-h" class="big rise">{yearTheme.theme}.</h1>
           <p class="lead rise"><span class="q">“{short}.”</span> <span class="ref">{yearTheme.verse.ref}</span></p>
           <p class="hint rise">The year, one screen at a time. Scroll to begin.</p>
-          <a class="share-page rise" href={wa} target="_blank" rel="noopener" data-share-page>Share this page</a>
+          <a class="share-page rise" href={wa} target="_blank" rel="noopener" data-share-page><Icon name="share" />Share this page</a>
         </div>
         <div class="ringbox"><YearRing at={-1} bg="mountain"><p class="fig" style="--len:4"><b>2026</b></p></YearRing></div>
       </div>
@@ -90,7 +91,7 @@ const yearData = {
             <h2 id={`m-${c.i + 1}-h`} class="big rise">{c.headline}</h2>
             <p class="lead rise">{c.detail}</p>
             <div class="acts rise">
-              {c.watch && <a class="btn" href={watchUrl(c.watch.service.slug)}>Watch it again</a>}
+              {c.watch && <a class="btn" href={watchUrl(c.watch.service.slug)}><Icon name="play" />Watch it again</a>}
               <a class="btn-quiet" href="#yours" data-pick={c.i}>Make {c.name} my month</a>
               {c.i === 4 && <a class="share-page" href="/covenant-of-his-mercy">Every year of the Covenant</a>}
               {c.i === 10 && <a class="share-page" href="/anniversary">Every anniversary since 2011</a>}
@@ -150,9 +151,9 @@ const yearData = {
           </div>
           <label class="field rise"><span class="label">Your first name <span class="opt">(optional)</span></span><input data-card-name maxlength="40" autocomplete="given-name" /></label>
           <div class="acts rise">
-            <button class="btn" type="button" data-card-share>Share my card</button>
-            <button class="btn-quiet" type="button" data-year-share>Share my whole year</button>
-            <a class="save" data-card-save download="my-2026-on-the-mountain.png" hidden>Save the image</a>
+            <button class="btn" type="button" data-card-share><Icon name="share" />Share my card</button>
+            <button class="btn-quiet" type="button" data-year-share><Icon name="share" />Share my whole year</button>
+            <a class="save" data-card-save download="my-2026-on-the-mountain.png" hidden><Icon name="download" />Save the image</a>
           </div>
           <p class="small" data-card-note role="status"></p>
           <div class="five-cards" data-year-cards hidden>
@@ -179,9 +180,9 @@ const yearData = {
           </div>
           <div class="acts rise">
             <a class="btn" href="/visit">Come to the mountain</a>
-            <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener">Watch online</a>
+            <a class="btn-quiet" href={`${site.channels.youtube}/live`} rel="noopener"><Icon name="play" />Watch online</a>
           </div>
-          <a class="share-page rise" href={wa} target="_blank" rel="noopener" data-share-page>Share this page</a>
+          <a class="share-page rise" href={wa} target="_blank" rel="noopener" data-share-page><Icon name="share" />Share this page</a>
         </div>
         <div class="ringbox"><YearRing at={12} bg="seal"><p class="fig" data-co-fig style="--len:2"><b>31</b><span>December</span></p></YearRing></div>
       </div>

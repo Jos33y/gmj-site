@@ -4,6 +4,7 @@
 // next; the pages behind peek out underneath. Beside it, the coming weeks as a list: tap a line and the
 // calendar turns to that day. Every page can be added to the visitor's own calendar.
 import { upcoming } from '@/lib/schedule/engine';
+import Icon from '@/components/ui/Icon.astro';
 import { fmtTime } from '@/lib/schedule/format';
 import { site } from '@/config/site';
 import { monthThemes } from '@/content/schedule';
@@ -113,10 +114,10 @@ const iso = (d: Date) => d.toISOString();
                 {p.note && <p class="pg-note">{p.note}</p>}
               </div>
               {p.word && <div class="pg-word"><p class="pg-wlab">The word for {p.word.month}</p><p class="pg-theme word">{p.word.theme}</p>{p.word.ref && <p class="pg-ref">{p.word.ref}</p>}</div>}
-              <p class="pg-where">{p.inPerson ? (p.online ? 'On the mountain in Abule Egba, and live on YouTube.' : 'On the mountain in Abule Egba.') : 'Online, wherever you are.'}</p>
+              <p class="pg-where"><Icon name={p.inPerson ? 'pin' : 'play'} />{p.inPerson ? (p.online ? 'On the mountain in Abule Egba, and live on YouTube.' : 'On the mountain in Abule Egba.') : 'Online, wherever you are.'}</p>
               <p class="pg-acts">
-                <a class="pg-btn" data-add href={p.gcal} target="_blank" rel="noopener">Add to my calendar</a>
-                {p.online && <a class="pg-link" data-watch href={`${site.channels.youtube}/live`} rel="noopener">Watch live</a>}
+                <a class="pg-btn" data-add href={p.gcal} target="_blank" rel="noopener"><Icon name="calendar-add" />Add to my calendar</a>
+                {p.online && <a class="pg-link" data-watch href={`${site.channels.youtube}/live`} rel="noopener"><Icon name="live" /><span data-l>Watch live</span></a>}
               </p>
             </div>
             <span class="stamp" data-on hidden>On now</span>
@@ -155,7 +156,7 @@ const iso = (d: Date) => d.toISOString();
       const time = items[i]?.querySelector<HTMLElement>('.a-time');
       if (time) { time.textContent = 'Now'; time.classList.add('now'); }
       const watch = p.querySelector<HTMLAnchorElement>('[data-watch]'), add = p.querySelector<HTMLAnchorElement>('[data-add]');
-      if (watch && add) { watch.className = 'pg-btn live'; watch.textContent = 'Watch live now'; add.className = 'pg-link'; watch.after(add); }
+      if (watch && add) { watch.className = 'pg-btn live'; watch.querySelector('[data-l]')!.textContent = 'Watch live now'; add.className = 'pg-link'; watch.after(add); }
     });
     let cur = 0;
     const set = (i: number) => {

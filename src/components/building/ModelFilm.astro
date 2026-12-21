@@ -4,6 +4,7 @@
 // crossfades into its first. Full width, dissolving into the white, the words under it.
 // Plays only while on screen; reduced motion and no-JS show the still with the browser's own controls.
 import { getImage } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { site } from '@/config/site';
 import still from '@/assets/photos/building-model-film.jpg';
 
@@ -23,7 +24,7 @@ const parts = ['The glass gable over the entrance', 'Steps up from the forecourt
     <div class="w-r">
       <ul class="parts">{parts.map((p) => <li>{p}</li>)}</ul>
       <p class="say">The scale model was presented on the mountain in July 2026. Pledges can be paid at once or weekly or monthly until the dedication.</p>
-      <p><a class="go" href={site.building.designVideo} target="_blank" rel="noopener">Watch the design being presented</a></p>
+      <p><a class="go" href={site.building.designVideo} target="_blank" rel="noopener"><Icon name="new-tab" />Watch the design being presented</a></p>
     </div>
   </div>
 </section>

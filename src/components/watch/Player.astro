@@ -4,6 +4,7 @@
 // Shows the video's own YouTube thumbnail (the media team's artwork; allowed on Watch pages from 16 Dec 2026).
 // The drawn poster underneath is the fallback when a video has no thumbnail or it fails to load.
 import type { Service } from '@/lib/watch/parse';
+import Icon from '@/components/ui/Icon.astro';
 import { skyOf, hoursText, embed } from '@/content/watch';
 import { sky as K } from '@/design/tokens';
 
@@ -51,7 +52,7 @@ const sun = { dawn: { cx: 74, cy: 41, r: 6 }, day: { cx: 80, cy: 13, r: 3.6 }, n
   {heading !== 'p' && (
     <div class="caption-row">
       <H class="c-title">{href ? <a href={href}>{s.title}</a> : s.title}</H>
-      <p class="c-meta muted">{showProg && <span>{prog}</span>}<span>{day}</span><span>{hoursText(s.seconds)}</span></p>
+      <p class="c-meta muted">{showProg && <span>{prog}</span>}<span>{day}</span><span><Icon name="duration" />{hoursText(s.seconds)}</span></p>
     </div>
   )}
 </div>

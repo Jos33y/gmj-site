@@ -1,5 +1,6 @@
 ---
 // One bank account, with the number large enough to read across a hall and a button to copy it.
+import Icon from '@/components/ui/Icon.astro';
 interface Props { label: string; bank: string; number: string; name: string; tone?: 'day' | 'night' | 'box' | 'gold' }
 const { label, bank, number, name, tone = 'day' } = Astro.props;
 const spaced = number.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
@@ -9,17 +10,19 @@ const spaced = number.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
   <p class="a-bank">{bank}</p>
   <p class="a-num" aria-label={`Account number ${number.split('').join(' ')}`}>{spaced}</p>
   <p class="a-name">{name}</p>
-  <button class="btn-quiet a-copy" type="button" data-copy={number}>Copy account number</button>
+  <button class="btn-quiet a-copy" type="button" data-copy={number}><Icon name="copy" /><span data-l>Copy account number</span></button>
 </div>
 
 <script>
   document.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
     if (!b) return;
-    const was = b.textContent;
-    try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Copied'; }
-    catch { b.textContent = b.dataset.copy!; }
-    setTimeout(() => { b.textContent = was; }, 2000);
+    const l = b.querySelector<HTMLElement>('[data-l]');
+    if (!l) return;
+    const was = l.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy!); l.textContent = 'Copied'; }
+    catch { l.textContent = b.dataset.copy!; }
+    setTimeout(() => { l.textContent = was; }, 2000);
   });
 </script>
 

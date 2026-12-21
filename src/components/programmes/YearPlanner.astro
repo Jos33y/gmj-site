@@ -4,6 +4,7 @@
 // row per season with its dates, what it is and a way to keep it: each date can go into the
 // visitor's own calendar, or the whole year at once (/year.ics). Dates not yet announced say so.
 import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { site } from '@/config/site';
 import { lagos, addDays } from '@/lib/schedule/engine';
 import { plannerYear, yearEntries, spanText, weekdayOf, dayOfYear, type Span, type YearEntry } from '@/lib/schedule/year';
@@ -69,7 +70,7 @@ const note: Record<string, string> = Object.fromEntries(rows.map((r) => [r.e.id,
         <p class="sub">The big dates of the year, in Lagos time. Save them now.</p>
       </div>
       <a class="save" href="/year.ics" download={`${site.place} ${y}.ics`}>
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        <Icon name="download" />
         Save the whole year to my calendar
       </a>
     </div>
@@ -101,7 +102,7 @@ const note: Record<string, string> = Object.fromEntries(rows.map((r) => [r.e.id,
             {r.e.id === 'hours' && <p class="r-hint">{r.when}</p>}
             <p class="r-text">{r.text}</p>
             <p class="r-acts">
-              {r.e.id !== 'hours' && r.e.dates.length > 0 && <a class="r-add" href={gcal(r.e, first(r.e), r.text)} target="_blank" rel="noopener">Add to my calendar</a>}
+              {r.e.id !== 'hours' && r.e.dates.length > 0 && <a class="r-add" href={gcal(r.e, first(r.e), r.text)} target="_blank" rel="noopener"><Icon name="calendar-add" />Add to my calendar</a>}
               <a class="r-link" href={r.link.href}>{r.link.label}</a>
             </p>
           </div>

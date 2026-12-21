@@ -5,6 +5,7 @@
 // his voice, the bricks following the audio clock. The last course is an empty brick waiting for a name,
 // which opens the pledge. No-JS and reduced motion show the finished wall.
 import { site } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
 import { buildingCall as call } from '@/content/voices';
 
 const b = site.building;
@@ -49,7 +50,7 @@ const left = monthsLeft(new Date());
       <audio preload="none" data-audio>
         {call.srcs.map((s) => <source src={s.src} type={s.type} />)}
       </audio>
-      <p class="credit" id="call-credit">{call.credit}. <a href={call.watch} target="_blank" rel="noopener">Watch the moment</a></p>
+      <p class="credit" id="call-credit">{call.credit}. <a class="nw" href={call.watch} target="_blank" rel="noopener"><Icon name="new-tab" />Watch the moment</a></p>
       <dl class="facts">
         <div><dt>Building fund</dt><dd>{billions}</dd></div>
         <div><dt>Dedication</dt><dd>{b.dedication}</dd>{left > 0 && <dd class="left" data-left>{left === 1 ? '1 month to go' : `${left} months to go`}</dd>}</div>
@@ -121,6 +122,7 @@ const left = monthsLeft(new Date());
 </script>
 
 <style>
+  .nw { white-space: nowrap; }
   .call { display: flex; align-items: center; min-height: clamp(460px, calc(100svh - 72px), 900px); padding: clamp(24px, min(5vw, 6svh), 72px) var(--gutter); }
   .call > .wrap { width: 100%; }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: clamp(24px, 5vw, 80px); align-items: center; }

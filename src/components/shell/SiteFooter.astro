@@ -2,6 +2,7 @@
 // The footer: compact and plain, in the same blood as the top bar, so the site opens and closes
 // in one colour. Who and where on one line, then four short columns, then the small print.
 import { site } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
 const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
 const year = new Date().getFullYear();
 const [user, domain] = site.email.split('@') as [string, string];
@@ -20,14 +21,14 @@ import ChannelIcon from '@/components/brand/ChannelIcon.astro';
     <div class="cols">
       <div>
         <h2 class="h">Visit</h2>
-        <address>{site.address.street}<br />{site.address.area}, {site.address.city}</address>
+        <address class="adr"><Icon name="pin" /><span>{site.address.street}<br />{site.address.area}, {site.address.city}</span></address>
         <a class="u" href="/visit">Directions and chalet stay</a>
       </div>
       <div>
         <h2 class="h">Call or write</h2>
         <ul class="plain">
-          {site.helplines.map((n) => <li><a href={tel(n)}>{n}</a></li>)}
-          <li><a href={`mailto:${site.email}`}>{user}<wbr />@{domain}</a></li>
+          {site.helplines.map((n) => <li><a href={tel(n)}><Icon name="phone" />{n}</a></li>)}
+          <li><a class="mail" href={`mailto:${site.email}`}><Icon name="email" /><span>{user}<wbr />@{domain}</span></a></li>
         </ul>
       </div>
       <div>
@@ -57,6 +58,10 @@ import ChannelIcon from '@/components/brand/ChannelIcon.astro';
 </footer>
 
 <style>
+  .adr { display: flex; align-items: flex-start; }
+  .adr .ic, .mail .ic { margin-top: 0.15em; color: var(--gold); }
+  .mail { display: inline-flex; align-items: flex-start; }
+  .plain .ic { color: var(--gold); }
   .chan { display: inline-flex; align-items: center; gap: 8px; }
   .site-footer { background: var(--blood); color: #f3e4e4; padding: clamp(48px, 6vw, 80px) var(--gutter) 28px; font-size: var(--step-small); }
   .wrap { max-width: var(--content); margin-inline: auto; }

@@ -4,6 +4,7 @@
 // and the ways to watch: here, on YouTube, on Facebook. The line is worked out at build time for no-JS
 // visitors and again every 30 seconds in the browser (src/lib/watch/onair.ts).
 import Player from '@/components/watch/Player.astro';
+import Icon from '@/components/ui/Icon.astro';
 import ChannelIcon from '@/components/brand/ChannelIcon.astro';
 import type { Service } from '@/lib/watch/parse';
 import { site } from '@/config/site';
@@ -32,7 +33,7 @@ const fb = `${site.channels.facebook}/live_videos`;
         <p class="w-prog" data-o-what>{a?.what}</p>
         <p class="w-theme" data-o-theme hidden={!a?.theme}>{a?.theme}</p>
         <p class="w-when small" data-o-when>{a?.when}</p>
-        <p class="again" data-o-again hidden={a?.state !== 'ended'}><a href={`${site.channels.youtube}/streams`} rel="noopener">Watch it again on YouTube</a></p>
+        <p class="again" data-o-again hidden={a?.state !== 'ended'}><a href={`${site.channels.youtube}/streams`} rel="noopener"><Icon name="play" />Watch it again on YouTube</a></p>
       </div>
 
       <div class="acts">

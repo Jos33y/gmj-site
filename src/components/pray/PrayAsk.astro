@@ -5,6 +5,7 @@
 // who prays and who you are. Beside it women in royal blue crying out in prayer (catalogue 158),
 // dissolving into the blue. Without script both steps show, one under the other.
 import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
 import { prayConfigured } from '@/lib/pray/api';
@@ -50,7 +51,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
           </div>
           <div class="row">
             <button class="back" type="button" data-back>Back</button>
-            <button class="go" type="submit" data-send disabled={!prayConfigured}>Send to the prayer team</button>
+            <button class="go" type="submit" data-send disabled={!prayConfigured}><Icon name="send" /><span data-l>Send to the prayer team</span></button>
           </div>
         </div>
         <p class="error" role="alert" data-error hidden></p>
@@ -64,7 +65,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
       </div>
     </div>
 
-    <p class="talk">Rather talk to someone? <span class="lines">{site.helplines.map((n) => <a href={tel(n)}>{n}</a>)}</span></p>
+    <p class="talk">Rather talk to someone? <span class="lines">{site.helplines.map((n) => <a href={tel(n)}><Icon name="phone" />{n}</a>)}</span></p>
   </div>
 </section>
 

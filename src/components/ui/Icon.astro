@@ -1,0 +1,15 @@
+---
+// The site's one icon set (ic1, Joseey, 21 Dec 2026). One line style: 24px grid, 1.75 stroke, round ends
+// and joins, drawn in currentColor and sized to the text beside it (1.15em). An icon always sits beside
+// words, never in place of them, so it is hidden from screen readers. Brand marks (YouTube, Facebook,
+// WhatsApp) stay in ChannelIcon. No arrows on links (1 Dec rule): download and new tab are the only
+// icons with an arrow, and only where a file is saved or a site opens in a new tab.
+import { ICON_PATHS, type IconName } from '@/lib/icons';
+export type { IconName };
+interface Props { name: IconName; class?: string; size?: string }
+const { name, class: cls, size } = Astro.props;
+
+
+---
+<svg class:list={['ic', cls]} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style={size ? `--ic:${size}` : undefined} set:html={ICON_PATHS[name]} />
+

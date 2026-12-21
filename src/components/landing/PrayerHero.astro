@@ -3,6 +3,7 @@
 // red prints of the family praying, then lands as the headline over one photograph. Beside it,
 // the Next Up card (live countdown) or, when asked, the Prophet's own voice in the same place.
 import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { upcoming } from '@/lib/schedule/engine';
 import { nextCard } from '@/lib/schedule/card';
 import VoicePlayer from '@/components/landing/VoicePlayer.astro';
@@ -74,7 +75,7 @@ const showTheme = card?.theme && card.theme.toLowerCase() !== line.toLowerCase()
         <div class="acts">
           <a class="btn pray" href="#pray" data-pray><span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>Pray this with us</a>
           <button class="btn-ghost" type="button" data-hear aria-expanded="false" aria-controls="hear">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            <Icon name="speaker" />
             Hear the Prophet pray
           </button>
           <button class="again" type="button" data-again>Pray it again</button>
@@ -95,8 +96,8 @@ const showTheme = card?.theme && card.theme.toLowerCase() !== line.toLowerCase()
             <p class="nu-count" data-k="countrow" hidden={!card.counting}><span data-k="countlabel">{card.counting === 'ends' ? 'Ends in' : 'Starts in'}</span> <strong data-k="count" role="timer">--:--:--</strong></p>
             <p class="nu-local" data-k="local" hidden></p>
             <p class="nu-acts">
-              <a class="nu-watch" data-k="watch" href="https://www.youtube.com/@goodmorningjesusministry/live" rel="noopener" hidden={!(card.state === 'live' && card.online)}>Watch live</a>
-              <a class="nu-replay" data-k="replay" href="https://www.youtube.com/@goodmorningjesusministry/streams" rel="noopener" hidden={card.state !== 'just-ended'}>Watch the replay</a>
+              <a class="nu-watch" data-k="watch" href="https://www.youtube.com/@goodmorningjesusministry/live" rel="noopener" hidden={!(card.state === 'live' && card.online)}><Icon name="live" />Watch live</a>
+              <a class="nu-replay" data-k="replay" href="https://www.youtube.com/@goodmorningjesusministry/streams" rel="noopener" hidden={card.state !== 'just-ended'}><Icon name="play" />Watch the replay</a>
               <a href="/programmes">Full schedule</a>
             </p>
           </div>

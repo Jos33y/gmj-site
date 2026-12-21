@@ -86,6 +86,10 @@ p { text-wrap: pretty; }
   font-weight: 600; text-decoration: none; cursor: pointer;
 }
 
+/* The icon set (src/lib/icons.ts): beside words, at the size of the text. */
+.ic { display: inline-block; width: var(--ic, 1.15em); height: var(--ic, 1.15em); flex: none; vertical-align: -0.2em; margin-inline-end: 0.42em; }
+.btn > .ic { margin-inline-end: 0; }
+
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

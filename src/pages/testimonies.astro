@@ -90,7 +90,7 @@ import TestiFamily from '@/components/testimonies/TestiFamily.astro';
     const text = m === 'write' ? String(data.get('body') ?? '').trim() : '';
     if (m === 'write' && text.length < 10) { error.textContent = 'Write your testimony first.'; error.hidden = false; body.focus(); return; }
     if (m === 'voice' && !clip) { error.textContent = recorder?.state === 'recording' ? 'Stop the recording first, then send.' : 'Record your testimony first.'; error.hidden = false; return; }
-    send.disabled = true; send.textContent = 'Sending';
+    send.disabled = true; send.querySelector('[data-l]')!.textContent = 'Sending';
     try {
       const audio = m === 'voice' ? await uploadVoice(clip!) : null;
       await submitTestimony({ name: String(data.get('name') ?? ''), place: String(data.get('place') ?? ''), body: text, audio, seconds, share: data.get('share') === 'ministry' ? 'ministry' : 'site' });
@@ -101,7 +101,7 @@ import TestiFamily from '@/components/testimonies/TestiFamily.astro';
       error.textContent = code === 'too_many' ? 'You have shared three testimonies today. Thank you. Please send any more tomorrow.' : problem(code);
       error.hidden = false;
     } finally {
-      send.disabled = false; send.textContent = 'Send my testimony';
+      send.disabled = false; send.querySelector('[data-l]')!.textContent = 'Send my testimony';
     }
   });
   $('[data-t-again]').addEventListener('click', () => { sent.hidden = true; form.hidden = false; });

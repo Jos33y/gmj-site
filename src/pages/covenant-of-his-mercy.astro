@@ -8,6 +8,7 @@
 // only, the flyer portraits are the media team's). 04 A testimony from the
 // Covenant. 05 Every year since 2021, one year open at a time, no view counts. 06 Come in May.
 import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import Page from '@/layouts/Page.astro';
 import { editions } from '@/content/seasons';
 import { seasons } from '@/content/schedule';
@@ -97,7 +98,7 @@ const week = [
             <p class="chap"><b>03</b> {y26.year}</p>
             <h2 id="y26-h" class="loud-m">{covenant2026.theme}.</h2>
             <p>The {y26.year} Covenant ran from Monday 11 to Saturday 16 May, after three days of rallies through Abule Egba. The last day fell on the Prophet’s birthday.</p>
-            <p><a class="link" href={`/watch/${y26.days.find((d) => !d.rally)?.service.slug ?? 'covenant-of-his-mercy'}`}>Watch {y26.year} from the first day</a></p>
+            <p><a class="link" href={`/watch/${y26.days.find((d) => !d.rally)?.service.slug ?? 'covenant-of-his-mercy'}`}><Icon name="play" />Watch {y26.year} from the first day</a></p>
             <figure class="guest-ph">
               <Picture src={photos.covenantRotimi.src} alt={photos.covenantRotimi.alt} widths={[480, 800]} sizes="(max-width: 900px) 100vw, 34vw" formats={['avif', 'webp']} loading="lazy" />
               <figcaption><b>Evang. Shola Rotimi</b> from the USA</figcaption>
@@ -172,7 +173,7 @@ const week = [
           <p class="lead">Monday to Saturday from 7:00am at 6/8 Shode Street, Abule Egba, and live online. Everyone is welcome, from any church, and there is no need to register.</p>
           <div class="acts">
             <a class="btn" href="/visit">Plan your visit</a>
-            <a class="btn-quiet" href="/watch/covenant-of-his-mercy">Watch every day of every year</a>
+            <a class="btn-quiet" href="/watch/covenant-of-his-mercy"><Icon name="play" />Watch every day of every year</a>
           </div>
         </div>
         <figure class="bow small" aria-hidden="true">

@@ -2,6 +2,7 @@
 // One file for two kinds of page: a programme (/watch/thursday-service) and a single service
 // (/watch/2026-11-30-cross-over). Service slugs always start with the date, so they never clash.
 import Page from '@/layouts/Page.astro';
+import Icon from '@/components/ui/Icon.astro';
 import WatchIntro from '@/components/watch/WatchIntro.astro';
 import Archive from '@/components/watch/Archive.astro';
 import Player from '@/components/watch/Player.astro';
@@ -93,8 +94,8 @@ const jsonLd = s ? JSON.stringify({
             <p class="prog-tag">{prog}</p>
             <h1 id="svc-h" class="loud-m">{label(s)}</h1>
             <dl class="meta">
-              <div><dt>Date</dt><dd>{longDay}</dd></div>
-              <div><dt>Length</dt><dd>{s.live && !s.seconds ? 'Live when last checked' : hoursText(s.seconds)}</dd></div>
+              <div><dt>Date</dt><dd><Icon name="calendar" />{longDay}</dd></div>
+              <div><dt>Length</dt><dd><Icon name="duration" />{s.live && !s.seconds ? 'Live when last checked' : hoursText(s.seconds)}</dd></div>
             </dl>
             {s.parts.length > 1 && (
               <div class="parts">
@@ -132,7 +133,7 @@ const jsonLd = s ? JSON.stringify({
                 <span class="c-thumb"><img src={thumbOf(x)} alt="" width="320" height="180" loading="lazy" decoding="async" onerror="this.remove()" />{tag && <span class="c-tag">{tag}</span>}</span>
                 <span class="c-day">{shortDay(x)}</span>
                 <span class="c-title">{label(x)}</span>
-                <span class="c-len">{hoursText(x.seconds)}</span>
+                <span class="c-len"><Icon name="duration" />{hoursText(x.seconds)}</span>
               </a>
             </li>
           ))}

@@ -4,6 +4,7 @@
 // (the one that comes next marked, from the schedule, refreshed in the browser every minute),
 // who may come, where, and three ways in. Beside it the rally on the street in Abule Egba.
 import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { photos } from '@/content/photos';
 import { site } from '@/config/site';
 import { nextCard } from '@/lib/schedule/card';
@@ -46,10 +47,10 @@ const week = [
       </div>
 
       <div class="foot">
-        <p class="addr">{site.place}, the {site.altName}: 6/8 Shode Street, {a.area}, {a.city}. <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></p>
+        <p class="addr">{site.place}, the {site.altName}: 6/8 Shode Street, {a.area}, {a.city}. <a href={`tel:${phone.replace(/\s/g, '')}`}><Icon name="phone" />{phone}</a></p>
         <div class="actions">
           <a class="btn-red" href="/visit">Plan your visit</a>
-          <a class="ln" href="/watch">Watch online</a>
+          <a class="ln" href="/watch"><Icon name="play" />Watch online</a>
           <a class="ln" href="/pray">Send a prayer request</a>
         </div>
       </div>

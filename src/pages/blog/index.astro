@@ -4,6 +4,7 @@
 // as cards with their photographs (a post with no photograph gets a type card in its kind's colour).
 // Kinds wear the colours of the part of the site they belong to (src/lib/blog.ts).
 import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import Page from '@/layouts/Page.astro';
 import { posts, kindLabel, postDate, readingMinutes, toneStyle, type Post } from '@/lib/blog';
 import { photos } from '@/content/photos';
@@ -38,7 +39,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
             <p class="l-kind">{kindLabel[lead.data.kind]}</p>
             <h2 id="lead-h" class="l-t">{lead.data.title}</h2>
             <p class="l-d">{lead.data.dek}</p>
-            <p class="l-meta"><time datetime={iso(lead.data.date)}>{postDate(lead.data.date)}</time><span>{readingMinutes(lead.body)} minute read</span></p>
+            <p class="l-meta"><time datetime={iso(lead.data.date)}><Icon name="calendar" />{postDate(lead.data.date)}</time><span><Icon name="duration" />{readingMinutes(lead.body)} minute read</span></p>
             <span class="l-btn" aria-hidden="true">Read it</span>
           </div>
         </a>

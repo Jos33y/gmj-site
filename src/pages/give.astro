@@ -1,5 +1,6 @@
 ---
 import Page from '@/layouts/Page.astro';
+import Icon from '@/components/ui/Icon.astro';
 import GiveHalves from '@/components/give/GiveHalves.astro';
 import { site } from '@/config/site';
 
@@ -29,8 +30,8 @@ const steps = [
       <div class="abroad">
         <p><b>Giving from outside Nigeria, or need a receipt?</b> Call or email the ministry and they will help you.</p>
         <p class="ab-acts">
-          <a class="call" href={tel(site.helplines[0])}>Call {site.helplines[0]}</a>
-          <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+          <a class="call" href={tel(site.helplines[0])}><Icon name="phone" />Call {site.helplines[0]}</a>
+          <a class="mail" href={`mailto:${site.email}`}><Icon name="email" />{site.email}</a>
         </p>
       </div>
     </div>

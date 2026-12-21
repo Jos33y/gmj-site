@@ -7,6 +7,7 @@
 // /donate, /contact; otherwise the closest path in the sitemap). No script or reduced motion: the field
 // is complete, "you" already home.
 import Page from '@/layouts/Page.astro';
+import Icon from '@/components/ui/Icon.astro';
 
 const ways = [
   { href: '/watch', t: 'Watch a service' },
@@ -32,7 +33,7 @@ const ways = [
       </div>
 
       <nav class="ways" aria-label="Ways on">
-        <ul>{ways.map((w) => <li><a href={w.href}>{w.t}</a></li>)}</ul>
+        <ul>{ways.map((w) => <li><a href={w.href}>{w.href === '/watch' && <Icon name="play" />}{w.t}</a></li>)}</ul>
       </nav>
     </div>
   </section>

@@ -3,6 +3,7 @@
 // cyan, framed tight on the way in. Beside it the directions as Lagos road signs, one per turn:
 // the expressway, Adepegba Street, the gate. Point at a sign and its stretch of the map lights up.
 import { streets, buildings, project } from '@/lib/abuleEgba';
+import Icon from '@/components/ui/Icon.astro';
 import { rules } from '@/content/schedule';
 import { site } from '@/config/site';
 
@@ -68,8 +69,8 @@ for (let i = 0; i + 3 < pts.length; i += 2) {
       </ol>
       <p class="note">The Thursday Service opens at {t(rules.thursday.start)}. For the 3-Day Programme the chalets are open: nothing to book, come and stay.</p>
       <div class="acts">
-        <a class="btn" href={site.mapsLink} rel="noopener">Open in Google Maps</a>
-        <a class="btn-line" href={tel(site.helplines[0]!)}>Call {site.helplines[0]}</a>
+        <a class="btn" href={site.mapsLink} rel="noopener"><Icon name="pin" />Open in Google Maps</a>
+        <a class="btn-line" href={tel(site.helplines[0]!)}><Icon name="phone" />Call {site.helplines[0]}</a>
       </div>
       <a class="more" href="/visit">What to bring, and staying the night</a>
     </div>

@@ -8,6 +8,7 @@
 // full width, no captions. 04 Every year: one year open at a time, no view counts. 05 Come in November,
 // two pillars, the 11.
 import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import Page from '@/layouts/Page.astro';
 import { editions, anniversaryName } from '@/content/seasons';
 import { photos } from '@/content/photos';
@@ -78,7 +79,7 @@ const firstDay = y26.days.find((d) => !d.rally)?.service.slug;
         <div class="g2">
           <div class="copy">
             <p>The {anniversaryName(y26.year)} ran from Monday 9 to Thursday 12 November {y26.year}, every day from {a26.time}, after rallies through Abule Egba on 29 October and 5 November. The anniversary itself, 11 November, fell on the Wednesday.</p>
-            {firstDay && <p><a class="link" href={`/watch/${firstDay}`}>Watch {y26.year} from the first day</a></p>}
+            {firstDay && <p><a class="link" href={`/watch/${firstDay}`}><Icon name="play" />Watch {y26.year} from the first day</a></p>}
           </div>
           <div class="guests">
             <p class="gl">Hosted by</p>
@@ -151,7 +152,7 @@ const firstDay = y26.days.find((d) => !d.rally)?.service.slug;
           <p class="lead">The {nextName} is in November {y26.year + 1}, at 6/8 Shode Street, Abule Egba, and live online. Everyone is welcome, from any church.</p>
           <div class="acts">
             <a class="btn" href="/visit">Plan your visit</a>
-            <a class="btn-quiet" href="/watch/anniversary">Watch every anniversary</a>
+            <a class="btn-quiet" href="/watch/anniversary"><Icon name="play" />Watch every anniversary</a>
           </div>
         </div>
         <div class="two" aria-hidden="true">

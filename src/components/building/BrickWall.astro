@@ -5,6 +5,7 @@
 // again for its own width (a long name always gets a block wide enough) and whenever the names arrive.
 // No-JS shows the empty house with the YOUR NAME block. On view the courses rise from the foundation.
 import { layWall } from '@/lib/wall';
+import Icon from '@/components/ui/Icon.astro';
 import { site } from '@/config/site';
 
 const courses = layWall([], 68);
@@ -34,7 +35,7 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`;
     </div>
 
     <button type="button" class="all" data-all hidden></button>
-    <p class="after">Giving from outside Nigeria? Call <a href={tel(site.helplines[0])}>{site.helplines[0]}</a> for transfer details.</p>
+    <p class="after">Giving from outside Nigeria? Call <a href={tel(site.helplines[0])}><Icon name="phone" />{site.helplines[0]}</a> for transfer details.</p>
   </div>
 </section>
 

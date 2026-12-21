@@ -2,6 +2,7 @@
 // Watch: the latest service, one tap away, and every programme's archive. The photograph is
 // ours; the media team's flyers stay on the Watch pages, as each video's own thumbnail.
 import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { services, hoursText } from '@/content/watch';
 import { programmes } from '@/lib/watch/parse';
 import { site } from '@/config/site';
@@ -30,13 +31,13 @@ const chips = (['prophetic-hour', 'thursday', 'three-day', 'cross-over'] as cons
       <div class="latest">
         <p class="small">{latest.live ? 'Live when last checked' : 'Latest'}: {prog}, {day}</p>
         <p class="t"><a href={`/watch/${latest.slug}`}>{label(latest)}</a></p>
-        <p class="small">{hoursText(latest.seconds)}</p>
+        <p class="small"><Icon name="duration" />{hoursText(latest.seconds)}</p>
       </div>
       <p class="chips-l">Every service of</p>
       <ul class="chips">{chips.map((c) => <li><a href={`/watch/${c.slug}`}>{c.label}</a></li>)}</ul>
       <div class="acts">
         <a class="btn" href="/watch">The archive</a>
-        <a class="btn-line" href={`${site.channels.youtube}?sub_confirmation=1`} rel="noopener">Subscribe on YouTube</a>
+        <a class="btn-line" href={`${site.channels.youtube}?sub_confirmation=1`} rel="noopener"><Icon name="play" />Subscribe on YouTube</a>
       </div>
     </div>
   </div>

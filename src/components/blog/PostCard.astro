@@ -2,6 +2,7 @@
 // One post as a card: its photograph (or a type card in its kind's colour), kind, title, dek, date.
 // Used on the blog's front page and under every post ("Keep reading").
 import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
 import { kindLabel, postDate, readingMinutes, toneStyle, type Post } from '@/lib/blog';
 import { photos } from '@/content/photos';
 
@@ -22,7 +23,7 @@ const ph = d.photo ? photos[d.photo as keyof typeof photos] : undefined;
   <div class="txt">
     <H class="t">{d.title}</H>
     <p class="d">{d.dek}</p>
-    <p class="meta"><time datetime={d.date.toISOString().slice(0, 10)}>{postDate(d.date)}</time><span>{readingMinutes(post.body)} min read</span></p>
+    <p class="meta"><time datetime={d.date.toISOString().slice(0, 10)}><Icon name="calendar" />{postDate(d.date)}</time><span><Icon name="duration" />{readingMinutes(post.body)} min read</span></p>
   </div>
 </a>
 
